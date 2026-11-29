@@ -871,6 +871,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
      and drops its mp3 at assets/voice/show-<date>.mp3. Little profiles
      only (this renders inside renderKidHome). --- */
   var MORNING_SHOWS = [
+    { d: "2026-11-29", letter: "U", note: "U is for Umbrella" },
     { d: "2026-11-28", letter: "T", note: "T is for Toast" },
     { d: "2026-11-27", letter: "S", note: "S is for Smile" },
     { d: "2026-11-26", letter: "G", note: "G is for Gobble" },
