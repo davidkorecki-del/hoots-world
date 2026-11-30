@@ -4,13 +4,30 @@
 
    Extracts and executes the EXACT Family Sync script from index.html against a
    deterministic multi-device mock Supabase REST + Storage + IndexedDB harness. */
-(function () {
+(function (topArgs) {
   "use strict";
 
-  var ROOT = (typeof scriptArgs !== "undefined" && scriptArgs[0]) || "."; // repo root; run from repo root or pass it: jsc tests/family-sync-proof.js -- <repo-root>
-  var html = read(ROOT + "/index.html");
-  var shellJs = read(ROOT + "/js/hw-ll-shell.js");
-  var safePreviewJs = read(ROOT + "/js/safe-preview.js");
+  var readText = typeof read === "function" ? read : null;
+  var logLine = typeof print === "function" ? print : function (msg) { console.log(msg); };
+  var ROOT;
+  if (typeof process !== "undefined" && typeof require === "function" && typeof __dirname === "string") {
+    var fs = require("fs");
+    var path = require("path");
+    ROOT = (process.env && process.env.HOOTS_WORLD_ROOT) || path.resolve(__dirname, "..");
+    readText = function (p) { return fs.readFileSync(p, "utf8"); };
+  } else {
+    var cliRoot = (topArgs && topArgs[0]) ||
+      (typeof scriptArgs !== "undefined" && scriptArgs && scriptArgs[0]);
+    if (cliRoot) {
+      ROOT = String(cliRoot);
+    } else {
+      ROOT = ".";
+      try { readText("./index.html"); } catch (e) { ROOT = ".."; }
+    }
+  }
+  var html = readText(ROOT + "/index.html");
+  var shellJs = readText(ROOT + "/js/hw-ll-shell.js");
+  var safePreviewJs = readText(ROOT + "/js/safe-preview.js");
 
   // Extract the exact Family Sync inline <script> block from index.html
   var markerIdx = html.indexOf('var CODE_KEY = "hootworld.familycode.v1";');
@@ -1018,18 +1035,19 @@
     chain = chain.then(function () {
       return Promise.resolve().then(t.fn).then(function () {
         passed++;
-        print("PASS [" + passed + "/" + tests.length + "] " + t.name);
+        logLine("PASS [" + passed + "/" + tests.length + "] " + t.name);
       }, function (err) {
-        print("FAIL [" + t.name + "]: " + (err && err.message ? err.message : err) + (err && err.stack ? "\n" + err.stack : ""));
+        logLine("FAIL [" + t.name + "]: " + (err && err.message ? err.message : err) + (err && err.stack ? "\n" + err.stack : ""));
         throw err;
       });
     });
   });
 
   chain.then(function () {
-    print("\nALL " + passed + "/" + tests.length + " FAMILY SYNC PROOF TESTS PASSED!");
+    logLine("\nALL " + passed + "/" + tests.length + " FAMILY SYNC PROOF TESTS PASSED!");
   }, function () {
     if (typeof quit === "function") quit(1);
+    else if (typeof process !== "undefined" && typeof process.exit === "function") process.exit(1);
     else throw new Error("Suite failed");
   });
-})();
+})(typeof arguments !== "undefined" ? arguments : null);
