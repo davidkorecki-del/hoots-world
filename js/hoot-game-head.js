@@ -1,6 +1,9 @@
 /* Hoot's World — Shared Game Head Runtime (Wave 3 extraction)
    Loaded synchronously in <head> before each game's scripts.
    Order: NameFix -> GameFix -> Voice Governor -> Hoot Coach. */
+/* Shared by every game (was copy-pasted into 23 games in 7 variants; see tools/check-shared-helpers.js).
+   True when the Muse clip `id` (with or without ".mp3") is registered in HOOT_HAVE of this window or the host page. */
+window.hasHootClip=function(id){var base=String(id||"").replace(/\.mp3$/i,"");if(!base)return false;try{if(window.HOOT_HAVE&&window.HOOT_HAVE[base])return true;if(window.parent&&window.parent.HOOT_HAVE&&window.parent.HOOT_HAVE[base])return true;}catch(e){}return false;};
 window.__hwNameFix=function(f,k){var m=/^call-(letter|color|shape|number)-([a-z0-9]+)\.mp3$/.exec(String(f||""));if(!m)return f;if(/^(callout|songcall|hint)$/.test(String(k||"")))return f;var N=null;try{N=window.parent&&window.parent.HOOT_NAMES;}catch(e){}var key=m[1]+"-"+m[2];return N&&N[key]?"name-"+key+".mp3":null;};
 (function(){
   if(window.__hootFix) return; window.__hootFix=1;
