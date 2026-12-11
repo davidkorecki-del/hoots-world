@@ -6558,7 +6558,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     body.innerHTML = '<section class="lib-stage lib-bookend" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:100%;box-sizing:border-box;padding:12px;">' +
       '<video data-lib-bookend-video playsinline preload="auto" src="' + esc(src) + '" style="width:100%;max-width:980px;max-height:76vh;border-radius:24px;background:#1b2440;box-shadow:0 10px 34px rgba(0,0,0,.28);"></video>' +
       '<button type="button" data-lib-bookend-play hidden style="min-height:84px;min-width:240px;padding:16px 34px;border:0;border-radius:999px;background:#315BEA;color:#fff;font-size:30px;font-weight:800;cursor:pointer;">\u25B6 Play</button>' +
-      '<button type="button" data-lib-bookend-skip style="min-height:72px;min-width:220px;padding:14px 30px;border:0;border-radius:999px;background:#FFC93C;color:#26304d;font-size:26px;font-weight:800;cursor:pointer;">Skip \u279C</button>' +
+      '<button type="button" data-lib-bookend-skip style="min-height:72px;min-width:220px;padding:14px 30px;border:0;border-radius:999px;background:#FFC93C;color:#26304d;font-size:26px;font-weight:800;cursor:pointer;">Skip \u2192</button>' +
       '</section>';
     document.body.classList.add("lib-book-open");
     var v = body.querySelector("[data-lib-bookend-video]");
