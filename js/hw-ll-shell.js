@@ -6469,7 +6469,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
           '<button type="button" class="ll-btn lib-autoread' + (libAutoRead ? " on" : "") + '" data-lib-autoread aria-pressed="' + (libAutoRead ? "true" : "false") + '">' + (libAutoRead ? "🌙 Auto-Read: On" : "🌙 Auto-Read") + '</button></span>'
         : '<span></span>') +
       (last
-        ? (read[book.id] ? '<span class="lib-alread">✓ You read this book!</span>'
+        ? (read[book.id] ? (book.outro ? '<span class="lib-finishrow"><span class="lib-alread">✓ You read this book!</span><button type="button" class="ll-btn pri" data-lib-finish style="min-height:64px;">Finished! 🎉</button></span>' : '<span class="lib-alread">✓ You read this book!</span>')
                           : '<span class="lib-finishrow"><button type="button" class="ll-btn pri" data-lib-finish>Finished! 🎉</button>' + togetherBtn + "</span>")
         : '<button type="button" class="ll-btn pri" data-lib-page="1">Next page →</button>') +
       "</div>";
@@ -6655,18 +6655,20 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       return;
     }
     libStopTimers();
+    libState.doneTogether = !!together;
     var pids = together ? libLittlePids() : [state.profile.id];
     var starNow = false, starKey = "📖 " + book.title;
     try {
       var all = libStore(), prog = JSON.parse(localStorage.getItem(LIBPROG_KEY) || "{}") || {};
       pids.forEach(function (pid) {
         var mine = all[pid] || {};
-        if (!mine[book.id]) mine[book.id] = tutExpTodayStr();
+        var wasRead = !!mine[book.id]; /* replay/re-finish never awards another star */
+        if (!wasRead) mine[book.id] = tutExpTodayStr();
         all[pid] = mine;
         if (prog[pid]) delete prog[pid][book.id];
         try {
           var xp = planDay(pid, true); xp.d.done = xp.d.done || {};
-          if (!xp.d.done[starKey]) { xp.d.done[starKey] = 1; if (pid === state.profile.id) starNow = true; }
+          if (!wasRead && !xp.d.done[starKey]) { xp.d.done[starKey] = 1; if (pid === state.profile.id) starNow = true; }
           planSave(xp.s);
         } catch (e2) {}
       });
@@ -6681,8 +6683,18 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       '<p class="lib-page">' + esc(book.title) + '<br><small>by ' + esc(book.author) + '</small></p>' +
       '<p class="lib-pageno">' + (together ? "It is on BOTH kids' read shelves now — reading together counts for everyone!" : "It is on your “Books I've read” shelf now.") + '</p>' +
       (starNow ? '<p class="lib-pageno">\u2B50 +1 star for finishing this book!</p>' : "") +
+      (book.outro ? '<p><button type="button" data-lib-replay="outro" style="min-height:76px;min-width:280px;padding:16px 30px;border:0;border-radius:999px;background:#315BEA;color:#fff;font-size:24px;font-weight:800;cursor:pointer;">🌙 Watch Hoot say goodnight again</button></p>' : "") +
+      (book.intro ? '<p><button type="button" data-lib-replay="intro" style="min-height:68px;min-width:240px;padding:14px 26px;border:0;border-radius:999px;background:#FFC93C;color:#26304d;font-size:21px;font-weight:800;cursor:pointer;">▶ Watch the beginning again</button></p>' : "") +
       '<div class="lib-nav"><span></span><button type="button" class="ll-btn pri" data-lib-back>Back to the library</button><span></span></div></section>';
     try { if (window.__hwSay) window.__hwSay(["hoot-star"]); } catch (e) {}
+  }
+  function libReplayBookend(kind) {
+    if (!libState) return;
+    var book = libBook(libState.id); if (!book) return;
+    var src = kind === "intro" ? book.intro : book.outro;
+    if (!src) return;
+    var bid = book.id, together = !!libState.doneTogether;
+    libPlayBookend(book, src, function () { if (libState && libState.id === bid) libFinish(together, true); });
   }
   function libHomeSave(entry, together) {
     var pids = together ? libLittlePids() : [state.profile.id];
@@ -6785,6 +6797,8 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     if (lfb) { libPlayFb(lfb.getAttribute("data-lib-fb")); return; }
     var fin = t.closest("[data-lib-finish]");
     if (fin) { libFinish(false); return; }
+    var rpl = t.closest("[data-lib-replay]");
+    if (rpl) { libReplayBookend(rpl.getAttribute("data-lib-replay")); return; }
     var tog = t.closest("[data-lib-together]");
     if (tog) { libFinish(true); return; }
     var bk = t.closest("[data-lib-back]");
