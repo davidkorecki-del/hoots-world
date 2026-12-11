@@ -6323,12 +6323,16 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
   function libCatalog(shelf) { var b = libBand(); return LIB_BOOKS.filter(function (x) { return x.band === b && x.shelf === shelf; }); }
   function libBook(id) { return LIB_BOOKS.filter(function (x) { return x.id === id; })[0] || null; }
   function libLittlePids() { return PROFILES.filter(function (p) { return !isTeenBand(bandOf(p.id)); }).map(function (p) { return p.id; }); }
+  /* Art remakes keep the same filenames, but sw.js serves book-art
+     cache-first with no expiry, so a remade book needs a version query
+     or phones keep the old pictures forever. Add remade books here. */
+  function libArtVer(id) { return id === "bed-2026-12-10" ? "?v=stairs-remake-20261210" : ""; }
   function libCoverHtml(b, cls) {
     if (b.cover) return '<img class="' + cls + ' lib-coverimg" src="' + esc(b.cover) + '" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><span class="' + cls + ' lib-gencover" style="display:none;--lc:' + b.color + '"><span class="lib-gc-emo" aria-hidden="true">' + b.emo + '</span><b>' + esc(b.title) + '</b><small>' + esc(b.author) + '</small></span>';
     /* Library 2: originals show their generated watercolour cover art with a
        title/author band along the bottom (the art itself carries no text).
        If the art ever fails to load, the generated emoji cover takes over. */
-    return '<span class="' + cls + ' lib-artcover"><img class="lib-coverart" src="assets/book-art/' + b.id + '-cover.webp" alt="" loading="lazy" onerror="var p=this.parentNode;this.style.display=\'none\';var bd=p.querySelector(\'.lib-band\');if(bd)bd.style.display=\'none\';var fb=p.querySelector(\'.lib-gc-fb\');if(fb)fb.style.display=\'flex\'">' +
+    return '<span class="' + cls + ' lib-artcover"><img class="lib-coverart" src="assets/book-art/' + b.id + '-cover.webp' + libArtVer(b.id) + '" alt="" loading="lazy" onerror="var p=this.parentNode;this.style.display=\'none\';var bd=p.querySelector(\'.lib-band\');if(bd)bd.style.display=\'none\';var fb=p.querySelector(\'.lib-gc-fb\');if(fb)fb.style.display=\'flex\'">' +
       '<span class="lib-band"><b>' + esc(b.title) + '</b><small>' + esc(b.author) + '</small></span>' +
       '<span class="lib-gencover lib-gc-fb" style="display:none;--lc:' + b.color + '"><span class="lib-gc-emo" aria-hidden="true">' + b.emo + '</span><b>' + esc(b.title) + '</b><small>' + esc(b.author) + '</small></span></span>';
   }
@@ -6488,7 +6492,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
        edges are large invisible page-turn tap zones. Art is WebP, falling
        back to the v1 SVG, then hiding if neither exists. */
     var artBase = "assets/book-art/" + book.id + "-p" + (page + 1);
-    var art = '<div class="lib-artwrap"><img class="lib-art" src="' + artBase + '.webp" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'' + artBase + '.svg\'}else{this.style.display=\'none\'}"></div>';
+    var art = '<div class="lib-artwrap"><img class="lib-art" src="' + artBase + '.webp' + libArtVer(book.id) + '" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'' + artBase + '.svg\'}else{this.style.display=\'none\'}"></div>';
     var ft = libFindTarget(book, page);
     var finding = !!(libFind && libFind.page === page && ft);
     if (finding) {
