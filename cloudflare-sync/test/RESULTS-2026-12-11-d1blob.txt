@@ -1,0 +1,21 @@
+PASS | health endpoint | 200 ok
+PASS | no code -> 401, malformed code -> 401 | both 401
+PASS | create family, then exists | 201 then 200
+PASS | wrong code gets nothing (404, indistinguishable) | 404
+PASS | progress round-trip byte-identical | rev1, sha 12dd96cf9935b887 == sent
+PASS | join second device (fresh adapter pulls family) | device 2 sees kid1 stickers + NY store
+PASS | older write does not clobber (stale updated_at -> 409) | 409, stored state still T1 intact
+PASS | concurrent-ish writes: second writer on stale rev -> 409 conflict | 409 marked conflict; re-pull+retry landed, no work lost
+PASS | cloud-newer wins for a joining device (adapter clock bump) | slow-clock device still syncs
+PASS | photo upload/download byte-identical + list | 180000 bytes, sha 96534f679a2c6b17 == sent
+PASS | photo isolation: other/wrong code cannot list or fetch it | empty list + 404
+PASS | photo delete (bulk, live call shape) | gone
+PASS | path traversal photo id rejected | 400
+PASS | big state JSON (~3 MB, over D1 2 MB row cap) round-trips via chunks | 2.94 MB byte-identical
+PASS | oversized / malformed state rejected | 400 on non-v1
+PASS | CORS: app origin allowed, random origin not | allowlist holds
+PASS | family code never stored (DB keys are hashes) | 2 families, all SHA-256 keys
+PASS | no-code/offline adapter behaviour (engine contract) | rejects cleanly, local save stays the working layer
+PASS | many families side by side (25 synthetic) | 25 written, spot-check exact
+
+19/19 passed
