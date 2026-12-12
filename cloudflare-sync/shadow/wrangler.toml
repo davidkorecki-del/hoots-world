@@ -1,0 +1,26 @@
+# Hoot's World Family Sync — Cloudflare Worker (beside Supabase; NOT live).
+# Fill database_id after:  npx wrangler d1 create hoot-family-sync
+# Photos: D1 blobs (no R2 — see Grok/CoS ruling 2026-12-11; R2 not activated)
+# Schema:                  npx wrangler d1 migrations apply hoot-family-sync --remote
+# Deploy:                  npx wrangler deploy
+name = "hoot-family-sync"
+main = "src/worker.js"
+compatibility_date = "2026-08-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hoot-family-sync"
+database_id = "REPLACE-AFTER-CREATE"
+migrations_dir = "migrations"
+
+[vars]
+ALLOWED_ORIGINS = "https://davidkorecki-del.github.io"
+
+# Per-IP abuse brake ENABLED for the production flip (CoS ruling 2026-12-11:
+# RATE_LIMITER 120 requests / 60s per IP must be live before any flip).
+# Worker code already honours the binding; CoS deploys this config.
+[[unsafe.bindings]]
+name = "RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
