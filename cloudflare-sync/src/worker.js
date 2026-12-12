@@ -196,7 +196,7 @@ export default {
         }
         if (req.method === "GET") {
           const meta = await env.DB.prepare(
-            "SELECT content_type, size, chunks FROM family_photos WHERE family_key=? AND name=?")
+            "SELECT size, chunks FROM family_photos WHERE family_key=? AND name=?")
             .bind(fk, name).first();
           if (!meta) return json(req, env, 404, { error: "no such photo" });
           const { results } = await env.DB.prepare(
@@ -213,8 +213,14 @@ export default {
             out.set(part.subarray(0, Math.min(part.length, meta.size - off)), off);
             off += part.length;
           }
+          // Every synced photo is a JPEG. Always advertise image/jpeg and
+          // nosniff so an uploaded Content-Type (e.g. text/html) is never echoed.
           return new Response(out.buffer, {
-            headers: { ...corsHeaders(req, env), "Content-Type": meta.content_type || "image/jpeg" },
+            headers: {
+              ...corsHeaders(req, env),
+              "Content-Type": "image/jpeg",
+              "X-Content-Type-Options": "nosniff",
+            },
           });
         }
         if (req.method === "DELETE") {

@@ -14,7 +14,7 @@ Safety Gate stands: real migration + app switch-over need Dawid's explicit yes.
   R2 is not activated on Dawid's account, code 10042, and no card is to be added).
 - `migrations/0001_init.sql`, `wrangler.toml` — schema + deploy config.
 - `adapter-prototype.js` — the exact app diff (5 transport functions), NOT deployed.
-- `test/run-tests.mjs` — 19 synthetic tests in Miniflare (real D1/SQLite,
+- `test/run-tests.mjs` — 20 synthetic tests in Miniflare (real D1/SQLite,
   photo tests against D1 blobs): `npm i miniflare@4 && node test/run-tests.mjs`
 - `COST.md` — 1 / 100 / 1,000 families vs free tier; what breaks first.
 - `TEAM-NOTE.md` — draft note for Grok/Gemini (not sent).

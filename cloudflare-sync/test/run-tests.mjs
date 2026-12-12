@@ -138,6 +138,32 @@ await t("path traversal photo id rejected", async () => {
   const r = await fetchFn(BASE + "/v1/photos/..%2F..%2Fsecret.jpg", { headers: H(CODE_A) });
   assert([400, 404].includes(r.status)); return String(r.status);
 });
+await t("photo GET forces image/jpeg + nosniff even if upload Content-Type is text/html", async () => {
+  const id = "photo-html-1";
+  const bytes = randomBytes(64);
+  const put = await fetchFn(BASE + "/v1/photos/" + id + ".jpg", {
+    method: "PUT",
+    headers: { "X-Family-Code": CODE_A, "Content-Type": "text/html" },
+    body: bytes,
+  });
+  assert(put.status === 200, "put " + put.status);
+  const got = await fetchFn(BASE + "/v1/photos/" + id + ".jpg", {
+    headers: { "X-Family-Code": CODE_A, Origin: "https://davidkorecki-del.github.io" },
+  });
+  assert(got.status === 200, "get " + got.status);
+  assert(got.headers.get("Content-Type") === "image/jpeg", "ct " + got.headers.get("Content-Type"));
+  assert(got.headers.get("X-Content-Type-Options") === "nosniff",
+    "nosniff " + got.headers.get("X-Content-Type-Options"));
+  assert(got.headers.get("Access-Control-Allow-Origin") === "https://davidkorecki-del.github.io",
+    "cors dropped");
+  const body = Buffer.from(await got.arrayBuffer());
+  assert(body.equals(bytes), "bytes differ");
+  const del = await fetchFn(BASE + "/v1/photos/" + id + ".jpg", {
+    method: "DELETE", headers: { "X-Family-Code": CODE_A },
+  });
+  assert(del.status === 200);
+  return "text/html upload served as image/jpeg; nosniff; cors kept";
+});
 await t("big state JSON (~3 MB, over D1 2 MB row cap) round-trips via chunks", async () => {
   const big = synthState(T1, { log: { kid1: Array.from({ length: 30000 }, (_, i) =>
     ({ d: "2026-12-11", what: "synthetic-activity-" + i, note: "x".repeat(40) })) } });
