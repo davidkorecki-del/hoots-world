@@ -48,7 +48,12 @@ function corsHeaders(req, env) {
 }
 function json(req, env, status, obj) {
   return new Response(JSON.stringify(obj), {
-    status, headers: { ...corsHeaders(req, env), "Content-Type": "application/json" },
+    status,
+    headers: {
+      ...corsHeaders(req, env),
+      "Content-Type": "application/json",
+      "X-Content-Type-Options": "nosniff",
+    },
   });
 }
 async function familyKey(code) {
@@ -179,6 +184,10 @@ export default {
           if (buf.byteLength === 0) return json(req, env, 400, { error: "empty photo" });
           if (buf.byteLength > MAX_PHOTO_BYTES) return json(req, env, 413, { error: "photo too large" });
           const bytes = new Uint8Array(buf);
+          // Trust the bytes, not the client's Content-Type: every synced photo is a
+          // JPEG, and a JPEG starts with FF D8 FF.
+          if (bytes.length < 3 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff)
+            return json(req, env, 415, { error: "photo must be a JPEG" });
           const chunks = [];
           for (let i = 0; i < bytes.length; i += PHOTO_CHUNK_BYTES)
             chunks.push(bytes.slice(i, i + PHOTO_CHUNK_BYTES));
@@ -186,7 +195,7 @@ export default {
             env.DB.prepare(
               `INSERT INTO family_photos (family_key, name, content_type, size, chunks) VALUES (?,?,?,?,?)
                ON CONFLICT(family_key, name) DO UPDATE SET content_type=excluded.content_type, size=excluded.size, chunks=excluded.chunks`)
-              .bind(fk, name, req.headers.get("Content-Type") || "image/jpeg", bytes.length, chunks.length),
+              .bind(fk, name, "image/jpeg", bytes.length, chunks.length),
             env.DB.prepare("DELETE FROM family_photo_chunks WHERE family_key=? AND name=?").bind(fk, name),
             ...chunks.map((c, i) => env.DB.prepare(
               "INSERT INTO family_photo_chunks (family_key, name, idx, data) VALUES (?,?,?,?)").bind(fk, name, i, c)),

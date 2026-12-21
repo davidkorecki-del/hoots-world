@@ -114,6 +114,7 @@ await t("cloud-newer wins for a joining device (adapter clock bump)", async () =
 });
 
 const photoBytes = randomBytes(180000); // ~180KB synthetic JPEG-sized blob
+photoBytes[0] = 0xff; photoBytes[1] = 0xd8; photoBytes[2] = 0xff; // JPEG magic bytes
 await t("photo upload/download byte-identical + list", async () => {
   const dev = makeCloudflareSync(BASE, fetchFn);
   await dev.bucketUpload(CODE_A, { id: "photo-test-1", type: "image/jpeg" }, photoBytes);
@@ -141,6 +142,7 @@ await t("path traversal photo id rejected", async () => {
 await t("photo GET forces image/jpeg + nosniff even if upload Content-Type is text/html", async () => {
   const id = "photo-html-1";
   const bytes = randomBytes(64);
+  bytes[0] = 0xff; bytes[1] = 0xd8; bytes[2] = 0xff; // JPEG magic bytes
   const put = await fetchFn(BASE + "/v1/photos/" + id + ".jpg", {
     method: "PUT",
     headers: { "X-Family-Code": CODE_A, "Content-Type": "text/html" },
@@ -164,6 +166,48 @@ await t("photo GET forces image/jpeg + nosniff even if upload Content-Type is te
   assert(del.status === 200);
   return "text/html upload served as image/jpeg; nosniff; cors kept";
 });
+const jpegBytes = (n = 64) => { const b = randomBytes(n); b[0] = 0xff; b[1] = 0xd8; b[2] = 0xff; return b; };
+await t("JSON responses carry X-Content-Type-Options: nosniff", async () => {
+  const rs = [
+    await fetchFn(BASE + "/health"),
+    await fetchFn(BASE + "/v1/state", { headers: H(CODE_A) }),
+    await fetchFn(BASE + "/v1/state"),
+    await fetchFn(BASE + "/v1/photos", { headers: H(CODE_A) }),
+    await fetchFn(BASE + "/v1/nope", { headers: H(CODE_A) }),
+  ];
+  for (const r of rs) {
+    assert((r.headers.get("Content-Type") || "").startsWith("application/json"), "not json: " + r.headers.get("Content-Type"));
+    assert(r.headers.get("X-Content-Type-Options") === "nosniff", "status " + r.status + " nosniff " + r.headers.get("X-Content-Type-Options"));
+  }
+  return rs.map(r => r.status).join(",") + " all nosniff";
+});
+await t("photo upload rejects bytes that are not a JPEG (415), even with Content-Type image/jpeg", async () => {
+  const id = "photo-notjpeg-1";
+  const html = Buffer.from("<!doctype html><script>alert(1)</script>");
+  const put = await fetchFn(BASE + "/v1/photos/" + id + ".jpg", {
+    method: "PUT", headers: { "X-Family-Code": CODE_A, "Content-Type": "image/jpeg" }, body: html,
+  });
+  assert(put.status === 415, "put " + put.status);
+  const got = await fetchFn(BASE + "/v1/photos/" + id + ".jpg", { headers: H(CODE_A) });
+  assert(got.status === 404, "rejected upload was stored: get " + got.status);
+  const tooShort = await fetchFn(BASE + "/v1/photos/" + id + ".jpg", {
+    method: "PUT", headers: { "X-Family-Code": CODE_A, "Content-Type": "image/jpeg" }, body: Buffer.from([0xff, 0xd8]),
+  });
+  assert(tooShort.status === 415, "2-byte put " + tooShort.status);
+  return "html bytes 415 and not stored; truncated magic 415";
+});
+await t("photo upload ignores client Content-Type and stores image/jpeg", async () => {
+  const id = "photo-ct-1";
+  const put = await fetchFn(BASE + "/v1/photos/" + id + ".jpg", {
+    method: "PUT", headers: { "X-Family-Code": CODE_A, "Content-Type": "text/html" }, body: jpegBytes(128),
+  });
+  assert(put.status === 200, "put " + put.status);
+  const row = await db.prepare("SELECT content_type FROM family_photos WHERE name=?").bind(id + ".jpg").first();
+  assert(row && row.content_type === "image/jpeg", "stored content_type " + (row && row.content_type));
+  await fetchFn(BASE + "/v1/photos/" + id + ".jpg", { method: "DELETE", headers: H(CODE_A) });
+  return "text/html upload stored as image/jpeg";
+});
+
 await t("big state JSON (~3 MB, over D1 2 MB row cap) round-trips via chunks", async () => {
   const big = synthState(T1, { log: { kid1: Array.from({ length: 30000 }, (_, i) =>
     ({ d: "2026-12-11", what: "synthetic-activity-" + i, note: "x".repeat(40) })) } });
