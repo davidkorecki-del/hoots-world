@@ -3,6 +3,10 @@
    Order: NameFix -> GameFix -> Voice Governor -> Hoot Coach. */
 /* Shared by every game (was copy-pasted into 23 games in 7 variants; see tools/check-shared-helpers.js).
    True when the Muse clip `id` (with or without ".mp3") is registered in HOOT_HAVE of this window or the host page. */
+/* Shared by every game (was copy-pasted into 17 games as hubMuted()/hubQuiet(); see tools/check-shared-helpers.js).
+   True when the host page's voice toggle is set to "off". hubQuiet is the same check under the other name games used. */
+window.hubMuted=function(){try{var d=window.parent&&window.parent.document;if(!d||d===document)return false;var b=d.querySelector('.voice-btn[data-voice="off"]');return !!(b&&(b.classList.contains("sel")||b.classList.contains("active")||b.getAttribute("aria-pressed")==="true"));}catch(e){return false;}};
+window.hubQuiet=window.hubMuted;
 window.hasHootClip=function(id){var base=String(id||"").replace(/\.mp3$/i,"");if(!base)return false;try{if(window.HOOT_HAVE&&window.HOOT_HAVE[base])return true;if(window.parent&&window.parent.HOOT_HAVE&&window.parent.HOOT_HAVE[base])return true;}catch(e){}return false;};
 window.__hwNameFix=function(f,k){var m=/^call-(letter|color|shape|number)-([a-z0-9]+)\.mp3$/.exec(String(f||""));if(!m)return f;if(/^(callout|songcall|hint)$/.test(String(k||"")))return f;var N=null;try{N=window.parent&&window.parent.HOOT_NAMES;}catch(e){}var key=m[1]+"-"+m[2];return N&&N[key]?"name-"+key+".mp3":null;};
 (function(){

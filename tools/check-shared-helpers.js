@@ -2,7 +2,8 @@
 /* Stops helpers from being copy-pasted into individual games/*.html files.
    Why: each game used to carry its own copy of hasHootClip() (23 copies, 7 different
    behaviours: some strip ".mp3", some also look at their own window.HOOT_HAVE, some
-   neither), so a fix to one never reached the others. The one canonical version now
+   neither), so a fix to one never reached the others. hubMuted()/hubQuiet() was the same
+   mute check under two names, pasted into 17 games. The one canonical version now
    lives in js/hoot-game-head.js, which every game loads first.
    Rules:
      1. SHARED helpers must not be declared in a game at all.
@@ -13,7 +14,7 @@
 const fs = require("fs");
 const path = require("path");
 const root = path.resolve(process.argv[2] || path.join(__dirname, ".."));
-const SHARED = ["hasHootClip"];
+const SHARED = ["hasHootClip", "hubMuted", "hubQuiet"];
 const DEBT = { unlockAudioOnce: 24, armIdle: 22, pumpVoice: 20, clearVoice: 19, vNext: 12, clearIdle: 11, resolveClip: 10 };
 const dir = path.join(root, "games");
 const games = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".html")) : [];
