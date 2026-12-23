@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>🦉</text></svg>" />
 <title>Hoot's Kitchen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,8 +26,14 @@
     box-shadow:0 10px 0 var(--outline); color:var(--ink); cursor:pointer; font-family:inherit; font-weight:800;
   }
   #tapPlayBtn{ width:min(86vw,340px); min-height:168px; font-size:32px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
-  h1{ margin:0; font-size:clamp(28px,5vw,42px); color:#FFFBF2; text-shadow:0 3px 0 #4A2511; }
-  #hubPrompt{ margin:0; font-size:22px; font-weight:800; color:#FFFBF2; text-shadow:0 2px 0 #4A2511; }
+  .hub-banner{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    background:rgba(59,29,14,.90); border:4px solid #FDE68A; border-radius:26px;
+    padding:10px 24px; box-shadow:0 6px 0 var(--outline), 0 10px 22px rgba(0,0,0,.35);
+    text-align:center;
+  }
+  h1{ margin:0; font-size:clamp(26px,5vw,40px); color:#FFFBF2; text-shadow:0 2px 0 #261107; }
+  #hubPrompt{ margin:0; font-size:clamp(18px,3.2vw,22px); font-weight:800; color:#FEF08A; }
   .stations{ display:flex; flex-wrap:wrap; justify-content:center; gap:16px; width:min(92vw,760px); }
   .station{ width:min(42vw,280px); min-height:180px; font-size:26px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
   .hoot-badge{ width:92px; height:92px; border-radius:50%; display:grid; place-items:center; font-size:56px; background:#FFD43B; border:5px solid #4A2511; box-shadow:0 6px 0 #4A2511; }
@@ -60,8 +67,8 @@
     min-height:68px; min-width:150px; border:4px solid var(--outline); border-radius:999px;
     font:800 20px "Fredoka",sans-serif; cursor:pointer; box-shadow:0 5px 0 var(--outline);
   }
-  #kitchenAgainBtn{ background:#22C55E; color:#fff; }
-  #kitchenHomeBtn{ background:#2563EB; color:#fff; }
+  #kitchenAgainBtn{ background:linear-gradient(180deg,#15803D,#14532D); color:#fff; }
+  #kitchenHomeBtn{ background:linear-gradient(180deg,#1D4ED8,#1E40AF); color:#fff; }
   [hidden]{ display:none !important; }
   .made-row{ display:flex; justify-content:center; align-items:center; gap:12px; margin:8px 0 10px; }
   .made-row img, #madeCone{
@@ -80,11 +87,16 @@
     .station img{ width:128px; height:86px; }
   }
   @media (max-height:430px){
-    .station{ min-height:140px; width:min(40vw,240px); }
-    .station span.pic{ font-size:48px; }
+    #hub{ gap:8px; padding:10px 14px; }
+    .hoot-badge{ width:60px; height:60px; font-size:36px; border-width:4px; }
+    .hub-banner{ padding:6px 18px; border-radius:20px; }
+    h1{ font-size:24px; }
+    #hubPrompt{ font-size:16px; }
+    .station{ min-height:126px; width:min(38vw,230px); font-size:22px; gap:4px; }
+    .station img{ width:104px; height:64px; }
     .win-card{ padding:12px 16px; }
-    .made-row img, #madeCone{ width:128px; height:128px; }
-    #madeCone svg{ width:68px; height:78px; }
+    .made-row img, #madeCone{ width:112px; height:112px; }
+    #madeCone svg{ width:64px; height:74px; }
   }
 </style>
 </head>
@@ -99,8 +111,10 @@
   <button id="hubHomeBtn" type="button" hidden>🏠 Home</button>
   <div id="hub" hidden>
     <div class="hoot-badge" aria-hidden="true">🦉</div>
-    <h1>Hoot's Kitchen</h1>
-    <p id="hubPrompt">Tap Pizza or Ice Cream</p>
+    <div class="hub-banner">
+      <h1>Hoot's Kitchen</h1>
+      <p id="hubPrompt">Tap Pizza or Ice Cream</p>
+    </div>
     <div class="stations">
       <button class="station" type="button" data-station="pizza" aria-label="Pizza station">
         <img src="/assets/pizza_cartoon/thumb_pizza.jpg" alt="" />
@@ -188,24 +202,47 @@
     frame.hidden = false;
     frame.src = stationUrl(station);
   }
+  var actx = null;
+  function sfxTap(freq){
+    try{
+      if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if(actx.state === "suspended") actx.resume();
+      var t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freq || 523.25, t);
+      o.frequency.exponentialRampToValueAtTime((freq || 523.25) * 1.25, t + 0.09);
+      g.gain.setValueAtTime(0.10, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + 0.15);
+    }catch(e){}
+  }
+  function hasKitchenClip(id){
+    try{
+      if(window.HOOT_HAVE && window.HOOT_HAVE[id]) return true;
+      if(window.parent && window.parent !== window && window.parent.HOOT_HAVE && window.parent.HOOT_HAVE[id]) return true;
+    }catch(e){}
+    return false;
+  }
+  function playHubWelcome(){
+    try{
+      var clip = hasKitchenClip("hoot-kitchen-welcome") ? "hoot-kitchen-welcome" : "hoot-game-hello";
+      var voice = new Audio("/assets/voice/" + clip + ".mp3");
+      voice.play().catch(function(){});
+    }catch(e){}
+  }
   document.getElementById("tapPlayBtn").addEventListener("click", function(){
     started = true;
-    try{
-      var req = new XMLHttpRequest();
-      req.open("HEAD", "/assets/voice/hoot-kitchen-welcome.mp3", false);
-      req.send(null);
-      if(req.status >= 200 && req.status < 400){
-        var voice = new Audio("/assets/voice/hoot-kitchen-welcome.mp3");
-        voice.play().catch(function(){});
-      }
-    }catch(e){}
+    sfxTap(523.25);
+    playHubWelcome();
     veil.hidden = true;
     var wanted = params.get("station");
     if(wanted === "pizza" || wanted === "icecream") openStation(wanted);
     else { hub.hidden = false; hubHome.hidden = false; }
   });
-  hubHome.addEventListener("click", goHome);
+  hubHome.addEventListener("click", function(){ sfxTap(440); goHome(); });
   document.getElementById("kitchenAgainBtn").addEventListener("click", function(){
+    sfxTap(587.33);
     doneStations.pizza = false;
     doneStations.icecream = false;
     pendingKitchenWin = false;
@@ -213,9 +250,9 @@
     madeArt.icecream = "";
     showHub();
   });
-  document.getElementById("kitchenHomeBtn").addEventListener("click", goHome);
+  document.getElementById("kitchenHomeBtn").addEventListener("click", function(){ sfxTap(440); goHome(); });
   document.querySelectorAll(".station").forEach(function(btn){
-    btn.addEventListener("click", function(){ openStation(btn.getAttribute("data-station")); });
+    btn.addEventListener("click", function(){ sfxTap(659.25); openStation(btn.getAttribute("data-station")); });
   });
   window.addEventListener("message", function(e){
     if(e.data && e.data.hootKitchenHub){

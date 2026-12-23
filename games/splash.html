@@ -6,6 +6,7 @@
 <script src="js/hoot-game-head.js?v=llprev3e161"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>⛈️</text></svg>" />
 <meta name="color-scheme" content="light" />
 <title>Thunder Weather Machine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -84,7 +85,7 @@
   #hud{
     position:relative;z-index:6;
     display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:max(6px,env(safe-area-inset-top)) clamp(10px,2.2vw,22px) 0;
+    padding:max(10px,env(safe-area-inset-top)) clamp(10px,2.2vw,22px) 0;
     pointer-events:none;
   }
   .hud-left{display:flex;align-items:center;gap:10px;pointer-events:auto;min-width:0;flex:1}
@@ -121,8 +122,8 @@
   #doneBtn{
     min-width:68px;min-height:64px;padding:6px 18px;border-radius:999px;
     border:3.5px solid var(--ink);
-    background:linear-gradient(180deg,#86efac 0%,#22c55e 100%);
-    color:var(--ink);font-family:inherit;font-weight:900;font-size:1.05rem;
+    background:linear-gradient(180deg,#15803d 0%,#14532d 100%);
+    color:#ffffff;font-family:inherit;font-weight:900;font-size:1.05rem;
     box-shadow:0 6px 0 var(--ink);cursor:pointer;white-space:nowrap;
   }
   #doneBtn:active{translate:0 4px;box-shadow:0 2px 0 var(--ink)}
@@ -242,7 +243,7 @@
     border:5px solid var(--ink);border-radius:36px;padding:24px 20px;text-align:center;
     box-shadow:0 12px 0 var(--ink),0 24px 48px rgba(0,0,0,.45);
   }
-  .win-trophy{font-size:5rem;line-height:1;margin:0 0 8px}
+  .win-trophy{font-size:clamp(2.6rem,11vw,4.2rem);line-height:1.1;margin:0 0 8px;white-space:nowrap}
   .win-card h2{margin:0 0 6px;font-size:2rem;color:var(--ink)}
   .win-card p{margin:0 0 16px;font-size:1.12rem;font-weight:800;color:#334155}
   .win-btns{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px}
@@ -254,13 +255,17 @@
   }
 
   @media (max-width:600px){
-    #hud{gap:6px;padding:max(8px,env(safe-area-inset-top)) 8px 0}
-    #bubble{display:block; font-size:.86rem; padding:6px 10px; max-width:46vw}
-    #starBar{padding:4px 9px;gap:2px}
-    .wstar{font-size:1.08rem}
-    #doneBtn{padding:6px 14px;font-size:.96rem}
-    #interactiveLayer{top:80px;bottom:215px}
-    .town-actor{width:clamp(84px,22vw,108px);height:clamp(84px,22vw,108px)}
+    #hud{flex-wrap:wrap;align-items:center;gap:6px;padding:max(10px,env(safe-area-inset-top)) 8px 0}
+    .hud-left{display:contents}
+    #hootBtn{order:1}
+    .hud-right{order:2;margin-left:auto;gap:6px}
+    #bubble{order:3;flex:1 0 100%;max-width:100%;text-align:center;font-size:.94rem;padding:6px 12px}
+    #starBar{padding:4px 8px;gap:2px;min-height:52px}
+    .wstar{font-size:1.0rem}
+    #doneBtn{padding:6px 12px;font-size:.96rem}
+    #interactiveLayer{top:138px;bottom:206px}
+    .town-actor{width:68px;height:68px}
+    .actor-tag{font-size:.66rem;padding:1px 6px;border-width:2px}
     #machineDeck{padding:6px 8px 10px;border-radius:26px}
     .deck-top{margin-bottom:4px}
     .gauge-pill{padding:2px 10px;font-size:.74rem}
@@ -268,7 +273,6 @@
     .lever-bay{height:168px;padding:5px 4px 7px;border-radius:20px;min-width:64px}
     .lever-head{font-size:.74rem;flex-direction:column;gap:2px}
     .lever-pct{font-size:.66rem;min-width:34px;padding:1px 5px}
-    #interactiveLayer{top:72px;bottom:196px}
     .slot-ticks{display:none}
     .tbar-handle{width:clamp(50px,14vw,76px);height:32px}
   }
@@ -291,17 +295,24 @@
   .lever-bay.hint-glow{box-shadow:inset 0 5px 0 #fff,0 8px 0 var(--ped),0 12px 0 var(--ink),0 0 0 6px #fde047,0 0 28px rgba(253,224,71,.95)}
   #homeBtn{
     min-height:66px;min-width:140px;padding:12px 22px;border-radius:999px;
-    border:4px solid var(--ink);background:linear-gradient(180deg,#93c5fd 0%,#2563eb 100%);
+    border:4px solid var(--ink);background:linear-gradient(180deg,#1d4ed8 0%,#1e40af 100%);
     color:#fff;font-family:inherit;font-size:1.2rem;font-weight:900;
     box-shadow:0 7px 0 var(--ink);cursor:pointer;
   }
-  @media (max-height:430px){
-    #interactiveLayer{top:58px;bottom:168px}
-    .town-actor{width:72px;height:72px}
-    .lever-bay{height:132px}
-    #machineDeck{padding:4px 8px 8px}
+  @media (max-height:450px){
+    #interactiveLayer{top:64px;bottom:188px}
+    .town-actor{width:58px;height:58px}
+    .actor-tag{font-size:.68rem;padding:1px 6px;border-width:2px;margin-top:-2px}
+    .lever-bay{height:122px}
+    #machineDeck{padding:4px 8px 6px}
+    #winOverlay{padding:8px}
+    .win-card{padding:12px 16px;max-width:500px}
+    .win-trophy{font-size:3rem;margin-bottom:4px}
+    .win-card h2{font-size:1.55rem;margin-bottom:4px}
+    .win-card p{font-size:.96rem;margin-bottom:10px}
+    .win-btn,.big-play,#homeBtn{min-height:64px;font-size:1.1rem;padding:8px 18px}
   }
-  @keyframes bossFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes bossFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
   @keyframes actorBob{0%,100%{transform:translate(-50%,-50%) scale(1) translateY(0)}50%{transform:translate(-50%,-50%) scale(1) translateY(-8px)}}
   @keyframes ledPulse{from{opacity:.4;transform:scale(.9)}to{opacity:1;transform:scale(1.12)}}
 </style>
@@ -605,29 +616,21 @@
   var voiceGen = 0, voicePriority = false, audioUnlocked = false, pendingBootClip = null;
   var dead = false, won = false, rafId = null, idleTimer = null, winTimer = null;
 
+  var SPLASH_KNOWN_VOICE = {
+    "hoot-great-job":1,"hoot-amazing":1,"hoot-super":1,"hoot-yay-2":1,"hoot-win-yay":1,
+    "hoot-try-again":1,"hoot-try-this-one":1,"hoot-tap-big-btn":1,"hoot-welcome":1,
+    "hoot-wea-welcome":1,"hoot-wea-rain":1,"hoot-wea-snow":1,"hoot-wea-sunny":1,"hoot-wea-rainbow":1,"hoot-wea-cheer":1,"hoot-wea-finale":1,
+    "hoot-weather-intro":1,"hoot-weather-idle":1,"hoot-weather-praise":1,"hoot-weather-wrong":1,
+    "hoot-spl-storm":1,"hoot-spl-wind":1,"hoot-spl-win":1,
+    "word-snowman":1,"word-penguin":1,"word-snow":1,"word-wind":1,"word-kite":1,"word-sunshine":1,"word-flower":1,"word-frog":1,"word-duck":1,"word-butterfly":1
+  };
   function clipFileExists(id){
     if(!id) return false;
-    clipFileExists.cache = clipFileExists.cache || {};
-    if(Object.prototype.hasOwnProperty.call(clipFileExists.cache, id)) return clipFileExists.cache[id];
-    var ok = false;
-    try{
-      var req = new XMLHttpRequest();
-      req.open("HEAD", VBASE + id + ".mp3", false);
-      req.send(null);
-      ok = req.status >= 200 && req.status < 400;
-    }catch(e){ ok = false; }
-    clipFileExists.cache[id] = ok;
-    return ok;
+    if(hasHootClip(id)) return true;
+    return !!SPLASH_KNOWN_VOICE[id];
   }
   function clipReady(id){
-    if(!id) return false;
-    if(!clipFileExists(id)) return false;
-    if(hasHootClip(id)) return true;
-    try{
-      if(window.HOOT_HAVE) return false;
-      if(window.parent && window.parent !== window && window.parent.HOOT_HAVE) return false;
-    }catch(e){}
-    return true;
+    return clipFileExists(id);
   }
   function resolveSplClip(customId, fallbackId){
     return (customId && clipReady(customId)) ? customId : fallbackId;
@@ -682,17 +685,6 @@
       if(!clipFileExists(id)){ step(); return; }
       voiceA.muted = false;
       voiceA.volume = 1;
-      try{
-        var boostCtx = ac();
-        if(boostCtx && !voiceA.__boosted){
-          var voiceSrc = boostCtx.createMediaElementSource(voiceA);
-          var voiceGain = boostCtx.createGain();
-          voiceGain.gain.value = 1.2;
-          voiceSrc.connect(voiceGain);
-          voiceGain.connect(boostCtx.destination);
-          voiceA.__boosted = true;
-        }
-      }catch(e){}
       voiceA.src = VBASE + id + ".mp3";
       voiceA.onended = step;
       voiceA.onerror = step;
@@ -729,19 +721,35 @@
   }
   stage.addEventListener("pointerdown", unlockAudioOnce, { passive: true, capture: true });
 
-  var WEATHER_ORDER = GAME_STAGE >= 4 ? ["snow", "wind", "sun", "storm", "snow", "wind"] : ["storm", "snow", "wind", "sun"];
+  var WEATHER_ORDER = GAME_STAGE === 3
+    ? ["wind", "storm", "snow", "sun", "wind"]
+    : (GAME_STAGE >= 4 ? ["snow", "wind", "sun", "storm", "snow", "wind"] : ["storm", "snow", "wind", "sun"]);
   var cueIdx = 0;
   function currentCueKey(){ return WEATHER_ORDER[cueIdx % WEATHER_ORDER.length]; }
+  function cueVoiceClips(k){
+    var custom = "hoot-spl-cue-" + k;
+    if(clipReady(custom)) return [custom];
+    if(k === "storm") return ["hoot-wea-rain"];
+    if(k === "snow") return ["hoot-wea-snow"];
+    if(k === "sun") return ["hoot-wea-sunny"];
+    return ["word-wind", "hoot-try-this-one"];
+  }
   function updateCueHighlight(){
     var ck = currentCueKey();
     leverBays.forEach(function(bay){
+      bay.classList.remove("hint-glow");
       bay.classList.toggle("cue-lever", cueMode && !won && bay.getAttribute("data-w") === ck);
     });
     if(bubble && cueMode && !won){
-      var names = { storm: "storm", snow: "snow", wind: "wind", sun: "sunshine" };
-      bubble.innerHTML = "👆 Tap the <b>" + names[ck] + "</b> lever!";
+      var labels = {
+        storm: "⛈️ Make it <b>rain</b>! Tap Storm!",
+        snow: "❄️ Make it <b>snow</b>! Tap Snow!",
+        wind: "🪁 Make <b>wind</b>! Tap Wind!",
+        sun: "☀️ Make it <b>sunny</b>! Tap Sun!"
+      };
+      bubble.innerHTML = labels[ck] || "👆 Tap the glowing lever!";
     } else if(bubble && !won){
-      bubble.innerHTML = "👆 Tap a big lever!";
+      bubble.innerHTML = "👆 Pull or tap a big lever!";
     }
   }
   function weatherVoiceFor(key, val){
@@ -832,14 +840,14 @@
 
   /* Build persistent Town Actors whose visibility & position react to the 4 lever levels! */
   var ACTORS_DEF = [
-    { id: "snowman", sp: "snowman", label: "Snowman!", x: "17%", y: "72%", clip: "word-snowman", need: function(){ return levels.snow >= 0.22; }, snow: true },
-    { id: "frog", sp: "frog", label: "Puddle Frog!", x: "31%", y: "74%", clip: "word-frog", need: function(){ return levels.storm >= 0.22; } },
-    { id: "flower1", sp: "flower", label: "Singing Flower!", x: "45%", y: "74%", clip: "word-flower", need: function(){ return levels.sun >= 0.25; } },
-    { id: "duck", sp: "duck", label: "Rain Duck!", x: "66%", y: "76%", clip: "word-duck", need: function(){ return levels.storm >= 0.55; } },
-    { id: "penguin", sp: "penguin", label: "Ice Penguin!", x: "81%", y: "75%", clip: "word-penguin", need: function(){ return levels.snow >= 0.55; }, snow: true },
-    { id: "kite1", sp: "kite1", label: "Red Kite!", x: "26%", y: "32%", clip: "word-kite", need: function(){ return levels.wind >= 0.22; } },
-    { id: "kite2", sp: "kite2", label: "Blue Kite!", x: "56%", y: "24%", clip: "word-kite", need: function(){ return levels.wind >= 0.55; } },
-    { id: "butterfly", sp: "butterfly", label: "Butterfly!", x: "42%", y: "36%", clip: "word-butterfly", need: function(){ return levels.sun >= 0.55 || levels.wind >= 0.75; } }
+    { id: "snowman", sp: "snowman", label: "Snowman!", x: "11%", y: "74%", clip: "word-snowman", need: function(){ return levels.snow >= 0.22; }, snow: true },
+    { id: "frog", sp: "frog", label: "Puddle Frog!", x: "30%", y: "78%", clip: "word-frog", need: function(){ return levels.storm >= 0.22; } },
+    { id: "flower1", sp: "flower", label: "Singing Flower!", x: "50%", y: "74%", clip: "word-flower", need: function(){ return levels.sun >= 0.25; } },
+    { id: "duck", sp: "duck", label: "Rain Duck!", x: "70%", y: "78%", clip: "word-duck", need: function(){ return levels.storm >= 0.55; } },
+    { id: "penguin", sp: "penguin", label: "Ice Penguin!", x: "89%", y: "74%", clip: "word-penguin", need: function(){ return levels.snow >= 0.55; }, snow: true },
+    { id: "kite1", sp: "kite1", label: "Red Kite!", x: "20%", y: "26%", clip: "word-kite", need: function(){ return levels.wind >= 0.22; } },
+    { id: "kite2", sp: "kite2", label: "Blue Kite!", x: "80%", y: "24%", clip: "word-kite", need: function(){ return levels.wind >= 0.55; } },
+    { id: "butterfly", sp: "butterfly", label: "Butterfly!", x: "50%", y: "24%", clip: "word-butterfly", need: function(){ return levels.sun >= 0.55 || levels.wind >= 0.75; } }
   ];
   var actorEls = {};
   ACTORS_DEF.forEach(function(a, i){
@@ -879,6 +887,9 @@
     clearIdle();
     if(winTimer){ clearTimeout(winTimer); winTimer = null; }
     updateCueHighlight();
+    document.getElementById("hud").hidden = true;
+    interactiveLayer.hidden = true;
+    document.getElementById("machineDeck").hidden = true;
     winOverlay.hidden = false;
     var recap = document.getElementById("winRecap");
     if(recap) recap.textContent = weatherRecap();
@@ -1030,7 +1041,7 @@
       if(cueMode){
         if(key !== currentCueKey() || val < 0.45){
           bay.classList.remove("wrong-bounce"); void bay.offsetWidth; bay.classList.add("wrong-bounce");
-          playVoice(["hoot-try-again"], true);
+          playVoice([clipReady("hoot-weather-wrong") ? "hoot-weather-wrong" : "hoot-try-again"], true);
           var names = { storm: "storm", snow: "snow", wind: "wind", sun: "sunshine" };
           bubble.innerHTML = "Try the <b>" + names[currentCueKey()] + "</b> lever!";
           setTimeout(function(){
@@ -1046,8 +1057,8 @@
       }
       var hitGoal = awardStar();
       if(!hitGoal && cueMode){
-        var nextCue = "hoot-spl-cue-" + currentCueKey();
-        if(clipReady(nextCue)) playVoice([nextCue], true);
+        var nextClips = cueVoiceClips(currentCueKey());
+        if(nextClips.length) playVoice(nextClips, true);
         else if(val >= 0.25) playVoice([weatherVoiceFor(key, val)], true);
       } else if(!hitGoal && val >= 0.25){
         playVoice([weatherVoiceFor(key, val), nextPraise()], true);
@@ -1143,13 +1154,17 @@
     won = false;
     stars = 0;
     cueIdx = 0;
+    document.getElementById("hud").hidden = false;
+    interactiveLayer.hidden = false;
+    document.getElementById("machineDeck").hidden = false;
     winOverlay.hidden = true;
     try{ window.__hwWinSkipFn = null; }catch(e){}
     if(winTimer){ clearTimeout(winTimer); winTimer = null; }
     clearIdle();
     stopVoice();
     starEls.forEach(function(el){ el.classList.remove("on"); });
-    levels.storm = 0; levels.snow = 0; levels.wind = 0; levels.sun = cueMode ? 0.35 : 0.55;
+    levels.storm = 0; levels.snow = 0; levels.wind = GAME_STAGE === 3 ? 0.15 : 0;
+    levels.sun = GAME_STAGE === 1 ? 0.65 : (GAME_STAGE === 2 ? 0.35 : (GAME_STAGE === 3 ? 0.50 : 0.20));
     updateWorldFromLevers(null);
     updateCueHighlight();
     var firstClip = clipReady("hoot-wea-welcome") ? "hoot-wea-welcome" : (clipReady("hoot-weather-idle") ? "hoot-weather-idle" : "hoot-welcome");
@@ -1162,8 +1177,11 @@
       }catch(e){}
     }
     if(!chainedBoot && sessionStarted){
-      var introClip = cueMode ? "hoot-spl-cue-" + currentCueKey() : "hoot-spl-tap-lever";
-      if(clipReady(introClip)) playVoice([introClip], true);
+      if(cueMode){
+        playVoice(["hoot-wea-welcome"].concat(cueVoiceClips(currentCueKey())), true);
+      } else {
+        playVoice([resolveSplClip("hoot-spl-tap-lever", "hoot-weather-intro")], true);
+      }
     }
     if(sessionStarted) armIdle();
     if(!rafId) rafId = requestAnimationFrame(render);

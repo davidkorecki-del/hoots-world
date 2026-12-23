@@ -179,11 +179,11 @@
   #doneBtn{
     min-width:64px; min-height:64px;
     border:4px solid var(--outline); border-radius:999px;
-    background:linear-gradient(180deg, #4ADE80 0%, #16A34A 100%);
+    background:linear-gradient(180deg, #15803D 0%, #14532D 100%);
     color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:18px;
     padding:8px 18px; cursor:pointer; white-space:nowrap;
-    box-shadow:0 6px 0 var(--outline), inset 0 3px 0 rgba(255,255,255,.5);
-    text-shadow:0 2px 0 rgba(59,29,14,.45);
+    box-shadow:0 6px 0 var(--outline), inset 0 3px 0 rgba(255,255,255,.35);
+    text-shadow:0 2px 0 rgba(20,40,20,.45);
     display:inline-flex; align-items:center; justify-content:center; gap:5px;
   }
 
@@ -450,7 +450,7 @@
     box-shadow:0 3px 0 var(--outline);
   }
   #orderReaction.perfect .react-tag{
-    background:linear-gradient(180deg, #4ADE80 0%, #16A34A 100%);
+    background:linear-gradient(180deg, #15803D 0%, #14532D 100%);
     color:#FFF;
   }
   @keyframes reactionPop{
@@ -588,7 +588,7 @@
   }
   .bell-tag{
     position:absolute; bottom:-12px; left:50%; transform:translateX(-50%);
-    background:#16A34A; color:#fff; border:3px solid var(--outline); border-radius:999px;
+    background:#15803D; color:#fff; border:3px solid var(--outline); border-radius:999px;
     padding:2px 11px; font-size:13px; font-weight:800; white-space:nowrap;
     box-shadow:0 3px 0 var(--outline);
   }
@@ -634,7 +634,7 @@
   }
   .flavor-btn.strawberry{ background:linear-gradient(180deg, #FFE4EE 0%, #FF9BC2 100%); }
   .flavor-btn.vanilla{    background:linear-gradient(180deg, #FFFDF5 0%, #FDE68A 100%); }
-  .flavor-btn.chocolate{  background:linear-gradient(180deg, #E8C5A5 0%, #B87344 100%); color:#FFFDF5; text-shadow:0 2px 0 #4A2511; }
+  .flavor-btn.chocolate{  background:linear-gradient(180deg, #6B3418 0%, #4A210D 100%); color:#FFFDF5; text-shadow:0 2px 0 #261107; }
   .flavor-btn.rainbow{    background:linear-gradient(135deg, #FFC2DC 0%, #BAE6FD 50%, #FDE68A 100%); }
   .flavor-btn.pulse{ animation:glowPink 1.35s ease-in-out infinite; }
   .flavor-btn svg{ width:54px; height:54px; overflow:visible; pointer-events:none; }
@@ -669,9 +669,9 @@
   #nextCustomerBtn{
     min-height:74px; min-width:236px; padding:10px 30px;
     border-radius:999px; border:5px solid var(--outline);
-    background:linear-gradient(180deg, #4ADE80 0%, #16A34A 100%);
+    background:linear-gradient(180deg, #15803D 0%, #14532D 100%);
     color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:24px;
-    text-shadow:0 3px 0 rgba(59,29,14,.5);
+    text-shadow:0 3px 0 rgba(20,40,20,.5);
     cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:10px;
     animation:glowMint 1.15s ease-in-out infinite;
   }
@@ -725,10 +725,10 @@
   .big-play{
     min-height:68px; min-width:190px;
     border:4px solid var(--outline); border-radius:999px;
-    background:linear-gradient(180deg, #4ADE80 0%, #16A34A 100%);
+    background:linear-gradient(180deg, #15803D 0%, #14532D 100%);
     color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:21px;
     padding:12px 26px; cursor:pointer; box-shadow:0 6px 0 var(--outline);
-    text-shadow:0 2px 0 rgba(59,29,14,.45);
+    text-shadow:0 2px 0 rgba(20,40,20,.45);
   }
 
   /* =========================================================================
@@ -839,24 +839,60 @@
     cursor:pointer;
   }
   #modeRow{
-    position:absolute; left:50%; transform:translateX(-50%);
-    top:max(86px, calc(env(safe-area-inset-top) + 78px));
-    z-index:18; display:flex; gap:10px;
+    position:relative; left:auto; transform:none; top:auto;
+    z-index:16; display:flex; align-items:center; justify-content:center; gap:8px;
+    pointer-events:auto;
+  }
+  #hud{ flex-wrap:wrap; align-items:center; }
+  @media (min-width:681px) and (min-height:451px){
+    #modeRow{ order:4; flex:1 0 100%; margin-top:4px; }
+    #orderCard{ top:156px; }
   }
   @media (max-width:680px){
-    #modeRow{ top:132px; }
-    #orderCard{ top:204px; }
-    #stepTrack{ margin-top:0; }
+    #hud{ padding:max(8px, env(safe-area-inset-top)) 8px 0 8px; gap:5px; }
+    .hud-right{ gap:4px; }
+    .stat-pill{ padding:4px 7px; font-size:15px; min-height:40px; border-width:3px; }
+    #kitchenBtn{ padding:6px 10px; font-size:13px; border-width:3.5px; }
+    #doneBtn{ padding:6px 10px; font-size:15px; border-width:3.5px; }
+    #stepTrack{ order:3; flex:1 0 100%; margin-top:2px; padding:3px 8px; }
+    #modeRow{ order:4; flex:1 0 100%; margin-top:2px; gap:8px; }
+    #orderCard{ top:206px; }
   }
-  @media (max-height:430px){
-    #modeRow{ top:auto; bottom:118px; left:50%; right:auto; transform:translateX(-50%); }
-    #orderCard{ top:78px; }
+  @media (max-height:450px){
+    #hud{ flex-wrap:nowrap; padding:max(6px, env(safe-area-inset-top)) 10px 0; gap:6px; }
+    #stepTrack{ padding:3px 8px; gap:4px; border-width:3px; }
+    .step-dot{ width:28px; height:28px; font-size:15px; border-width:2.5px; }
+    .step-arrow{ font-size:11px; }
+    .stat-pill{ display:none; }
+    #modeRow{ order:0; flex:0 0 auto; gap:6px; margin-top:0; }
+    .mode-chip{ height:64px; min-height:64px; min-width:64px; padding:6px 12px; font-size:14px; border-width:3.5px; display:inline-flex; align-items:center; justify-content:center; gap:4px; }
+    #kitchenBtn, #doneBtn{ height:64px; min-height:64px; padding:6px 12px; font-size:14px; }
+    #customerArea{ left:18%; bottom:98px; width:136px; height:128px; }
+    #coneStage{ left:44%; bottom:92px; width:146px; height:198px; }
+    #scoopCounterBadge{ left:44%; bottom:44%; font-size:34px; }
+    #coneStage.serving-up #iceCreamGroup{ transform:translate(-96px, -36px) rotate(-10deg) scale(0.8); }
+    #coneStage.bitten #iceCreamGroup{ transform:translate(-90px, -32px) rotate(-4deg) scale(0.78); }
+    #orderCard{
+      left:auto; right:10px; top:76px;
+      width:228px; min-width:200px; min-height:138px;
+      padding:6px 8px 8px; border-width:4px; border-radius:22px; gap:4px;
+    }
+    .order-preview-wrap{ min-width:106px; height:118px; border-radius:15px; border-width:3px; }
+    #orderBadges{ display:grid; grid-template-columns:repeat(2, 44px); gap:4px; align-content:center; }
+    .order-badge{ width:44px; height:44px; min-width:44px; min-height:44px; border-radius:13px; border-width:3px; }
+    .order-badge svg{ width:32px; height:32px; }
+    #serveBellBtn{ right:246px; bottom:100px; width:76px; height:76px; min-width:74px; min-height:74px; border-width:4px; }
+    #goToppingsBtn, #backScoopBtn{ left:10px; bottom:100px; min-width:72px; min-height:72px; padding:5px 8px; font-size:12px; }
+    #counterDock{ bottom:6px; padding:6px 10px; border-radius:22px; border-width:4px; outline-offset:-7px; width:min(92vw, 520px); }
+    .vessel-btn, .flavor-btn, .top-btn{ min-height:68px; padding:4px 6px; font-size:12.5px; border-radius:16px; border-width:3.5px; }
+    .vessel-btn svg, .flavor-btn svg, .top-btn svg{ width:38px; height:38px; }
   }
   .mode-chip{
-    min-height:64px; min-width:64px; padding:8px 14px;
+    height:64px; min-height:64px; min-width:64px; padding:8px 14px;
     border:4px solid var(--outline); border-radius:999px;
     background:#FFFDF5; color:var(--ink); font-weight:800; font-size:16px;
     box-shadow:0 5px 0 var(--outline); cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
   }
   .mode-chip.on{ background:#FBCFE8; }
   .hint-shimmer, .hint-glow{
@@ -871,7 +907,7 @@
   #homeBtn, #winKitchenBtn{
     min-height:68px; min-width:140px;
     border:4px solid var(--outline); border-radius:999px;
-    background:linear-gradient(180deg, #93C5FD 0%, #2563EB 100%);
+    background:linear-gradient(180deg, #1D4ED8 0%, #1E40AF 100%);
     color:#fff; font-weight:800; font-size:21px; padding:12px 22px;
     box-shadow:0 6px 0 var(--outline); cursor:pointer;
   }
@@ -896,10 +932,6 @@
       <span aria-hidden="true" style="font-size:64px;line-height:1">🦉</span>
       <span>Tap to Play</span>
     </button>
-  </div>
-  <div id="modeRow" hidden>
-    <button type="button" class="mode-chip on" id="orderModeBtn">🍦 Order</button>
-    <button type="button" class="mode-chip" id="freeModeBtn">🎨 Free Cone</button>
   </div>
   <!-- Full-Bleed Illustrated Ice Cream Truck Background -->
   <div id="bgLayer">
@@ -954,6 +986,11 @@
       <div class="stat-pill" id="starPill" aria-label="Stars earned"><span>⭐</span><span id="starCountEl">0</span></div>
       <button id="kitchenBtn" class="spring-btn" type="button">🏠 Kitchen</button>
       <button id="doneBtn" class="spring-btn" type="button">🏆 Done</button>
+    </div>
+
+    <div id="modeRow" hidden>
+      <button type="button" class="mode-chip on" id="orderModeBtn">🍦 Order</button>
+      <button type="button" class="mode-chip" id="freeModeBtn">🎨 Free Cone</button>
     </div>
   </div>
 
@@ -1298,32 +1335,26 @@
   }
 
 
+  var ICE_KNOWN_VOICE = {
+    "hoot-ice-cone":1,"hoot-ice-scoop":1,"hoot-ice-toppings":1,"hoot-ice-serve":1,"hoot-ice-yummy":1,"hoot-ice-next":1,
+    "hoot-ice-strawberry":1,"hoot-ice-vanilla":1,"hoot-ice-chocolate":1,"hoot-ice-rainbow":1,
+    "hoot-ice-sprinkles":1,"hoot-ice-syrup":1,"hoot-ice-whip":1,"hoot-ice-cherry":1,
+    "hoot-amazing":1,"hoot-great-job":1,"hoot-win-yay":1,"hoot-super":1,"hoot-yay-2":1,"hoot-nice-2":1,"hoot-win-star":1,
+    "hoot-feed-bite-1":1,"hoot-feed-bite-2":1,"hoot-feed-bite-3":1,
+    "hoot-try-again":1,"hoot-tap-big-btn":1,"hoot-ready-go":1,"hoot-idle-tap":1,"hoot-next-one":1
+  };
   function clipFileExists(id){
     if(!id) return false;
-    clipFileExists.cache = clipFileExists.cache || {};
-    if(Object.prototype.hasOwnProperty.call(clipFileExists.cache, id)) return clipFileExists.cache[id];
-    var ok = false;
-    try{
-      var req = new XMLHttpRequest();
-      req.open("HEAD", "assets/voice/" + id + ".mp3", false);
-      req.send(null);
-      ok = req.status >= 200 && req.status < 400;
-    }catch(e){ ok = false; }
-    clipFileExists.cache[id] = ok;
-    return ok;
+    if(hasHootClip(id)) return true;
+    return !!ICE_KNOWN_VOICE[id];
   }
   function clipReady(id){
-    if(!id || !clipFileExists(id)) return false;
-    if(hasHootClip(id)) return true;
-    try{
-      if(window.HOOT_HAVE) return false;
-      if(window.parent && window.parent !== window && window.parent.HOOT_HAVE) return false;
-    }catch(e){}
-    return true;
+    return clipFileExists(id);
   }
   function resolveIceClip(customId, fallbackId){
     if(customId && clipReady(customId)) return customId;
     if(fallbackId && clipReady(fallbackId)) return fallbackId;
+    if(customId === "hoot-kitchen-ice-welcome" || fallbackId === "hoot-kitchen-ice-welcome") return "hoot-ready-go";
     return "";
   }
 
@@ -2292,7 +2323,8 @@
     };
 
     /* Soft sunny halo + golden waffle cone */
-    var coneTopY = single ? 126 : 132;
+    var triple = (flavors.length >= 3);
+    var coneTopY = single ? 126 : (triple ? 140 : 132);
     var out = defs +
       '<circle cx="75" cy="104" r="62" fill="#FFFDF4" opacity="0.68"/>' +
       '<g>' +
@@ -2305,9 +2337,9 @@
     var scoopCoords = [];
     for(var i = 0; i < flavors.length; i++){
       var f = flavors[i];
-      var r  = single ? 38 : (i === 0 ? 33 : 30.5);
-      var cx = 75 + (i === 1 ? -2 : 0);
-      var cy = single ? 95 : (i === 0 ? 110 : 71);
+      var r  = single ? 38 : (triple ? (28 - i * 1.5) : (i === 0 ? 33 : 30.5));
+      var cx = 75 + (i === 1 ? -2 : (i === 2 ? 1.5 : 0));
+      var cy = single ? 95 : (triple ? (122 - i * 33) : (i === 0 ? 110 : 71));
       scoopCoords.push({ cx: cx, cy: cy, r: r });
 
       var extra = "";
@@ -2466,7 +2498,7 @@
     scoops: [],            /* array of flavor keys, max 3 */
     toppings: { sprinkles: false, drizzle: false, whip: false, cherry: false },
     toppingsCount: 0,
-    customerIdx: 0,
+    customerIdx: (GAME_STAGE - 1) % 4,
     servedCount: 0,
     stars: 0,
     servingBusy: false,
@@ -2901,7 +2933,7 @@
       state.step = "toppings";
       setTimeout(function(){
         if(state.step === "toppings") playStepGuide("hoot-ice-toppings", "hoot-tap-big-btn", false);
-      }, 950);
+      }, 1850);
     }
     armHintShimmer();
     syncUI();
@@ -2955,7 +2987,7 @@
     if(isPerfectOrder()){
       setTimeout(function(){
         if(state.step === "toppings") playStepGuide("hoot-ice-serve", "hoot-tap-big-btn", false);
-      }, 1150);
+      }, 1850);
     }
     armHintShimmer();
     syncUI();
@@ -3063,12 +3095,12 @@
       requestAnimationFrame(updateGuideHand);
       serveTimers.push(setTimeout(function(){
         showTruckWin();
-      }, 900));
-    }, 1120));
+      }, 1850));
+    }, 2350));
 
     autoNextTimer = setTimeout(function(){
       showTruckWin();
-    }, 2800);
+    }, 5200);
   }
 
   function coneMarkup(){
@@ -3089,12 +3121,20 @@
     clearServeTimers();
     clearHintShimmer();
     paintWinCone();
-    var flavorBits = (state.scoops || []).join(" and ");
+    var sc = state.scoops || [];
+    var flavorBits = sc.length === 0 ? "" : (sc.length === 1 ? sc[0] : sc.slice(0, -1).join(", ") + " and " + sc[sc.length - 1]);
     document.getElementById("winCheer").textContent = flavorBits
       ? "You made a " + flavorBits + " ice cream. It looks delicious!"
       : "You made a yummy ice cream. It looks delicious!";
     winSummary.textContent = "⭐ " + state.stars + "   •   🍦 " + state.servedCount;
     winOverlay.hidden = false;
+    document.getElementById("hud").hidden = true;
+    document.getElementById("counterDock").hidden = true;
+    orderCard.hidden = true;
+    serveBellBtn.hidden = true;
+    goToppingsBtn.hidden = true;
+    backScoopBtn.hidden = true;
+    document.getElementById("modeRow").hidden = true;
     document.getElementById("doneBtn").hidden = true;
     document.getElementById("kitchenBtn").hidden = true;
     guideHand.style.opacity = "0";
@@ -3169,11 +3209,15 @@
 
   document.getElementById("againBtn").addEventListener("click", function(){
     winOverlay.hidden = true;
+    document.getElementById("hud").hidden = false;
+    document.getElementById("counterDock").hidden = false;
+    orderCard.hidden = (playMode === "free");
+    document.getElementById("modeRow").hidden = false;
     document.getElementById("doneBtn").hidden = false;
     document.getElementById("kitchenBtn").hidden = false;
     state.servedCount = 0;
     state.stars = 0;
-    state.customerIdx = 0;
+    state.customerIdx = (state.customerIdx + 1) % CUSTOMERS.length;
     startNewCone({ voice: "hoot-ready-go" });
   });
   document.getElementById("homeBtn").addEventListener("click", goHome);

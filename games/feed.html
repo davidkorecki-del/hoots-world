@@ -6,6 +6,7 @@
 <script src="js/hoot-game-head.js?v=llprev3e161"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>🍓</text></svg>" />
 <meta name="color-scheme" content="light" />
 <title>Feed Hoot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,7 +22,7 @@
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   [hidden]{ display:none !important; }
-  #hwWinExitBtn{ display:none !important; }
+  #hwWinExitBtn, .hoot-belly-hit{ display:none !important; }
   html,body{ height:100%; margin:0; overflow:hidden; }
   body{
     font-family:"Fredoka","Nunito",system-ui,sans-serif;
@@ -74,7 +75,7 @@
   @keyframes cloudDrift{ from{ transform:translateX(-150px); } to{ transform:translateX(112vw); } }
 
   #bflyBtn{
-    right:17%; top:21%; width:66px; height:66px; z-index:3;
+    right:24%; top:24%; width:66px; height:66px; z-index:3;
     display:grid; place-items:center; animation:bflyFloat 6.5s ease-in-out infinite alternate;
   }
   #bflyBtn svg{ width:50px; height:40px; overflow:visible; }
@@ -388,7 +389,7 @@
     display:inline-flex; align-items:center; justify-content:center; gap:10px;
     min-width:184px; min-height:72px; padding:10px 28px; border-radius:999px;
     border:5px solid #17324f;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    background:linear-gradient(180deg, #15803d 0%, #14532d 100%);
     color:#fff; font-size:32px; font-weight:800;
     box-shadow:0 6px 0 #14532d; text-shadow:0 2px 0 rgba(0,0,0,.3);
   }
@@ -414,11 +415,15 @@
   .win-mini svg{ width:100%; height:100%; display:block; }
   .win-btns{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; }
   #againBtn, .win-btn{
-    min-width:190px; min-height:72px; padding:12px 28px; border-radius:999px;
+    min-width:176px; min-height:68px; padding:12px 24px; border-radius:999px;
     border:5px solid #17324f;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-    color:#fff; font-family:inherit; font-size:26px; font-weight:800; cursor:pointer;
+    background:linear-gradient(180deg, #15803d 0%, #14532d 100%);
+    color:#fff; font-family:inherit; font-size:24px; font-weight:800; cursor:pointer;
     box-shadow:0 7px 0 #14532d; text-shadow:0 2px 0 rgba(0,0,0,.3);
+  }
+  #homeBtn{
+    background:linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
+    box-shadow:0 7px 0 #1e3a8a;
   }
   #againBtn:active, .win-btn:active{ transform:translateY(4px); box-shadow:0 3px 0 #14532d; }
 
@@ -434,14 +439,30 @@
     #hud{ flex-wrap:wrap; justify-content:center; }
     .mode-pill{ min-width:64px; height:64px; padding:0 6px; }
     .mp-word{ display:none; }
+    #hootArea{ gap:8px; max-width:96vw; }
+    #hootBtn{ width:clamp(132px, 36vw, 174px); }
+    #blenderBox{ width:clamp(120px, 34vw, 156px); }
+    #smoothieCupBtn{ width:112px; height:136px; }
   }
   @media (max-height:640px){
     #hootBtn{ width:clamp(110px, 22vh, 160px); }
+    #blenderBox{ width:clamp(108px, 24vh, 148px); }
+    #smoothieCupBtn{ width:100px; height:122px; }
     #picnicTable{ padding-top:6px; padding-bottom:6px; }
     .plate-btn{ width:64px; height:64px; padding:7px; }
     #plateGrid{ min-height:72px; gap:8px; }
     #orderCloud{ padding:7px 12px; margin-bottom:2px; }
     .oslot{ width:48px; height:48px; }
+  }
+  @media (max-height:450px){
+    #winOverlay{ padding:8px; }
+    #winCard{ padding:12px 16px; max-width:520px; }
+    #winStars{ font-size:28px; }
+    #winTitle{ font-size:24px; margin:4px 0; }
+    #winCheer{ font-size:14px; margin:0 0 6px; }
+    #winPlates{ margin:6px 0 10px; gap:6px; }
+    .win-mini{ width:42px; height:42px; padding:4px; }
+    #againBtn, .win-btn{ min-height:64px; min-width:154px; font-size:20px; padding:8px 18px; }
   }
   @media (prefers-reduced-motion:reduce){
     .cloud, #bflyBtn, #sunBtn .rays{ animation:none !important; }
@@ -452,12 +473,12 @@
 <div id="stage">
   <!-- Living Storybook Sunny Orchard Backdrop -->
   <div id="scenery" aria-hidden="true">
-    <button class="decor cloud" type="button" style="top:10%;animation-duration:82s;animation-delay:-28s" tabindex="-1">
+    <div class="decor cloud" role="presentation" style="top:14%;animation-duration:82s;animation-delay:-28s">
       <svg viewBox="0 0 124 56"><ellipse cx="40" cy="39" rx="31" ry="14" fill="#fff"/><ellipse cx="68" cy="28" rx="27" ry="19" fill="#fff"/><ellipse cx="92" cy="39" rx="24" ry="13" fill="#fff"/></svg>
-    </button>
-    <button class="decor cloud" type="button" style="top:17%;animation-duration:105s;animation-delay:-68s;transform:scale(.82)" tabindex="-1">
+    </div>
+    <div class="decor cloud" role="presentation" style="top:20%;animation-duration:105s;animation-delay:-68s;transform:scale(.82)">
       <svg viewBox="0 0 124 56"><ellipse cx="40" cy="39" rx="31" ry="14" fill="#fff"/><ellipse cx="68" cy="28" rx="27" ry="19" fill="#fff"/><ellipse cx="92" cy="39" rx="24" ry="13" fill="#fff"/></svg>
-    </button>
+    </div>
 
     <button class="decor" id="sunBtn" type="button" aria-label="Tap Mr. Sun">
       <svg viewBox="0 0 100 100">
@@ -903,25 +924,29 @@
       return window.parent && window.parent.__llNameKey ? window.parent.__llNameKey() : null;
     }catch(e){ return urlKid || null; }
   }
+  var FEED_KNOWN_VOICE = {
+    "feed-hungry-for":1,"hi-kida":1,"hi-kidb":1,"great-job-kida":1,"great-job-kidb":1,
+    "hoot-game-hello":1,"hoot-giggle":1,"hoot-got-it":1,"hoot-nice-2":1,"hoot-amazing":1,
+    "hoot-super":1,"hoot-tap-big-btn":1,"hoot-ready-go":1,"hoot-try-again":1,"hoot-win-yay":1,
+    "hoot-feed-welcome":1,"hoot-feed-idle":1,"hoot-feed-bite-1":1,"hoot-feed-bite-2":1,"hoot-feed-bite-3":1,
+    "hoot-feed-blend-go":1,"hoot-feed-blend-start":1,"hoot-feed-smoothie-ready":1,"hoot-feed-smoothie-yum":1,
+    "hoot-feed-color-red":1,"hoot-feed-color-yellow":1,"hoot-feed-color-orange":1,"hoot-feed-color-green":1,"hoot-feed-color-purple":1,
+    "call-color-red":1,"call-color-yellow":1,"call-color-orange":1,"call-color-green":1,"call-color-purple":1
+  };
+  ["apple","banana","broccoli","carrot","cheese","corn","egg","grapes","orange","pear","strawberry","watermelon"].forEach(function(id){
+    FEED_KNOWN_VOICE["food-" + id] = 1;
+    FEED_KNOWN_VOICE["food-" + id + "-one"] = 1;
+    FEED_KNOWN_VOICE["hoot-feed-" + id + "-1"] = 1;
+    FEED_KNOWN_VOICE["hoot-feed-" + id + "-2"] = 1;
+    FEED_KNOWN_VOICE["hoot-feed-" + id + "-3"] = 1;
+  });
   function hasVoice(id){
+    if(!id) return false;
     try{
       if(window.parent && window.parent.HOOT_HAVE && window.parent.HOOT_HAVE[id]) return true;
       if(window.HOOT_HAVE && window.HOOT_HAVE[id]) return true;
-      if(window.HOOT_HAVE) return false;
-      if(window.parent && window.parent !== window && window.parent.HOOT_HAVE) return false;
     }catch(e){}
-    if(!id) return false;
-    hasVoice.cache = hasVoice.cache || {};
-    if(Object.prototype.hasOwnProperty.call(hasVoice.cache, id)) return hasVoice.cache[id];
-    var ok = false;
-    try{
-      var req = new XMLHttpRequest();
-      req.open("HEAD", VBASE + id + ".mp3", false);
-      req.send(null);
-      ok = req.status >= 200 && req.status < 400;
-    }catch(e){ ok = false; }
-    hasVoice.cache[id] = ok;
-    return ok;
+    return !!FEED_KNOWN_VOICE[id];
   }
   function foodClip(food, qty){
     return qty === 1 ? ("food-" + food.id + "-one.mp3") : ("food-" + food.id + ".mp3");
@@ -1515,6 +1540,7 @@
         clearInterval(iv);
         blenderBox.classList.remove("whirring");
         blenderFruits.innerHTML = "";
+        blenderBox.hidden = true;
         smoothieCupBtn.hidden = false;
         blendReadyToDrink = true;
         orderCloud.hidden = false;
@@ -1593,6 +1619,10 @@
       var foodText = names.length === 0 ? "yummy food" : (names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]);
       cheer.textContent = "You fed Hoot " + foodText + ". What a yummy picnic!";
     }
+    $("hud").hidden = true;
+    $("scenery").hidden = true;
+    $("centerStage").hidden = true;
+    $("picnicTable").hidden = true;
     winOverlay.hidden = false;
     sayClips([fromSmoothie && hasVoice("hoot-feed-smoothie-yum") ? "hoot-feed-smoothie-yum.mp3" : "hoot-win-yay.mp3"], true);
   }
@@ -1617,6 +1647,10 @@
     starCountEl.textContent = "0";
     hootBellyGrp.style.transform = "scale(1)";
     hootBtn.classList.remove("happy-jump");
+    $("hud").hidden = false;
+    $("scenery").hidden = false;
+    $("centerStage").hidden = false;
+    $("picnicTable").hidden = false;
     winOverlay.hidden = true;
     startVeil.hidden = true;
     mode = selectedMode || mode || "number";
