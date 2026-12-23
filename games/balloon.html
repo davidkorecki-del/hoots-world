@@ -493,7 +493,7 @@ window.__HOOT_SELF_COACH__=true;
     #hotAirBtn{ width:92px; }
     #wantedBanner{ min-height:64px; padding:5px 10px 5px 8px; }
     #targetLetter{ width:44px; height:44px; font-size:28px; }
-    .p-balloon{ width:94px !important; height:124px !important; }
+    .p-balloon{ width:80px !important; height:106px !important; }
     #sunBtn{ width:56px; height:56px; top:6px; right:260px; }
     #winOverlay{ padding:6px; }
     #winCard{ padding:10px 18px 12px; width:min(92vw, 480px); border-radius:26px; }
@@ -1093,21 +1093,21 @@ window.__HOOT_SELF_COACH__=true;
     var w=window.innerWidth, h=window.innerHeight;
     var portrait=w<600;
     var shortLand=!portrait && h<=430;
-    var bw = shortLand ? 94 : (portrait ? (isRiley ? 116 : 106) : (isRiley ? 160 : 140));
-    var bh = shortLand ? 124 : (portrait ? (isRiley ? 154 : 142) : (isRiley ? 210 : 186));
-    var leftBound = portrait ? 10 : Math.min(w*0.30, shortLand ? 320 : 256);
+    var bw = shortLand ? 80 : (portrait ? (isRiley ? 116 : 106) : (isRiley ? 160 : 140));
+    var bh = shortLand ? 106 : (portrait ? (isRiley ? 154 : 142) : (isRiley ? 210 : 186));
+    var leftBound = portrait ? 10 : Math.min(w*0.30, shortLand ? 316 : 256);
     if(!portrait){
       var wrapEl = document.getElementById("hotAirWrap");
       if(wrapEl){
         var wr = wrapEl.getBoundingClientRect();
-        if(wr.right > 0) leftBound = Math.max(leftBound, Math.min(w * 0.44, wr.right + 12));
+        if(wr.right > 0) leftBound = Math.max(leftBound, Math.min(w * 0.42, wr.right + 10));
       }
     }
     return {
       minX: leftBound,
-      maxX: Math.max(leftBound + 40, w - bw - 12),
-      minY: 80,
-      maxY: Math.max(88, h - bh - (portrait ? 148 : (shortLand ? 16 : 42))),
+      maxX: Math.max(leftBound + 40, w - bw - 10),
+      minY: shortLand ? 74 : 80,
+      maxY: Math.max(84, h - bh - (portrait ? 148 : (shortLand ? 12 : 42))),
       bw: bw,
       bh: bh,
       h: h
@@ -1163,8 +1163,8 @@ window.__HOOT_SELF_COACH__=true;
     var prefX=bnd.minX + (totalSlots>1 ? (span * (slotIdx/(totalSlots-1))) : span*0.5);
     var prefY=startNearBottom
       ? bnd.maxY
-      : (bnd.minY + (slotIdx%2)*Math.min(72, spanY*0.48) + Math.random()*Math.max(12, spanY*0.35));
-    var pos=findClearBalloonPos(bnd, prefX, prefY, Math.max(bnd.bw*1.08, 102));
+      : (bnd.minY + (slotIdx%2===0 ? 4 : Math.max(12, spanY - 4)));
+    var pos=findClearBalloonPos(bnd, prefX, prefY, Math.max(bnd.bw*1.08, 92));
     var baseX=pos.x;
     var startY=pos.y;
 
@@ -1207,8 +1207,8 @@ window.__HOOT_SELF_COACH__=true;
       b.x += (targetX - b.x) * Math.min(1, dt * 4);
     }
     /* Gentle box-aware separation so balloons never overlap on iPhone or iPad */
-    var sepX = (bnd.bw || 110) + 14, sepY = (bnd.bh || 140) + 10;
-    for(var pass=0;pass<3;pass++){
+    var sepX = (bnd.bw || 110) + 10, sepY = (bnd.bh || 140) + 8;
+    for(var pass=0;pass<4;pass++){
       for(var i=0;i<balloons.length;i++){
         var a=balloons[i];
         if(a.dead) continue;
@@ -1219,14 +1219,20 @@ window.__HOOT_SELF_COACH__=true;
           var ox=sepX-Math.abs(dx), oy=sepY-Math.abs(dy);
           if(ox>0 && oy>0){
             if(ox < oy){
-              var sx = (dx >= 0 ? 1 : -1) * (ox * 0.52);
+              var sx = (dx >= 0 ? 1 : -1) * (ox * 0.55);
               a.x -= sx; c.x += sx;
             } else {
-              var sy = (dy >= 0 ? 1 : -1) * (oy * 0.52);
+              var sy = (dy >= 0 ? 1 : -1) * (oy * 0.55);
               a.y -= sy; c.y += sy;
             }
           }
         }
+      }
+      for(var i=0;i<balloons.length;i++){
+        var b=balloons[i];
+        if(b.dead) continue;
+        b.x = Math.max(bnd.minX, Math.min(bnd.maxX, b.x));
+        b.y = Math.max(bnd.minY, Math.min(bnd.maxY, b.y));
       }
     }
     for(var i=0;i<balloons.length;i++){
