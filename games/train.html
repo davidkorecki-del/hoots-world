@@ -327,11 +327,17 @@
     text-align:center;
   }
   #winStars{
-    font-size:40px;
-    letter-spacing:6px;
+    display:inline-block;
+    background:#4a2810;
+    border:3px solid #2c1d11;
+    border-radius:999px;
+    padding:6px 18px;
+    font-size:36px;
+    letter-spacing:5px;
     color:#ffd43b;
-    text-shadow:0 3px 0 #b8760b;
+    text-shadow:0 2px 0 #2c1d11;
     line-height:1;
+    margin-bottom:4px;
   }
   #winTrophy{
     font-size:64px;
@@ -1347,7 +1353,7 @@
       if(dead || state.muted || !gameStarted || document.hidden) return;
       if(!actx || actx.state !== "running") return;
       var talking = !voiceEl.paused && !voiceEl.ended && voiceEl.currentTime > 0;
-      var duck = talking ? 0.26 : 1.0;
+      var duck = talking ? 0.14 : 1.0;
       var t0 = actx.currentTime;
       var idx = trainBgStep % TRAIN_SONG.length;
       trainBgStep++;
@@ -1355,7 +1361,7 @@
       o.type = "triangle";
       o.frequency.setValueAtTime(TRAIN_SONG[idx], t0);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(0.088 * duck, t0 + 0.018);
+      g.gain.linearRampToValueAtTime(0.068 * duck, t0 + 0.018);
       g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.32);
       o.connect(g); g.connect(trainMasterBus || actx.destination);
       o.start(t0); o.stop(t0 + 0.34);
@@ -5257,6 +5263,7 @@
 
   function showWinCelebration(){
     clearIdle();
+    state.running = false;
     var winStars = document.getElementById("winStars");
     var winStarLine = document.getElementById("winStarLine");
     var shown = Math.max(0, state.stars);
@@ -5476,7 +5483,7 @@
       starPillEl.classList.add("pop");
       playMarimbaNote(440, 0, 0.14);
       playMarimbaNote(523.25, 0.08, 0.14);
-      speakCurrentModeGuide(false);
+      if(voiceEl.paused || voiceEl.ended) speakCurrentModeGuide(false);
       return;
     }
     showWinCelebration();
@@ -5600,7 +5607,8 @@
             playSplashSfx(); playVoice("quack");
           } else if(hp.kind === "station"){
             earnStar(hp.x, hp.y);
-            playStationCheerSfx(); playVoice("star");
+            playStationCheerSfx();
+            if(state.stars < STAR_GOAL) playVoice("star");
           } else if(hp.kind === "crossing"){
             playCrossingBell(2);
             spawnSparkles(hp.x, hp.y, ["#ff6b6b", "#ffd43b", "#fff"], 12, "star");
@@ -5670,7 +5678,7 @@
         } else if(gc.prop === "station"){
           earnStar(ctr.x, ctr.y - 16 * S);
           playStationCheerSfx();
-          playVoice(state.stars % 2 === 1 ? "star" : "yay");
+          if(state.stars < STAR_GOAL) playVoice(state.stars % 2 === 1 ? "star" : "yay");
         } else if(gc.prop === "pine"){
           spawnSparkles(ctr.x, ctr.y - 12 * S, ["#69db7c", "#ffd43b", "#b2f2bb"], 8, "star");
           playMarimbaNote(PENTA[(pentaIdx++) % PENTA.length], 0, 0.13);

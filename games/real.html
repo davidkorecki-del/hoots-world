@@ -427,7 +427,7 @@
   .tank-ic{ font-size:20px; color:#ffffff; }
   #tankBar{ width:clamp(70px, 14vw, 130px); height:18px; border-radius:99px; background:#141e30; border:3px solid #fff; overflow:hidden; }
   #tankFill{ display:block; height:100%; width:100%; background:linear-gradient(90deg, #0284c7, #38bdf8); transition:width .08s linear; }
-  #hydrantBtn{ position:absolute; left:4%; bottom:45%; z-index:8; width:88px; border:none; background:transparent; cursor:pointer; display:flex; flex-direction:column; align-items:center; padding:0; filter:drop-shadow(0 8px 0 rgba(20,30,48,.3)); touch-action:none; animation:truckIdle .8s ease-in-out infinite alternate; }
+  #hydrantBtn{ position:absolute; left:4%; bottom:48%; z-index:8; width:88px; border:none; background:transparent; cursor:pointer; display:flex; flex-direction:column; align-items:center; padding:0; filter:drop-shadow(0 8px 0 rgba(20,30,48,.3)); touch-action:none; animation:truckIdle .8s ease-in-out infinite alternate; }
   #hydrantBtn svg{ width:66px; height:80px; display:block; }
   #hydrantBtn span{ background:#fff; border:3px solid #141e30; border-radius:99px; padding:1px 8px; font-family:"Fredoka",sans-serif; font-weight:800; font-size:16px; color:#141e30; margin-top:-4px; white-space:nowrap; }
   #ladderBtn{ position:absolute; left:6%; top:44%; width:116px; min-height:112px; border-radius:26px; border:5px solid #141e30; background:linear-gradient(180deg, #fde68a, #f59e0b); box-shadow:0 8px 0 #141e30, 0 0 26px rgba(253,224,71,.9); cursor:pointer; pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:"Fredoka",sans-serif; font-weight:800; font-size:15px; color:#141e30; padding:8px; animation:zonePulse .8s ease-in-out infinite alternate; touch-action:none; }
@@ -654,7 +654,7 @@
   @media (max-width:540px){
     .fire-zone, body.stage-1 .fire-zone{ width:92px; height:100px; }
     .fire-zone[data-zone="top"]{ height:84px; }
-    #hydrantBtn{ left:4%; bottom:37%; }
+    #hydrantBtn{ left:auto; right:12px; bottom:25%; }
   }
   #friendStage.on-roof{ left:auto; right:12px; top:12%; }
   #tapGate{
@@ -738,7 +738,9 @@
     .zone-badge{ margin-top:6px; font-size:11px; padding:1px 6px; }
     .fire-zone[data-zone="top"] .zone-badge{ margin-bottom:3px; }
     #sceneFire{ transform:translateY(36px); }
-    #hydrantBtn{ display:none !important; }
+    #hydrantBtn{ left:auto; right:12px; bottom:28%; width:68px; }
+    #hydrantBtn svg{ width:46px; height:54px; }
+    #hydrantBtn span{ font-size:13px; padding:1px 6px; }
     #doctorStageWrap{ flex-direction:row; width:96vw; height:auto; max-height:58%; gap:8px; }
     #giantTeddyWrap{ width:132px; height:148px; }
     .teddy-spot{ width:46px; height:46px; font-size:22px; }
@@ -1224,14 +1226,14 @@
       try{
         var c = ac(); if(!c || c.state !== "running") return;
         var talking = !voiceA.paused && !voiceA.ended && voiceA.currentTime > 0;
-        var duck = talking ? 0.28 : 1.0;
+        var duck = talking ? 0.14 : 1.0;
         var t = c.currentTime;
         var idx = bgMusicStep % BG_MELODY.length;
         bgMusicStep++;
         var o = c.createOscillator(), g = c.createGain();
         o.type = "triangle"; o.frequency.setValueAtTime(BG_MELODY[idx], t);
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.082 * duck, t + 0.02);
+        g.gain.linearRampToValueAtTime(0.068 * duck, t + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0008, t + 0.34);
         o.connect(g); g.connect(destNode(c));
         o.start(t); o.stop(t + 0.36);
@@ -1239,7 +1241,7 @@
           var b = c.createOscillator(), bg = c.createGain();
           b.type = "sine"; b.frequency.setValueAtTime(BG_BASS[idx], t);
           bg.gain.setValueAtTime(0.0001, t);
-          bg.gain.linearRampToValueAtTime(0.068 * duck, t + 0.02);
+          bg.gain.linearRampToValueAtTime(0.052 * duck, t + 0.02);
           bg.gain.exponentialRampToValueAtTime(0.0008, t + 0.40);
           b.connect(bg); bg.connect(destNode(c));
           b.start(t); b.stop(t + 0.42);
@@ -2220,11 +2222,13 @@
       z.el.style.top = p.y + "px";
     });
     if(hydrantBtn && vehicleStage && currentRole === "firefighter"){
-      var vr = vehicleStage.getBoundingClientRect();
-      var hr = hydrantBtn.getBoundingClientRect();
-      if(vr.height > 10 && hr.height > 10 && hr.bottom > vr.top - 8){
-        var shift = Math.ceil(hr.bottom - vr.top + 12);
-        hydrantBtn.style.bottom = "calc(45% + " + shift + "px)";
+      hydrantBtn.style.bottom = "";
+      if(W > 540 && H >= 500){
+        var vr = vehicleStage.getBoundingClientRect();
+        var hr = hydrantBtn.getBoundingClientRect();
+        if(vr.height > 10 && hr.height > 10 && hr.bottom > vr.top - 16){
+          hydrantBtn.style.bottom = Math.ceil(H - vr.top + 18) + "px";
+        }
       }
     }
   }
@@ -2274,10 +2278,13 @@
     var stopFill = document.getElementById("stopFill");
 
     function pressStop(){
+      var wasStopped = stopLeft > 0;
       stopLeft = STOP_TIME;
       sfxSiren();
       bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🐾</span><span aria-hidden=\"true\">➡️🌳👆</span>";
-      setStepVoice("hoot-pol-walk", ["hoot-try-this-one"], true);
+      if(!wasStopped || voiceA.paused || voiceA.ended){
+        setStepVoice("hoot-pol-walk", ["hoot-try-this-one"], true);
+      }
     }
     stopBtn.addEventListener("pointerdown", function(e){ e.preventDefault(); e.stopPropagation(); pressStop(); });
     missionAction = function(){
@@ -2582,7 +2589,6 @@
       b.style.left = wx + "px"; b.style.top = wy + "px";
       b.style.transform = "translate(-50%,-50%) scale(0.3)";
       sfxSchoolBell();
-      playVoice(["hoot-super"]);
       kids.forEach(function(o){ if(o !== b){ o.style.transition = "opacity .5s"; o.style.opacity = "0"; } });
       setTimeout(function(){
         var winG = document.getElementById("busWin" + (boarded + 1));
@@ -2599,8 +2605,8 @@
         setBtn("go"); driveBtn.style.display = "flex";
         setStepVoice("hoot-bus-go", ["hoot-ready-go"], true);
         missionAction = goDrive;
-        if(STAGE <= 2) setTimeout(function(){ if(phase === "waitGo") goDrive(); }, 2200);
-      }, 1250);
+        if(STAGE <= 2) setTimeout(function(){ if(phase === "waitGo") goDrive(); }, 3400);
+      }, 1050);
     }
 
     function goDrive(){
@@ -3013,9 +3019,9 @@
     var nowT = performance.now(); var dtF = Math.min(0.05, (nowT - lastT) / 1000); lastT = nowT;
     if(missionTick) missionTick(dtF);
     if(currentRole === "firefighter"){
-      if(spraying && tank > 0 && !ladderPhase && STAGE > 2) tank = Math.max(0, tank - (YOUNG_MODE ? 0.16 : 0.32));
+      if(spraying && tank > 0 && !ladderPhase && STAGE > 2) tank = Math.max(0, tank - (YOUNG_MODE ? 8 : 14) * dtF);
       if(STAGE <= 2) tank = 100;
-      if(refilling) tank = Math.min(100, tank + 1.5);
+      if(refilling) tank = Math.min(100, tank + 80 * dtF);
       var tf = document.getElementById("tankFill"); if(tf) tf.style.width = tank + "%";
       if(!ladderPhase && !waveDone && tank < 18 && !refilling) hydrantBtn.classList.add("needs-refill");
       else if(tank >= 25) hydrantBtn.classList.remove("needs-refill");

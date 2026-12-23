@@ -819,8 +819,8 @@ window.__HOOT_SELF_COACH__=true;
   body.modal-open #easelCorner,
   body.modal-open #hootBuddy,
   body.modal-open #paintPrompt{ visibility:hidden !important; }
-  .mode-btn, .tool-btn{ font-size:32px; }
-  .studio-btn.mode-btn{ min-width:64px; padding:0 8px; flex-direction:column; gap:0; font-size:28px; }
+  .mode-btn, .tool-btn{ font-size:32px; color:#0f172a; }
+  .studio-btn.mode-btn{ min-width:64px; padding:4px 8px; flex-direction:column; gap:0; font-size:28px; background:#ffffff; color:#0f172a; }
   body.stage-1 .pot, body.stage-1 .tool-btn, body.stage-1 .sz-btn{ width:64px; height:64px; min-width:64px; min-height:64px; }
   @media (orientation:landscape) and (max-height:519px){
     body.stage-1 .pot, body.stage-1 .tool-btn, body.stage-1 .sz-btn,
@@ -1133,14 +1133,14 @@ window.__HOOT_SELF_COACH__=true;
     paintMusicTimer=setInterval(function(){
       if(dead || !soundOn || !paintStarted || document.hidden) return;
       if(!AC || AC.state!=="running") return;
-      var duck=vPlaying ? 0.24 : 1.0;
+      var duck=vPlaying ? 0.14 : 1.0;
       var t=AC.currentTime;
       var f=STUDIO_NOTES[paintMusicStep%STUDIO_NOTES.length];
       paintMusicStep++;
       var o=AC.createOscillator(), g=AC.createGain();
       o.type="triangle"; o.frequency.setValueAtTime(f, t);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.095*duck, t+0.02);
+      g.gain.linearRampToValueAtTime(0.070*duck, t+0.02);
       g.gain.exponentialRampToValueAtTime(0.0008, t+0.34);
       o.connect(g); g.connect(paintMasterBus || AC.destination);
       o.start(t); o.stop(t+0.36);
@@ -1593,15 +1593,26 @@ window.__HOOT_SELF_COACH__=true;
   function drawGuide(){
     gctx.clearRect(0,0,W,H);
     if(mode==="free"){
-      var rad=Math.min(W,H)*0.33;
+      var rad=Math.min(W,H)*0.34;
       gctx.save();
+      var bgGrad=gctx.createLinearGradient(0, 0, 0, H);
+      if(nightPaper){
+        bgGrad.addColorStop(0, "rgba(30,41,59,0)");
+        bgGrad.addColorStop(1, "rgba(56,189,248,0.08)");
+      } else {
+        bgGrad.addColorStop(0, "rgba(255,253,246,0)");
+        bgGrad.addColorStop(0.55, "rgba(254,249,195,0.14)");
+        bgGrad.addColorStop(1, "rgba(224,242,254,0.28)");
+      }
+      gctx.fillStyle=bgGrad;
+      gctx.fillRect(0, 0, W, H);
       gctx.fillStyle=nightPaper?"rgba(255,224,102,.08)":"rgba(56,189,248,.07)";
       gctx.strokeStyle=nightPaper?"rgba(255,224,102,.46)":"rgba(38,108,184,.36)";
       gctx.lineWidth=7;
       gctx.setLineDash([16,12]);
       gctx.beginPath();
       if(STAGE===2){
-        var side=Math.min(W,H)*0.56;
+        var side=Math.min(W,H)*0.62;
         gctx.rect(W/2-side/2, H/2-side/2, side, side);
       } else if(STAGE===3){
         var hs=rad*0.92;
@@ -2305,11 +2316,14 @@ window.__HOOT_SELF_COACH__=true;
     var msgEl=document.getElementById("paintCheerMsg");
     if(stEl){
       var count=Math.max(0, stars);
-      var shown=Math.min(5, count);
-      var totalSlots=Math.min(5, Math.max(3, shown));
-      var row="";
-      for(var i=0;i<totalSlots;i++) row+=i<shown ? "⭐" : "☆";
-      stEl.textContent=row;
+      if(count > 5){
+        stEl.textContent="⭐ × " + count;
+      } else {
+        var totalSlots=Math.max(3, count);
+        var row="";
+        for(var i=0;i<totalSlots;i++) row+=i<count ? "⭐" : "☆";
+        stEl.textContent=row;
+      }
     }
     if(msgEl){
       msgEl.textContent=stars>0 ? ("You earned " + stars + (stars===1 ? " star!" : " stars!")) : "Hoot loved your picture!";
