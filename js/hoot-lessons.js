@@ -314,7 +314,26 @@
   function results(kid) { return load()[kid || kidId()] || {}; }
 
   /* ---------- audio: clips only, one queue, cancellable ---------- */
-  var gen = 0, cur = null, voiceEl = null, lastSaid = {};
+  var gen = 0, cur = null, voiceEl = null, lastSaid = {}, chimeCtx = null;
+  function softChime(freqA, freqB) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!chimeCtx) chimeCtx = window.__hwAudioCtx ? window.__hwAudioCtx() : new AC();
+      if (!chimeCtx) return;
+      if (chimeCtx.state === "suspended") chimeCtx.resume();
+      var t = chimeCtx.currentTime;
+      var o = chimeCtx.createOscillator(), g = chimeCtx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freqA || 523.25, t);
+      o.frequency.exponentialRampToValueAtTime(freqB || 659.25, t + 0.14);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.07, t + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+      o.connect(g); g.connect(chimeCtx.destination);
+      o.start(t); o.stop(t + 0.26);
+    } catch (e) {}
+  }
   function stopAudio() { gen++; if (cur) { cur.__govWait = false; cur.__govNext = null; cur.onended = cur.onerror = null; try { cur.pause(); } catch (e) {} cur = null; } }
   function say(keys, done) {
     var my = ++gen, i = 0;
@@ -331,12 +350,18 @@
       try { a.pause(); } catch (e) {}
       a.src = VOICE + k + ".mp3";
       cur = a;
-      var settled = false;
-      var fin = function () { if (settled) return; settled = true; a.onended = a.onerror = null; if (my === gen) setTimeout(next, 180); };
+      var settled = false, safetyT = null;
+      var fin = function () {
+        if (settled) return;
+        settled = true;
+        if (safetyT) { clearTimeout(safetyT); safetyT = null; }
+        a.onended = a.onerror = null;
+        if (my === gen) setTimeout(next, 140);
+      };
       a.onended = fin; a.onerror = fin;
       var p = a.play();
-      if (p && p.catch) p.catch(function () { setTimeout(fin, 900); });
-      setTimeout(fin, 8000);
+      if (p && p.catch) p.catch(function () { setTimeout(fin, 700); });
+      safetyT = setTimeout(fin, 3400);
     })();
   }
   /* rotate praise/nudge so no line repeats within 15 s */
@@ -512,16 +537,20 @@
       for (var i = 0; i < bs.length; i++) if (bs[i].getAttribute("data-k") === String(key)) return bs[i];
       return null;
     }
-    /* Wave 2 (Finding 2): 7s / 14s / 25s gentle idle re-prompt ladder (2-4 path only) */
+    /* Wave 2 (Finding 2): 3.2s gentle nudge chime / 6.5s re-prompt / 13s glow hint (keeps active session dead air < 4s) */
     function armIdle(rd, tgt) {
       clearIdle();
       R.idleT.push(setTimeout(function () {
         if (!alive() || !R.cur || R.cur.rd !== rd) return;
+        softChime(587.33, 783.99);
         choices.querySelectorAll(".hl-opt:not(:disabled)").forEach(function (o) {
           o.classList.remove("hl-nudge"); void o.offsetWidth; o.classList.add("hl-nudge");
         });
+      }, 3200));
+      R.idleT.push(setTimeout(function () {
+        if (!alive() || !R.cur || R.cur.rd !== rd) return;
         say(askClips(rd, tgt));
-      }, 7000));
+      }, 6500));
       R.idleT.push(setTimeout(function () {
         if (!alive() || !R.cur || R.cur.rd !== rd) return;
         var tb = findTargetBtn(tgt.key);
@@ -529,7 +558,7 @@
         /* Wave 5B+5C: ONE short rotated nudge (hoot-idle-tap / hoot-try-this-one) and stop after 2 idle nudges. */
         var idlePool = ["hoot-idle-tap", "hoot-try-this-one"].filter(hasClip);
         say(idlePool.length ? [pickFresh(idlePool)] : askClips(rd, tgt));
-      }, 14000));
+      }, 13000));
     }
     var teach = lesson.teachItems ? lesson.teachItems.map(function (t) { var it = item(t.kind, t.key); it.say = t.say; it.text = t.text; return it; })
       : lesson.teach.map(function (k) { return item(lesson.kind, k); });
@@ -674,6 +703,7 @@
         return '<button type="button" class="hl-opt hl-ready" data-k="' + esc(it.key) + '" aria-label="' + esc(it.name) + '">' + face(it, lesson) + label(it) + "</button>";
       }).join("");
       setBubble(askText(rd, tgt));
+      softChime(523.25, 659.25);
       say(askClips(rd, tgt), function () { if (alive() && R.cur && R.cur.rd === rd) armIdle(rd, tgt); });
     }
     replay.addEventListener("click", function () {
@@ -697,6 +727,7 @@
         var pr = pickFresh(liveDeck(PRAISE_BASE, PRAISE_EXTRA));
         var yes = rd.ask === "sound" ? tgt.name + " makes that sound!" : rd.ask === "animal" ? "That's the " + tgt.name + "!" : rd.ask === "size" ? "That's the " + tgt.name + " one!" : rd.ask === "more" ? "That group has MORE!" : rd.ask === "less" ? "That group has LESS!" : rd.ask === "same" ? "Those two are the SAME!" : rd.ask === "different" ? "Those two are DIFFERENT!" : "That's " + tgt.name + "!";
         setBubble("⭐ YES! " + yes);
+        softChime(659.25, 880);
         burst(b);
         R.cur = null;
         var isLastRound = (R.round + 1 >= lesson.rounds.length);
@@ -718,11 +749,11 @@
           R.idleT.push(setTimeout(goFin, 450));
           return;
         }
-        /* Mid-lesson right answer: ONE short rotated praise line, crisp 450ms breath into next round */
+        /* Mid-lesson right answer: ONE short rotated praise line, crisp 280ms breath into next round */
         say([pr], function () {
           if (!alive()) return;
           R.round += 1;
-          setTimeout(function () { if (alive()) startRound(); }, 450);
+          setTimeout(function () { if (alive()) startRound(); }, 280);
         });
       } else {
         R.wrong += 1; R.cur.wrongHere += 1;
