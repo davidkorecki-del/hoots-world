@@ -1344,15 +1344,23 @@
     }catch(e){}
   }
 
-  var trainMasterBus = null;
+  var trainMasterBus = null, trainDuckGain = null;
   var trainBgTimer = null, trainBgStep = 0;
   var TRAIN_SONG = [392.0, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0];
+  function syncTrainDuck(talking){
+    try{
+      if(trainDuckGain && actx){
+        trainDuckGain.gain.setTargetAtTime(talking ? 0.25 : 0.92, actx.currentTime, 0.03);
+      }
+    }catch(e){}
+  }
   function startTrainBed(){
     if(trainBgTimer || dead) return;
     trainBgTimer = setInterval(function(){
       if(dead || state.muted || !gameStarted || document.hidden) return;
       if(!actx || actx.state !== "running") return;
       var talking = !voiceEl.paused && !voiceEl.ended && voiceEl.currentTime > 0;
+      syncTrainDuck(talking);
       var duck = talking ? 0.14 : 1.0;
       var t0 = actx.currentTime;
       var idx = trainBgStep % TRAIN_SONG.length;
@@ -1377,14 +1385,18 @@
       if(!AC) return null;
       try{
         actx = new AC();
+        var duck = actx.createGain();
+        duck.gain.value = 0.92;
         var comp = actx.createDynamicsCompressor();
         comp.threshold.value = -10;
         comp.knee.value = 12;
         comp.ratio.value = 10;
         comp.attack.value = 0.004;
         comp.release.value = 0.12;
+        duck.connect(comp);
         comp.connect(actx.destination);
-        trainMasterBus = comp;
+        trainDuckGain = duck;
+        trainMasterBus = duck;
       }catch(e){ trainMasterBus = actx ? actx.destination : null; }
     }
     if(actx && actx.state === "suspended"){
@@ -5262,6 +5274,7 @@
   }
 
   function showWinCelebration(){
+    if(!winOverlay.hidden) return;
     clearIdle();
     state.running = false;
     var winStars = document.getElementById("winStars");
@@ -5343,7 +5356,7 @@
       playMarimbaNote(783.99, 0, 0.12);
       playMarimbaNote(587.33, 0.06, 0.12);
       spawnSparkles(play.cx, play.cy, ["#ffd43b", "#69db7c", "#74c0fc"], 12, "star");
-      playTrainGuide("hoot-trn-drive", "hoot-yay-2", false);
+      if(voiceEl.paused || voiceEl.ended) playTrainGuide("hoot-trn-drive", "hoot-yay-2", false);
     }
     idleReminded = false;
     armIdle();

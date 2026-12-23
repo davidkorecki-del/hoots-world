@@ -854,7 +854,8 @@ window.__HOOT_SELF_COACH__=true;
 </div>
 <div id="paintCheer" hidden>
   <div class="cheer-card">
-    <div style="font-size:56px" aria-hidden="true">🖼️</div>
+    <img id="paintCheerThumb" alt="Your painted picture" style="display:none;width:136px;height:86px;object-fit:contain;border-radius:14px;border:3px solid #1b2c47;background:#fff;margin:0 auto 6px;" />
+    <div id="paintCheerIcon" style="font-size:52px" aria-hidden="true">🖼️</div>
     <div id="paintCheerStars" style="font-size:32px;letter-spacing:4px;margin:4px 0" aria-label="Stars earned">⭐</div>
     <h2>Beautiful painting!</h2>
     <p id="paintCheerMsg">Hoot loved your picture!</p>
@@ -1106,22 +1107,33 @@ window.__HOOT_SELF_COACH__=true;
   var W=300, H=220, DPR=1;
 
   /* ================= SOUND FX & WARM STUDIO KALIMBA BED ================= */
-  var AC=null, paintMasterBus=null;
+  var AC=null, paintMasterBus=null, paintDuckGain=null;
   var paintMusicTimer=null, paintMusicStep=0, lastPaintNote=0;
   var STUDIO_NOTES=[523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33];
+  function syncPaintDuck(talking){
+    try{
+      if(paintDuckGain && AC){
+        paintDuckGain.gain.setTargetAtTime(talking ? 0.25 : 0.92, AC.currentTime, 0.03);
+      }
+    }catch(e){}
+  }
   function audio(){
     if(!soundOn) return null;
     if(!AC){
       try{
         AC=new (window.AudioContext||window.webkitAudioContext)();
+        var duck=AC.createGain();
+        duck.gain.value=0.92;
         var comp=AC.createDynamicsCompressor();
         comp.threshold.value=-10;
         comp.knee.value=12;
         comp.ratio.value=10;
         comp.attack.value=0.004;
         comp.release.value=0.12;
+        duck.connect(comp);
         comp.connect(AC.destination);
-        paintMasterBus=comp;
+        paintDuckGain=duck;
+        paintMasterBus=duck;
       }catch(e){ AC=null; paintMasterBus=null; }
     }
     if(AC&&AC.state==="suspended") try{ AC.resume(); }catch(e){}
@@ -1200,26 +1212,11 @@ window.__HOOT_SELF_COACH__=true;
     if(audioUnlocked) return;
     audioUnlocked=true;
     audio();
-    try{
-      if(!vPlaying){
-        voiceEl.muted=true;
-        var p=voiceEl.play();
-        if(p&&p.then){
-          p.then(function(){
-            voiceEl.pause();
-            voiceEl.currentTime=0;
-            voiceEl.muted=false;
-            if(pendingBootClip){
-              var c=pendingBootClip; pendingBootClip=null;
-              clearVoice(true);
-              enqueue(c);
-            }
-          }).catch(function(){ voiceEl.muted=false; });
-        } else {
-          voiceEl.muted=false;
-        }
-      }
-    }catch(e){ voiceEl.muted=false; }
+    if(pendingBootClip){
+      var c=pendingBootClip; pendingBootClip=null;
+      clearVoice(true);
+      enqueue(c);
+    }
   }
   stage.addEventListener("pointerdown", unlockAudioOnce, { passive:true, capture:true });
 
@@ -1227,14 +1224,14 @@ window.__HOOT_SELF_COACH__=true;
   voiceEl.addEventListener("error", function(){ vNext(); });
 
   function vNext(){
-    if(!vPlaying){ pumpVoice(); return; }
-    vPlaying=false; hootBuddy.classList.remove("talking"); pumpVoice();
+    if(!vPlaying){ syncPaintDuck(false); pumpVoice(); return; }
+    vPlaying=false; hootBuddy.classList.remove("talking"); syncPaintDuck(false); pumpVoice();
   }
   function pumpVoice(){
     if(vPlaying||dead) return;
-    var item=vQueue.shift(); if(!item) return;
+    var item=vQueue.shift(); if(!item){ syncPaintDuck(false); return; }
     if(!soundOn||hubQuiet()){ pumpVoice(); return; }
-    vPlaying=true; hootBuddy.classList.add("talking");
+    vPlaying=true; hootBuddy.classList.add("talking"); syncPaintDuck(true);
     voiceEl.muted=false;
     if(item.giggle) window.__bellyArmed=true;
     voiceEl.src=VBASE+item.file;
@@ -2314,6 +2311,15 @@ window.__HOOT_SELF_COACH__=true;
     var cheer=document.getElementById("paintCheer");
     var stEl=document.getElementById("paintCheerStars");
     var msgEl=document.getElementById("paintCheerMsg");
+    var thumbEl=document.getElementById("paintCheerThumb");
+    var iconEl=document.getElementById("paintCheerIcon");
+    if(thumbEl){
+      try{
+        thumbEl.src=flattenArt();
+        thumbEl.style.display="block";
+        if(iconEl) iconEl.style.display="none";
+      }catch(e){}
+    }
     if(stEl){
       var count=Math.max(0, stars);
       if(count > 5){

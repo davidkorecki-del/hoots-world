@@ -1144,9 +1144,20 @@
     idleHelpReminded = false;
     armIdleHelp();
   }, true);
-  var voiceGen = 0;
-  function playVoice(clips, isBoot){
+  var voiceGen = 0, voiceActiveSeq = null;
+  function setDucking(talking){
+    try{
+      if(sfxDuckGain && actx){
+        sfxDuckGain.gain.setTargetAtTime(talking ? 0.25 : 0.92, actx.currentTime, 0.03);
+      }
+    }catch(e){}
+  }
+  function playVoice(clips, isBoot, queueIfBusy){
     if(dead || !clips || !clips.length) return;
+    if(queueIfBusy && voiceActiveSeq && !voiceA.paused && !voiceA.ended){
+      for(var q = 0; q < clips.length; q++) voiceActiveSeq.push(clips[q]);
+      return;
+    }
     if(isBoot){
       var bootId = clips[0];
       if(bootId){
@@ -1159,18 +1170,23 @@
     }
     stopParentVoice();
     var myGen = ++voiceGen;
+    var seq = clips.slice();
+    voiceActiveSeq = seq;
     var i = 0;
     voiceA.onended = null; voiceA.onerror = null;
     try{ voiceA.pause(); }catch(e){}
     function step(){
-      if(dead || myGen !== voiceGen || i >= clips.length) return;
-      var id = clips[i++];
+      if(dead || myGen !== voiceGen){ return; }
+      if(i >= seq.length){ voiceActiveSeq = null; setDucking(false); return; }
+      var id = seq[i++];
       if(!id) { step(); return; }
       voiceA.muted = false;
       voiceA.src = "assets/voice/" + id + ".mp3";
       voiceA.onended = step; voiceA.onerror = step;
+      setDucking(true);
       var p = voiceA.play();
       if(p && p.catch) p.catch(function(){
+        setDucking(false);
         if(!audioUnlocked && !pendingBootClips) pendingBootClips = clips.slice();
       });
     }
@@ -1194,7 +1210,7 @@
   }
 
   /* ---------- WebAudio Siren, Water Spray, Stethoscope Heartbeat, School Bell & Warm Musical Bed ---------- */
-  var actx = null, masterBus = null;
+  var actx = null, masterBus = null, sfxDuckGain = null;
   var bgMusicTimer = null, bgMusicStep = 0;
   var BG_MELODY = [523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 880.00, 659.25];
   var BG_BASS   = [261.63, 261.63, 329.63, 329.63, 293.66, 293.66, 392.00, 392.00];
@@ -1204,14 +1220,18 @@
       if(A){
         actx = new A();
         try{
+          var duck = actx.createGain();
+          duck.gain.value = 0.92;
           var comp = actx.createDynamicsCompressor();
           comp.threshold.value = -10;
           comp.knee.value = 12;
           comp.ratio.value = 10;
           comp.attack.value = 0.004;
           comp.release.value = 0.12;
+          duck.connect(comp);
           comp.connect(actx.destination);
-          masterBus = comp;
+          sfxDuckGain = duck;
+          masterBus = duck;
         }catch(e){ masterBus = actx.destination; }
       }
     }
@@ -1567,9 +1587,9 @@
       jobCheer.hidden = true;
       paintWinStars();
       winOverlay.hidden = false;
-      playVoice(resolveCmd("hoot-real-win", ["hoot-win-yay"]), false);
+      playVoice(resolveCmd("hoot-real-win", ["hoot-win-yay"]), false, true);
     } else {
-      playVoice([clip, "hoot-rescue-praise"]);
+      playVoice([clip, "hoot-rescue-praise"], false, true);
     }
     if(dispatchTimer) clearTimeout(dispatchTimer);
   }
@@ -2558,7 +2578,7 @@
       lastStepClips = pickPrompt;
       idleHelpReminded = false;
       armIdleHelp();
-      playVoice(pickPrompt, false);
+      playVoice(pickPrompt, false, true);
       missionAction = function(){ playVoice([busItemClip(targetItem)]); bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">👂</span><span aria-hidden=\"true\">👉</span> <b data-target=\"" + targetItem.k + "\">" + targetItem.html + "</b>"; };
       if(STAGE <= 1){
         setTimeout(function(){
