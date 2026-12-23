@@ -1440,9 +1440,22 @@
   }
   document.addEventListener("pointerdown", unlockAudioOnce, { passive: true, capture: true });
 
-  function playVoiceFile(clipFile, isBoot){
+  var queuedTrainVoice = null;
+  voiceEl.addEventListener("ended", function(){
+    if(queuedTrainVoice && !dead && !state.muted){
+      var next = queuedTrainVoice;
+      queuedTrainVoice = null;
+      playVoiceFile(next, false, false);
+    }
+  });
+  function playVoiceFile(clipFile, isBoot, queueIfBusy){
     if(dead || state.muted || !clipFile) return;
     var src = clipFile.indexOf("/") >= 0 ? clipFile : ("assets/voice/" + clipFile);
+    if(queueIfBusy && !voiceEl.paused && !voiceEl.ended && voiceEl.currentTime > 0){
+      queuedTrainVoice = src;
+      return;
+    }
+    queuedTrainVoice = null;
     if(isBoot){
       try{
         if(window.parent && window.parent !== window && typeof window.parent.__hwPlayAfterIntro === "function"){
@@ -1465,9 +1478,9 @@
     }catch(e){}
   }
 
-  function playTrainGuide(customId, fallbackId, isBoot){
+  function playTrainGuide(customId, fallbackId, isBoot, queueIfBusy){
     var clip = resolveTrainClip(customId, fallbackId);
-    if(clip) playVoiceFile(clip, !!isBoot);
+    if(clip) playVoiceFile(clip, !!isBoot, !!queueIfBusy);
   }
 
   function speakCurrentModeGuide(isBoot){
@@ -5238,6 +5251,31 @@
     });
   }
 
+  function ensureDriveStation(){
+    for(var r = 0; r < grid.rows; r++){
+      for(var c = 0; c < grid.cols; c++){
+        if(grid.cells[r][c].prop === "station" && !grid.cells[r][c].hasTrack) return;
+      }
+    }
+    var best = null;
+    for(var r2 = 0; r2 < grid.rows; r2++){
+      for(var c2 = 0; c2 < grid.cols; c2++){
+        var cell = grid.cells[r2][c2];
+        if(cell.hasTrack) continue;
+        var near = false;
+        for(var d = 0; d < DIRS.length; d++){
+          var nb = getCell(c2 + DIRS[d].dc, r2 + DIRS[d].dr);
+          if(nb && nb.hasTrack){ near = true; break; }
+        }
+        if(near && !cell.prop){ best = cell; break; }
+        if(!best && near) best = cell;
+        if(!best) best = cell;
+      }
+      if(best && !best.prop) break;
+    }
+    if(best){ best.prop = "station"; best.starred = false; best.starAway = 0; }
+  }
+
   function enterDriveMode(){
     if(track.pts.length < 2){
       // Kid tapped Drive on a blank meadow -> automatically pop in a cheerful starter loop so it ALWAYS runs!
@@ -5250,6 +5288,7 @@
     syncHudUi();
     measurePlayfield();
     rebuildTrackSpline(false);
+    ensureDriveStation();
     triggerWhistle(true);
     playTrainGuide("hoot-trn-drive", "hoot-yay-2", false);
     var drivePrompt = document.getElementById("trainPrompt");
@@ -5291,7 +5330,7 @@
     setTrainModalHidden(true);
     playStationCheerSfx();
     spawnSparkles(W * 0.5, H * 0.35, ["#ffd43b", "#69db7c", "#74c0fc", "#ff6b6b", "#ffffff"], 26, "star");
-    playTrainGuide("hoot-trn-win", "hoot-win-yay", false);
+    playTrainGuide("hoot-trn-win", "hoot-win-yay", false, true);
   }
 
   function earnStar(x, y){

@@ -400,7 +400,7 @@
   .pet-walker.walking{ animation:walkerBob .3s ease-in-out infinite alternate; }
   .pet-walker.crossed .walker-tag{ background:#4ade80; }
   .pet-walker.crossed{ animation:none; }
-  .pet-walker .walker-tag{ margin:0 0 -6px; font-size:18px; padding:2px 8px; }
+  .pet-walker .walker-tag{ margin:0 0 -6px; font-size:18px; padding:3px 10px; background:#fef08a; color:#0f172a; }
   .shake{ animation:shakeX .4s ease-in-out !important; }
   @keyframes shakeX{ 0%,100%{ transform:translate(-50%,-50%); } 20%{ transform:translate(calc(-50% - 12px),-50%); } 40%{ transform:translate(calc(-50% + 12px),-50%); } 60%{ transform:translate(calc(-50% - 8px),-50%); } 80%{ transform:translate(calc(-50% + 8px),-50%); } }
   #vehicleStage.curb-car{ left:2%; bottom:23%; width:clamp(112px, 18vw, 190px); height:clamp(72px, 12vw, 122px); }
@@ -430,7 +430,7 @@
   #hydrantBtn{ position:absolute; left:4%; bottom:48%; z-index:8; width:88px; border:none; background:transparent; cursor:pointer; display:flex; flex-direction:column; align-items:center; padding:0; filter:drop-shadow(0 8px 0 rgba(20,30,48,.3)); touch-action:none; animation:truckIdle .8s ease-in-out infinite alternate; }
   #hydrantBtn svg{ width:66px; height:80px; display:block; }
   #hydrantBtn span{ background:#fff; border:3px solid #141e30; border-radius:99px; padding:1px 8px; font-family:"Fredoka",sans-serif; font-weight:800; font-size:16px; color:#141e30; margin-top:-4px; white-space:nowrap; }
-  #ladderBtn{ position:absolute; left:6%; top:44%; width:116px; min-height:112px; border-radius:26px; border:5px solid #141e30; background:linear-gradient(180deg, #fde68a, #f59e0b); box-shadow:0 8px 0 #141e30, 0 0 26px rgba(253,224,71,.9); cursor:pointer; pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:"Fredoka",sans-serif; font-weight:800; font-size:15px; color:#141e30; padding:8px; animation:zonePulse .8s ease-in-out infinite alternate; touch-action:none; }
+  #ladderBtn{ position:absolute; left:6%; top:44%; z-index:15; width:116px; min-height:112px; border-radius:26px; border:5px solid #141e30; background:linear-gradient(180deg, #fde68a, #f59e0b); box-shadow:0 8px 0 #141e30, 0 0 26px rgba(253,224,71,.9); cursor:pointer; pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:"Fredoka",sans-serif; font-weight:800; font-size:15px; color:#141e30; padding:8px; animation:zonePulse .8s ease-in-out infinite alternate; touch-action:none; }
   #friendStage.on-roof{ left:auto; right:12px; top:14%; bottom:auto; }
   #friendStage.sliding{ right:auto; bottom:auto; z-index:9; animation:none; transition:none; }
   #friendStage.rescued-ground{ right:auto; bottom:auto; z-index:6; transition:none; }
@@ -1624,6 +1624,7 @@
     tank = 100; ladderPhase = false; refilling = false;
     ladderSlide = null; savedLadderTop = null; tankEmptySpoken = false;
     hydrantBtn.classList.remove("needs-refill");
+    hydrantBtn.style.display = (STAGE > 2) ? "flex" : "none";
     friendStage.classList.remove("sliding", "rescued-ground");
     friendStage.style.left = ""; friendStage.style.top = "";
     friendStage.style.right = ""; friendStage.style.bottom = "";
@@ -1739,7 +1740,9 @@
     if(ladderPhase) return;
     ladderPhase = true;
     spraying = false;
+    refilling = false;
     hydrantBtn.classList.remove("needs-refill");
+    hydrantBtn.style.display = "none";
     if(autoSprayTimer){ clearTimeout(autoSprayTimer); autoSprayTimer = null; }
     canvas.style.pointerEvents = "none";
     hoseDrops = [];
