@@ -453,9 +453,15 @@
   }
   function stdSay(files, append) {
     if (!append) stdStop();
+    var hh = window.HOOT_HAVE || {};
     (files || []).forEach(function (f) {
       if (!f) return;
       if (/^hoot-/i.test(f) || f === "kidc-greet.mp3" || f === "kidc-praise.mp3" || f === "owl-hello.mp3") return;
+      /* Unrecorded pc-* clips stay silent (no 404) until Muse records & registers them in HOOT_HAVE. */
+      if (/^pc-/.test(f)) {
+        var base = f.replace(/\.mp3$/i, "");
+        if (!hh[base]) return;
+      }
       try { (window.__pcVoiceLog = window.__pcVoiceLog || []).push(f); } catch (e) {}
       stdQueue.push(f);
     });
@@ -592,7 +598,7 @@
         bar() + inner + "</div>";
       body.scrollTop = 0;
     }
-    var STD_PENDING = { "m7-rationals": 1, "m7-prism-volume": 1, "m7-compound-prob": 1, "m7-data-stats": 1, "e7-cer-coach": 1 };
+    var STD_PENDING = {};
     function learn() {
       S.step = 0;
       var tutor = window.HootTutorC;
@@ -805,7 +811,7 @@
         stdTable +
         (S.misses.length ? '<h4 class="hs-miss-h">🔍 Review missed questions</h4>' + S.misses.map(function (p) { return '<div class="hs-miss">' + qHtml(p) + solStepsHtml(p.steps) + "</div>"; }).join("") : "") +
         '<div class="hs-end"><button type="button" class="hs-btn" data-hs="again">↻ Practice again (' + esc(lesson.again || "new numbers") + ')</button>' +
-        (opts.modeTag === "lesson" && nextOf(lesson) ? '<button type="button" class="hs-btn pri hs-btn-lg" data-hs="nextlesson">Next lesson ▶</button>' : "") + "</div></section>");
+        (S.modeTag === "lesson" && nextOf(lesson) ? '<button type="button" class="hs-btn pri hs-btn-lg" data-hs="nextlesson">Next lesson ▶</button>' : "") + "</div></section>");
     }
     S.go = function (what) {
       if (what === "check") {

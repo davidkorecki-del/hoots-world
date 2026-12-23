@@ -32,9 +32,9 @@ These already-recorded clips play where the words fit. They are not new requests
 | `kidc-recap.mp3` | So remember what you learned in this lesson. You did the hard part yourself. | Lesson recap |
 | `std-{lesson}-learn1.mp3`, `learn2`, `vocab` | The recorded lesson explanation | Lesson start, and Hear the lesson explanation |
 
-## Lines for Muse to record
+## Lines for Muse to record (135 new lines)
 
-Each line below is one complete spoken sentence. Until Muse records the matching file, that line is silent. The app plays the file as soon as it is in assets/voice. Do not use Hoot's voice or browser speech.
+Each of the 135 entries below is a complete spoken script in natural English, with no raw formula symbols or fragments. Until Muse records the matching file and registers it in `HOOT_HAVE`, the app skips the missing file silently (falling back to existing Lily clips where available, never Hoot or browser speech). As soon as Muse records the file in `assets/voice/` and adds it to `HOOT_HAVE`, the app plays it automatically.
 
 ### pc-greet.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
@@ -73,122 +73,122 @@ Each line below is one complete spoken sentence. Until Muse records the matching
 
 ### pc-teach-m7-unit-rate.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: A unit rate answers one question: how much for exactly one? If 6 tickets cost $42, the unit rate is the price of 1 ticket. Worked example: 6 tickets cost $42. Divide the total cost by the number of tickets: 42 ÷ 6 = 7. The unit rate is $7 per ticket. Check: 7 × 6 = 42, so the unit rate rebuilds the original total. If you multiplied 42 × 6, you went the wrong direction. Same idea for speed: 180 miles in 3 hours is 180 ÷ 3 = 60 miles per hour.
+- Words: A unit rate answers one question: how much for exactly one? If 6 tickets cost 42 dollars, the unit rate is the price of 1 ticket. In our worked example, 6 tickets cost 42 dollars. Divide the total cost by the number of tickets: 42 divided by 6 equals 7. The unit rate is 7 dollars per ticket. Check your work: 7 times 6 equals 42, so the unit rate rebuilds the original total. If you multiplied 42 times 6, you went the wrong direction. The same idea works for speed: 180 miles in 3 hours is 180 divided by 3, which equals 60 miles per hour.
 - Plays: Unit rates lesson, Hear the tutor notes.
 
 ### pc-teach-m7-proportional.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: A relationship is proportional when every y is the same multiple of its x. That multiple is k, and the equation is y = kx. Worked example: (2, 6), (4, 12), (5, 15). 6 ÷ 2 = 3, 12 ÷ 4 = 3, 15 ÷ 5 = 3. Every ratio is 3, so it is proportional and k = 3. If even one pair gives a different quotient, the table is not proportional. A graph of a proportional relationship is a straight line through the origin.
+- Words: A relationship is proportional when every y value is the same multiple of its x value. That constant multiple is called k, and the equation is y equals k times x. In our worked example, look at the pairs 2 and 6, 4 and 12, and 5 and 15. Divide each y by its x: 6 divided by 2 equals 3, 12 divided by 4 equals 3, and 15 divided by 5 equals 3. Every ratio is 3, so the table is proportional and k equals 3. If even one pair gives a different quotient, the table is not proportional. A graph of a proportional relationship is a straight line through the origin.
 - Plays: Proportional or not lesson, Hear the tutor notes.
 
 ### pc-teach-m7-percent-of.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Percent means per hundred. 25% = 25/100 = 0.25. To find a percent of a number, change the percent to a decimal and multiply. Worked example: 25% of 80. 0.25 × 80 = 20. Another path: 10% of 80 is 8, so 25% is two tens and a half of a ten: 8 + 8 + 4 = 20. Common mix-up: multiplying by 25 instead of 0.25. Always divide the percent by 100 first.
+- Words: Percent means per hundred. 25 percent is 25 over 100, which equals zero point two five. To find a percent of a number, change the percent to a decimal and multiply. For example, to find 25 percent of 80, multiply zero point two five times 80 to get 20. Here is another path: 10 percent of 80 is 8, so 25 percent is two tens and half of a ten, which is 8 plus 8 plus 4, or 20. A common mix-up is multiplying by 25 instead of zero point two five. Always divide the percent by 100 first.
 - Plays: Percent of a number lesson, Hear the tutor notes.
 
 ### pc-teach-m7-tax-tip-discount.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: A discount takes a percent off the price. Tax and tip add a percent on. First find the percent of the price, then subtract or add. Worked example: a $40 jacket is 25% off. 0.25 × 40 = 10, so $10 comes off. Sale price = 40 − 10 = $30. Worked example: a $40 meal with 8% tax. 0.08 × 40 = 3.20. Total = 40 + 3.20 = $43.20. If you stop after finding the discount or tax amount, you answered the first step, not the final price.
+- Words: A discount takes a percent off the price. Tax and tip add a percent on. First find the percent of the price, then subtract or add. In our first worked example, a 40 dollar jacket is 25 percent off. Multiply zero point two five times 40 to get 10, so 10 dollars comes off. Subtract 10 from 40 to get a sale price of 30 dollars. In our second worked example, a 40 dollar meal has 8 percent tax. Multiply zero point zero eight times 40 to get 3 dollars and 20 cents. Add that tax to 40 dollars for a total of 43 dollars and 20 cents. If you stop after finding the discount or tax amount, you answered the first step, not the final price.
 - Plays: Tax, tip and discount lesson, Hear the tutor notes.
 
 ### pc-teach-m7-percent-change.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Percent change = (amount of change ÷ original amount) × 100. The original amount is where you started. Worked example: a price goes from $50 to $40. Change = 10. 10 ÷ 50 = 0.20. 0.20 × 100 = 20% decrease. Do not divide by the new price. 10 ÷ 40 = 25%, which answers a different question.
+- Words: To find percent change, divide the amount of change by the original amount, then multiply by 100. The original amount is where you started. In our worked example, a price goes from 50 dollars to 40 dollars. The amount of change is 10 dollars. Divide 10 by 50 to get zero point two zero, and multiply by 100 for a 20 percent decrease. Do not divide by the new price. Dividing 10 by 40 gives 25 percent, which answers a different question.
 - Plays: Percent increase and decrease lesson, Hear the tutor notes.
 
 ### pc-teach-m7-int-add.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: On a number line, adding a positive moves right and adding a negative moves left. Subtracting means adding the opposite. Worked example: 3 − (−5). Subtracting −5 is the same as adding 5, so 3 + 5 = 8. Worked example: −4 + (−3). Start at −4 and move 3 left: −7. Same signs keep the sign and add the sizes.
+- Words: On a number line, adding a positive moves right and adding a negative moves left. Subtracting means adding the opposite. In our first worked example, consider 3 minus negative 5. Subtracting negative 5 is the same as adding 5, so 3 plus 5 equals 8. In our second worked example, consider negative 4 plus negative 3. Start at negative 4 and move 3 units left to reach negative 7. When two numbers have the same sign, keep the sign and add their sizes.
 - Plays: Adding and subtracting integers lesson, Hear the tutor notes.
 
 ### pc-teach-m7-int-mul.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Multiply or divide the sizes first, then decide the sign. Same signs make a positive. Different signs make a negative. Worked example: (−6) × 4 = −24, because the signs are different. (−6) × (−4) = 24, because the signs are the same. Check division by multiplying back: if −24 ÷ 4 = −6, then −6 × 4 should return −24.
+- Words: Multiply or divide the sizes first, then decide the sign. Same signs make a positive. Different signs make a negative. In our worked example, negative 6 times 4 equals negative 24, because the signs are different. Negative 6 times negative 4 equals positive 24, because the signs are the same. Check division by multiplying back: if negative 24 divided by 4 equals negative 6, then negative 6 times 4 should return negative 24.
 - Plays: Multiplying and dividing integers lesson, Hear the tutor notes.
 
 ### pc-teach-m7-rationals.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Rational numbers include signed fractions and decimals. The integer sign rules still apply. Worked example: −1.5 + 0.7. Different signs: subtract the sizes, 1.5 − 0.7 = 0.8, and keep the sign of the larger size: −0.8. Worked example: −3/8 + 5/8. Same denominator, so add numerators: −3 + 5 = 2, answer 2/8 = 1/4.
+- Words: Rational numbers include signed fractions and decimals. The integer sign rules still apply. In our first worked example, add negative 1 point 5 and positive zero point 7. Because the signs are different, subtract the sizes: 1 point 5 minus zero point 7 equals zero point 8, and keep the sign of the larger size to get negative zero point 8. In our second worked example, add negative three eighths and five eighths. They share the same denominator, so add the numerators: negative 3 plus 5 equals 2, which gives two eighths, or one fourth.
 - Plays: Rational numbers lesson, Hear the tutor notes.
 
 ### pc-teach-m7-like-terms.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Like terms have the same variable part. 3x and 5x are like terms. 3x and 5 are not. Worked example: 4x + 7 − 2x + 3. Combine x-terms: 4x − 2x = 2x. Combine numbers: 7 + 3 = 10. Result: 2x + 10. You cannot add 2x and 10 into one term. They stay side by side.
+- Words: Like terms have the same variable part. 3x and 5x are like terms, while 3x and 5 are not. In our worked example, simplify 4x plus 7 minus 2x plus 3. Combine the x terms: 4x minus 2x equals 2x. Combine the plain numbers: 7 plus 3 equals 10. The simplified result is 2x plus 10. You cannot add 2x and 10 into one term. They stay side by side.
 - Plays: Combining like terms lesson, Hear the tutor notes.
 
 ### pc-teach-m7-distribute.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: a(x + b) means a groups of (x + b). Multiply a by every term inside the parentheses. Worked example: 3(x + 4) = 3·x + 3·4 = 3x + 12. Worked example: −2(x − 5) = −2·x + (−2)·(−5) = −2x + 10. A negative times a negative is positive.
+- Words: An expression like a times the quantity x plus b means a groups of x plus b. Multiply a by every term inside the parentheses. In our first worked example, 3 times the quantity x plus 4 equals 3 times x plus 3 times 4, which gives 3x plus 12. In our second worked example, negative 2 times the quantity x minus 5 equals negative 2 times x plus negative 2 times negative 5, which gives negative 2x plus 10. Remember that a negative times a negative is positive.
 - Plays: Distributive property lesson, Hear the tutor notes.
 
 ### pc-teach-m7-two-step.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Undo operations in reverse order. First undo addition or subtraction, then undo multiplication or division. Keep both sides balanced. Worked example: 3x + 5 = 20. Subtract 5: 3x = 15. Divide by 3: x = 5. Check: 3·5 + 5 = 20. If you stop at 3x = 15, you found the first step. Divide both sides by 3 to finish.
+- Words: Undo operations in reverse order. First undo addition or subtraction, then undo multiplication or division. Keep both sides balanced. In our worked example, solve 3x plus 5 equals 20. Subtract 5 from both sides to get 3x equals 15. Then divide both sides by 3 to get x equals 5. Check your answer: 3 times 5 plus 5 equals 20. If you stop at 3x equals 15, you found the first step. Divide both sides by 3 to finish.
 - Plays: Solving two-step equations lesson, Hear the tutor notes.
 
 ### pc-teach-m7-inequality.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Solve an inequality like an equation, with one extra rule: multiplying or dividing by a negative flips the inequality sign. Worked example: −2x + 3 > 9. Subtract 3: −2x > 6. Divide by −2 and flip: x < −3. The flip happens only when you multiply or divide by a negative, not when you add or subtract.
+- Words: Solve an inequality like an equation, with one extra rule: multiplying or dividing by a negative flips the inequality sign. In our worked example, solve negative 2x plus 3 is greater than 9. Subtract 3 from both sides to get negative 2x is greater than 6. Divide both sides by negative 2 and flip the sign to get x is less than negative 3. The flip happens only when you multiply or divide by a negative, not when you add or subtract.
 - Plays: Two-step inequalities lesson, Hear the tutor notes.
 
 ### pc-teach-m7-circles.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Circumference is the distance around: C = 2πr. Area is the space inside: A = πr². Use π ≈ 3.14 and round to the nearest tenth when asked. The radius goes from the center to the edge. The diameter goes all the way across and is twice the radius. Worked example: radius 5 cm. C = 2 × 3.14 × 5 = 31.4 cm. A = 3.14 × 5 × 5 = 78.5 cm². If the problem gives a diameter of 10 cm, the radius is 5 cm. Using 10 as r makes the answer too large.
+- Words: Circumference is the distance around a circle, which equals 2 times pi times the radius. Area is the space inside, which equals pi times the radius squared. Use about 3 point 1 4 for pi, and round to the nearest tenth when asked. The radius goes from the center to the edge. The diameter goes all the way across and is twice the radius. In our worked example, a circle has a radius of 5 centimeters. The circumference is 2 times 3 point 1 4 times 5, which equals 31 point 4 centimeters. The area is 3 point 1 4 times 5 times 5, which equals 78 point 5 square centimeters. If the problem gives a diameter of 10 centimeters, the radius is 5 centimeters. Using 10 as the radius makes the answer too large.
 - Plays: Circles lesson, Hear the tutor notes.
 
 ### pc-teach-m7-scale.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: A scale tells how a map length stands for a real length. If 1 cm = 5 km, every centimeter on the map is 5 km in real life. Worked example: towns are 3.5 cm apart on a map where 1 cm = 5 km. Real distance = 3.5 × 5 = 17.5 km. Multiply map distance by the scale number. Dividing would shrink the real world, which is the wrong direction.
+- Words: A scale tells how a map length stands for a real length. If 1 centimeter equals 5 kilometers, every centimeter on the map is 5 kilometers in real life. In our worked example, two towns are 3 point 5 centimeters apart on a map where 1 centimeter equals 5 kilometers. Multiply 3 point 5 times 5 to get a real distance of 17 point 5 kilometers. Always multiply map distance by the scale number. Dividing would shrink the real world, which is the wrong direction.
 - Plays: Scale drawings lesson, Hear the tutor notes.
 
 ### pc-teach-m7-angles.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Complementary angles add to 90°. Supplementary angles add to 180°. Vertical angles, across from each other where two lines cross, are equal. Worked example: complementary to 35° is 90 − 35 = 55°. Supplementary to 35° is 180 − 35 = 145°. If the angles are vertical, do not subtract. The other angle is the same measure.
+- Words: Complementary angles add to 90 degrees. Supplementary angles add to 180 degrees. Vertical angles, across from each other where two lines cross, are equal. In our worked example, the angle complementary to 35 degrees is 90 minus 35, which equals 55 degrees. The angle supplementary to 35 degrees is 180 minus 35, which equals 145 degrees. If the angles are vertical, do not subtract. The other angle has the exact same measure.
 - Plays: Angle pairs lesson, Hear the tutor notes.
 
 ### pc-teach-m7-prism-volume.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Volume fills the inside of a rectangular prism: V = length × width × height, in cubic units. Surface area wraps the outside: add the areas of all 6 faces, or use SA = 2(lw + lh + wh), in square units. Worked example: 4 cm by 3 cm by 2 cm. Volume = 4 × 3 × 2 = 24 cm³. Surface area = 2(12 + 8 + 6) = 52 cm². Adding the three edges finds neither volume nor surface area.
+- Words: Volume fills the inside of a rectangular prism. Multiply length times width times height to get volume in cubic units. Surface area wraps the outside: add the areas of all 6 faces, or double the sum of length times width, length times height, and width times height, in square units. In our worked example, consider a box that is 4 centimeters by 3 centimeters by 2 centimeters. The volume is 4 times 3 times 2, which equals 24 cubic centimeters. The surface area is 2 times the sum of 12, 8, and 6, which equals 52 square centimeters. Adding the three edges finds neither volume nor surface area.
 - Plays: Prisms lesson, Hear the tutor notes.
 
 ### pc-teach-m7-probability.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Probability = favorable outcomes ÷ total outcomes. It is between 0 (impossible) and 1 (certain). Worked example: a bag has 3 red, 2 blue, and 5 green marbles. Total = 10. P(red) = 3/10. You can write 3/10 as 0.3 or 30%. The fraction, decimal, and percent name the same chance.
+- Words: Probability equals favorable outcomes divided by total outcomes. It is always between 0, meaning impossible, and 1, meaning certain. In our worked example, a bag has 3 red, 2 blue, and 5 green marbles, for a total of 10 marbles. The probability of drawing red is 3 out of 10. You can write three tenths as zero point three or 30 percent. The fraction, decimal, and percent all name the same chance.
 - Plays: Probability lesson, Hear the tutor notes.
 
 ### pc-teach-m7-compound-prob.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: A compound event combines two events, such as flipping a coin and rolling a die. If the events are independent, multiply the probabilities. Worked example: P(heads and a 6) = 1/2 × 1/6 = 1/12. A tree diagram lists every pair. Count the matching branches, then divide by the total number of branches.
+- Words: A compound event combines two events, such as flipping a coin and rolling a die. If the events are independent, multiply their probabilities. In our worked example, the probability of getting heads and rolling a 6 is one half times one sixth, which equals one twelfth. A tree diagram lists every pair. Count the matching branches, then divide by the total number of branches.
 - Plays: Compound probability lesson, Hear the tutor notes.
 
 ### pc-teach-m7-data-stats.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Mean is the average: sum ÷ count. Median is the middle value after you sort. MAD is the average distance from the mean. Worked example: 4, 7, 7, 9, 13. Mean = 40 ÷ 5 = 8. Median = 7, the third value after sorting. For MAD, find each distance from the mean, add those distances, then divide by how many values there are. Distances are never negative.
+- Words: Mean is the average: divide the sum of the values by how many values there are. Median is the middle value after you sort the numbers in order. Mean absolute deviation, or MAD, is the average distance from the mean. In our worked example, look at the numbers 4, 7, 7, 9, and 13. The mean is 40 divided by 5, which equals 8. The median is 7, the third value after sorting. For MAD, find each number's distance from the mean, add those distances, then divide by how many values there are. Distances are never negative.
 - Plays: Mean, median and MAD lesson, Hear the tutor notes.
 
 ### pc-teach-e7-clauses.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: A clause has a subject and a verb. A phrase is missing one of them. An independent clause can stand alone. A dependent clause cannot, often because it starts with because, when, if, although, or until. Worked example: \"because the bus was late\" is a dependent clause. \"Bus\" is the subject and \"was\" is the verb, but \"because\" makes the thought unfinished. \"After the long game\" is a phrase: no subject-verb pair.
+- Words: A clause has a subject and a verb. A phrase is missing one of them. An independent clause can stand alone. A dependent clause cannot, often because it starts with because, when, if, although, or until. In our worked example, "because the bus was late" is a dependent clause. "Bus" is the subject and "was" is the verb, but "because" makes the thought unfinished. "After the long game" is a phrase because it has no subject-verb pair.
 - Plays: Phrases and clauses lesson, Hear the tutor notes.
 
 ### pc-teach-e7-sentence-types.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Simple: one independent clause. Compound: two independent clauses joined by a comma plus and, but, or, so, or by a semicolon. Complex: one independent clause and at least one dependent clause. Compound-complex: two independent clauses plus a dependent clause. Worked example: \"Although the rain stopped, the field was still muddy.\" The first part is dependent; the second can stand alone. That is complex. Count subject-verb pairs first, then ask which clauses can stand alone.
+- Words: A simple sentence has one independent clause. A compound sentence has two independent clauses joined by a comma plus and, but, or, or so, or joined by a semicolon. A complex sentence has one independent clause and at least one dependent clause. A compound-complex sentence has two independent clauses plus a dependent clause. In our worked example, "Although the rain stopped, the field was still muddy." The first part is dependent, and the second part can stand alone, so the sentence is complex. Count subject-verb pairs first, then ask which clauses can stand alone.
 - Plays: Sentence types lesson, Hear the tutor notes.
 
 ### pc-teach-e7-modifiers.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: A modifier should sit next to the word it describes. A misplaced modifier describes the wrong word. A dangling modifier has no clear word to describe. Worked example: \"Driving down the road, a deer appeared\" sounds as if the deer was driving. Better: \"While we were driving down the road, we saw a deer.\" Ask who is doing the action in the opening phrase, then put that person right after the comma.
+- Words: A modifier should sit next to the word it describes. A misplaced modifier describes the wrong word. A dangling modifier has no clear word to describe. In our worked example, "Driving down the road, a deer appeared" sounds as if the deer was driving. A better sentence is, "While we were driving down the road, we saw a deer." Ask who is doing the action in the opening phrase, then put that person right after the comma.
 - Plays: Misplaced and dangling modifiers lesson, Hear the tutor notes.
 
 ### pc-teach-e7-commas.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Use a comma between coordinate adjectives: adjectives that can switch places and still sound right, or that can take \"and\" between them. Worked example: \"a calm, clear evening\" works because \"a calm and clear evening\" and \"a clear, calm evening\" both sound right. Do not put a comma between a number and an adjective: \"three old castles,\" not \"three, old castles.\"
+- Words: Use a comma between coordinate adjectives: adjectives that can switch places and still sound right, or that can take "and" between them. In our worked example, "a calm, clear evening" works because "a calm and clear evening" and "a clear, calm evening" both sound right. Do not put a comma between a number and an adjective: write "three old castles," not "three, old castles."
 - Plays: Commas between adjectives lesson, Hear the tutor notes.
 
 ### pc-teach-e7-context.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: When a word is new, use the nearby words. Writers leave definition clues, example clues, cause-and-effect clues, and contrast clues. Worked example: \"Unlike his gregarious sister, who loved parties, Malik preferred to stay home.\" \"Unlike\" signals contrast, so gregarious means sociable. Plug each possible meaning back into the sentence. The right meaning should make the whole sentence sensible.
+- Words: When a word is new, use the nearby words. Writers leave definition clues, example clues, cause-and-effect clues, and contrast clues. In our worked example, "Unlike his gregarious sister, who loved parties, Malik preferred to stay home." The word "Unlike" signals contrast, so gregarious means sociable. Plug each possible meaning back into the sentence. The right meaning should make the whole sentence sensible.
 - Plays: Context clues lesson, Hear the tutor notes.
 
 ### pc-teach-e7-roots.mp3
@@ -198,12 +198,12 @@ Each line below is one complete spoken sentence. Until Muse records the matching
 
 ### pc-teach-e7-figurative.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: A simile compares with like or as. A metaphor compares without like or as. Personification gives a human action to something not human. Hyperbole is an extreme exaggeration. Worked example: \"The classroom was a zoo\" is a metaphor. \"The classroom was like a zoo\" is a simile. Ask: is there like or as? Is something nonhuman acting human? Is the statement literally impossible on purpose?
+- Words: A simile compares with like or as. A metaphor compares without like or as. Personification gives a human action to something not human. Hyperbole is an extreme exaggeration. In our worked example, "The classroom was a zoo" is a metaphor, while "The classroom was like a zoo" is a simile. Ask yourself: is there like or as? Is something nonhuman acting human? Is the statement literally impossible on purpose?
 - Plays: Figurative language lesson, Hear the tutor notes.
 
 ### pc-teach-e7-connotation.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Denotation is the dictionary meaning. Connotation is the feeling a word carries: positive, negative, or neutral. Worked example: \"relaxed\" and \"lazy\" can describe little activity, but relaxed sounds calm while lazy sounds critical. Choose the word whose feeling matches the writer's attitude.
+- Words: Denotation is the dictionary meaning. Connotation is the feeling a word carries: positive, negative, or neutral. In our worked example, "relaxed" and "lazy" can describe little activity, but relaxed sounds calm while lazy sounds critical. Choose the word whose feeling matches the writer's attitude.
 - Plays: Connotation and word choice lesson, Hear the tutor notes.
 
 ### pc-teach-e7-central-idea.mp3
@@ -218,7 +218,7 @@ Each line below is one complete spoken sentence. Until Muse records the matching
 
 ### pc-teach-e7-pov.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: First person uses I or we. Third person limited stays inside one character's thoughts. Third person omniscient can enter more than one character's mind. Worked example: \"I opened the letter\" is first person. \"Maya opened the letter and wondered who sent it\" is third person limited if we only know Maya's thoughts. Look at the pronouns and ask whose thoughts the reader can see.
+- Words: First person uses I or we. Third person limited stays inside one character's thoughts. Third person omniscient can enter more than one character's mind. In our worked example, "I opened the letter" is first person. "Maya opened the letter and wondered who sent it" is third person limited if we only know Maya's thoughts. Look at the pronouns and ask whose thoughts the reader can see.
 - Plays: Point of view lesson, Hear the tutor notes.
 
 ### pc-teach-e7-claims.mp3
@@ -278,7 +278,7 @@ Each line below is one complete spoken sentence. Until Muse records the matching
 
 ### pc-teach-s7-forces.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: A force is a push or pull. Balanced forces do not change motion. Unbalanced forces change speed or direction. Newton's first law: an object stays at rest or in constant motion unless an unbalanced force acts. Friction opposes sliding. Gravity pulls objects toward Earth. Speed = distance ÷ time. Acceleration is a change in speed or direction.
+- Words: A force is a push or pull. Balanced forces do not change motion. Unbalanced forces change speed or direction. Newton's first law says an object stays at rest or in constant motion unless an unbalanced force acts on it. Friction opposes sliding, and gravity pulls objects toward Earth. Speed equals distance divided by time. Acceleration is a change in speed or direction.
 - Plays: Forces and motion lesson, Hear the tutor notes.
 
 ### pc-teach-s7-energy.mp3
@@ -293,7 +293,7 @@ Each line below is one complete spoken sentence. Until Muse records the matching
 
 ### pc-teach-ss7-native.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: The Haudenosaunee united the Mohawk, Oneida, Onondaga, Cayuga, and Seneca. The Tuscarora joined later, making six nations. They lived in longhouses, grew the Three Sisters (corn, beans, and squash), and governed under the Great Law of Peace. Clan mothers chose leaders. Algonquian peoples such as the Lenape lived along the lower Hudson and on Long Island. Geography shaped food, travel, and homes.
+- Words: The Haudenosaunee united the Mohawk, Oneida, Onondaga, Cayuga, and Seneca. The Tuscarora joined later, making six nations. They lived in longhouses, grew the Three Sisters of corn, beans, and squash, and governed under the Great Law of Peace. Clan mothers chose leaders. Algonquian peoples such as the Lenape lived along the lower Hudson and on Long Island. Geography shaped food, travel, and homes.
 - Plays: Native Americans of New York lesson, Hear the tutor notes.
 
 ### pc-teach-ss7-colonies.mp3
@@ -303,12 +303,12 @@ Each line below is one complete spoken sentence. Until Muse records the matching
 
 ### pc-teach-ss7-road-rev.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: After the French and Indian War, Britain taxed the colonies. Colonists protested taxation without representation. Order to remember: Stamp Act (1765), Boston Massacre (1770), Boston Tea Party (1773), Lexington and Concord (1775), Declaration of Independence (1776). The Declaration, written mainly by Thomas Jefferson, said people have rights to life, liberty, and the pursuit of happiness.
+- Words: After the French and Indian War, Britain taxed the colonies. Colonists protested taxation without representation. Here is the order to remember: the Stamp Act in 1765, the Boston Massacre in 1770, the Boston Tea Party in 1773, Lexington and Concord in 1775, and the Declaration of Independence in 1776. The Declaration, written mainly by Thomas Jefferson, said people have rights to life, liberty, and the pursuit of happiness.
 - Plays: Road to revolution lesson, Hear the tutor notes.
 
 ### pc-teach-ss7-rev-war.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: Patriots supported independence. Loyalists stayed loyal to the king. George Washington commanded the Continental Army. Saratoga in New York (1777) was the turning point because it convinced France to join the American side. Valley Forge was a hard winter, not a battle. The British surrendered at Yorktown in 1781. The Treaty of Paris in 1783 recognized American independence.
+- Words: Patriots supported independence. Loyalists stayed loyal to the king. George Washington commanded the Continental Army. Saratoga in New York in 1777 was the turning point because it convinced France to join the American side. Valley Forge was a hard winter, not a battle. The British surrendered at Yorktown in 1781. The Treaty of Paris in 1783 recognized American independence.
 - Plays: Winning the Revolution lesson, Hear the tutor notes.
 
 ### pc-teach-ss7-constitution.mp3
@@ -323,12 +323,12 @@ Each line below is one complete spoken sentence. Until Muse records the matching
 
 ### pc-teach-ss7-expansion.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: The Louisiana Purchase (1803) doubled the nation's size. The Erie Canal opened in 1825 and made shipping across New York faster and cheaper. Westward expansion brought conflict, including forced removal of Native nations on the Trail of Tears. Reform movements included abolition and the Seneca Falls Convention of 1848, organized by Elizabeth Cady Stanton and Lucretia Mott.
+- Words: The Louisiana Purchase in 1803 doubled the nation's size. The Erie Canal opened in 1825 and made shipping across New York faster and cheaper. Westward expansion brought conflict, including forced removal of Native nations on the Trail of Tears. Reform movements included abolition and the Seneca Falls Convention of 1848, organized by Elizabeth Cady Stanton and Lucretia Mott.
 - Plays: Westward expansion lesson, Hear the tutor notes.
 
 ### pc-teach-ss7-civil-war.mp3
 - Voice: Profile C tutor voice: avocado_v2:Lily (girl tutor voice, same as kidc-greet.mp3)
-- Words: The central cause was slavery and whether it could spread west. After Lincoln's election, Southern states seceded. Fighting began at Fort Sumter in 1861. The Emancipation Proclamation (1863) declared enslaved people in rebelling states free. Gettysburg (1863) was a turning point. Lee surrendered at Appomattox in 1865. The 13th Amendment abolished slavery. New York City saw deadly draft riots in 1863.
+- Words: The central cause was slavery and whether it could spread west. After Lincoln's election, Southern states seceded. Fighting began at Fort Sumter in 1861. The Emancipation Proclamation in 1863 declared enslaved people in rebelling states free. Gettysburg in 1863 was a turning point. Lee surrendered at Appomattox in 1865. The 13th Amendment abolished slavery. New York City saw deadly draft riots in 1863.
 - Plays: Civil War lesson, Hear the tutor notes.
 
 ### pc-review-empty.mp3

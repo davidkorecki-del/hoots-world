@@ -30,8 +30,17 @@
     if (!f || /hoot-/i.test(f) || /^owl-/i.test(f) || f === "kidc-greet.mp3") return false;
     return /^(kidc-|std-|tut-|pc-|hello-greet-tutor)/.test(f);
   }
+  function hasRecordedClip(file) {
+    var f = String(file || "").replace(/^assets\/voice\//, "");
+    if (!f) return false;
+    if (/^pc-/.test(f)) {
+      var base = f.replace(/\.mp3$/i, "");
+      return !!(window.HOOT_HAVE && window.HOOT_HAVE[base]);
+    }
+    return true;
+  }
   function playClip(file, fallback) {
-    if (!lilyClipOk(file)) {
+    if (!lilyClipOk(file) || !hasRecordedClip(file)) {
       if (fallback) playClip(fallback);
       return;
     }
@@ -712,14 +721,15 @@
     var hints = (result.hints || []).map(function (h, i) {
       return '<p class="tc-hw-hint" data-hint-i="' + i + '"' + (i ? " hidden" : "") + "><b>Hint " + (i + 1) + ".</b> " + esc(h) + "</p>";
     }).join("");
-    var hear = result.ok ? "std-heres-how.mp3" : "kidc-reteach.mp3";
+    var hear = result.ok ? (result.kind === "guided" ? "pc-hw-topic.mp3" : "pc-hw-solved.mp3") : "pc-hw-limit.mp3";
+    var hearFb = result.ok ? "std-heres-how.mp3" : "kidc-reteach.mp3";
     return '<div class="tc-hw-card' + (result.ok ? " ok" : "") + '">' +
       "<h3>" + esc(result.title) + (result.std ? ' <small>' + esc(result.std) + "</small>" : "") + "</h3>" +
       (hints ? '<div class="tc-hw-hints">' + hints + '<button type="button" class="ll-btn sm" data-hw-hint="1">Another hint</button></div>' : "") +
       '<details class="tc-hw-steps"><summary>Show the steps</summary><ol>' + steps + "</ol></details>" +
       (result.check ? '<p class="tc-hw-check"><b>Check yourself.</b> ' + esc(result.check) + "</p>" : "") +
       '<div class="tc-hw-acts">' +
-      '<button type="button" class="ll-btn" data-hw-hear="' + hear + '">Hear your tutor</button>' +
+      '<button type="button" class="ll-btn" data-hw-hear="' + hear + '" data-hw-fb="' + hearFb + '">Hear your tutor</button>' +
       (result.lessonId ? '<button type="button" class="ll-btn pri" data-hw-lesson="' + esc(result.lessonId) + '">Open the matching lesson</button>' : "") +
       "</div></div>";
   }
@@ -767,7 +777,9 @@
         out.innerHTML = homeworkResultHtml(result);
         try { out.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (err) {}
       }
-      playClip(result.ok ? "std-heres-how.mp3" : "kidc-reteach.mp3");
+      var hwClip = result.ok ? (result.kind === "guided" ? "pc-hw-topic.mp3" : "pc-hw-solved.mp3") : "pc-hw-limit.mp3";
+      var hwFb = result.ok ? "std-heres-how.mp3" : "kidc-reteach.mp3";
+      playClip(hwClip, hwFb);
     });
   }
 
@@ -783,7 +795,8 @@
     var hear = e.target && e.target.closest ? e.target.closest("[data-hw-hear]") : null;
     if (hear) {
       var want = hear.getAttribute("data-hw-hear");
-      playClip(want, want === "pc-hw-intro.mp3" ? "kidc-reteach.mp3" : want === "pc-review-hard.mp3" ? "kidc-reteach.mp3" : "");
+      var fb = hear.getAttribute("data-hw-fb") || (want === "pc-hw-intro.mp3" || want === "pc-review-hard.mp3" ? "kidc-reteach.mp3" : "");
+      playClip(want, fb);
       return;
     }
     var les = e.target && e.target.closest ? e.target.closest("[data-hw-lesson]") : null;
