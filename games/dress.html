@@ -8,6 +8,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" type="image/png" href="assets/icon-192.png" />
 <title>Dress Up Friends</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -606,7 +607,7 @@
     flex:0 0 auto;
     width:min(100%, 460px);
     display:grid;
-    grid-template-columns:1fr 1.35fr 1fr;
+    grid-template-columns:repeat(4, minmax(64px, 1fr));
     gap:10px;
   }
   .act-btn{
@@ -949,13 +950,68 @@
     .char-chip svg{ width:48px; height:48px; }
   }
 
+  .toy-lab{ display:none; }
+  .act-btn{ flex-direction:column; gap:2px; min-height:68px; }
+  #playHomeBtn{ min-width:64px; min-height:64px; font-size:28px; }
+  #tapGate{ position:fixed; inset:0; z-index:70; background:rgba(43,35,66,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
+  #winOverlay{ position:fixed; left:0; right:0; bottom:0; z-index:70; background:transparent; display:flex; align-items:flex-end; justify-content:center; padding:8px 10px max(8px, env(safe-area-inset-bottom)); pointer-events:none; }
+  #winOverlay .dress-card{ pointer-events:auto; }
+  #tapGate[hidden], #winOverlay[hidden], #questCue[hidden]{ display:none !important; }
+  .dress-card{ background:#fffdf7; color:#2b2342; border:5px solid #fff; border-radius:28px; padding:20px; text-align:center; width:min(420px,100%); }
+  #stage.gated #topHeader, #stage.gated #studioMain{ visibility:hidden; }
+  #stage.celebrating #charRow, #stage.celebrating #toyBar, #stage.celebrating #wardrobePanel, #stage.celebrating #questCue{ display:none !important; }
+  #stage.celebrating #studioMain{ padding-bottom:168px; }
+  #stage.celebrating #mirrorCol{ flex:1 1 auto; min-height:0; }
+  #stage.celebrating #mirrorStage{ flex:1 1 auto; max-width:none; width:100%; }
+  #stage.celebrating #mirrorFrame{ width:min(92%, 420px); height:100%; max-height:none; }
+  #stage.celebrating #figureBtn{ width:min(86%, 280px); height:92%; }
+  #winOverlay .dress-card{ padding:12px 14px 10px; border-radius:24px; }
+  #winOverlay #winMsg{ font-size:22px !important; margin-bottom:2px !important; }
+  #winActions{ display:flex; gap:8px; justify-content:center; }
+  #winOverlay #againBtn, #winOverlay #homeBtn{ min-width:0; flex:1 1 0; margin:6px 0 0; min-height:64px; font-size:18px; }
+  #playBtn, #againBtn, #homeBtn{ min-width:180px; min-height:72px; margin:8px; border-radius:999px; border:4px solid #fff; color:#fff; font:700 22px Fredoka,sans-serif; }
+  #playBtn, #againBtn{ background:linear-gradient(180deg,#be123c,#9f1239); }
+  #homeBtn{ background:linear-gradient(180deg,#0369a1,#075985); }
+  #questCue{ position:fixed; left:50%; top:86px; transform:translateX(-50%); z-index:25; background:#fffdf7; border:3px solid #fff; border-radius:999px; padding:8px 14px; font-size:28px; }
+  .tile.hint-glow, #paradeBtn.hint-ready{ box-shadow:0 0 0 5px #ffe066, 0 0 18px #f59e0b; }
+  @media (orientation:landscape) and (min-width:900px){
+    .toy-lab{ display:none; }
+    #tiles{ grid-template-columns:repeat(2, minmax(0,1fr)); grid-template-rows:repeat(2, minmax(0,1fr)); height:100%; }
+    .tile{ height:100%; display:flex; align-items:center; justify-content:center; }
+    .tile svg{ width:72%; height:72%; max-width:150px; max-height:150px; }
+    #wardrobePanel{ display:flex; flex-direction:column; }
+  }
+  @media (orientation:landscape) and (max-height:500px){
+    #stage{ gap:4px; padding:4px 8px; }
+    #topHeader{ min-height:0; }
+    #studioMain{ flex-direction:row; min-height:0; }
+    #mirrorCol{ min-height:0; }
+    #mirrorStage{ max-height:210px; padding-top:14px; }
+    #mirrorCrest{ width:80px; height:24px; top:0; }
+    #figureBtn{ max-height:176px; }
+    #toyBar{ width:100%; max-width:none; gap:6px; }
+    .act-btn{ height:64px; min-height:64px; }
+    .toy-lab{ display:none; }
+    .toy-ic{ font-size:32px; }
+    #hootGuideBtn{ display:none; }
+    #topHeader{ grid-template-columns:auto 1fr auto; }
+    #charRow{ grid-template-columns:repeat(6, minmax(64px, 1fr)); }
+    .char-chip{ min-width:64px; height:64px; min-height:64px; }
+    #wardrobePanel{ max-height:100%; display:flex; flex-direction:column; padding:8px; gap:8px; }
+    #catRow{ max-height:64px; }
+    .cat-btn{ height:64px; min-height:64px; }
+    #tiles{ flex:1 1 auto; grid-template-columns:repeat(2, minmax(0,1fr)); grid-template-rows:repeat(2, minmax(0, 1fr)); gap:8px; max-height:none; height:100%; }
+    .tile{ min-height:72px; height:100%; display:flex; align-items:center; justify-content:center; }
+    .tile svg{ width:82%; height:82%; max-width:130px; max-height:130px; }
+    #questCue{ top:58px; }
+  }
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{ animation-duration:.01s !important; transition-duration:.01s !important; }
   }
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="stage" class="gated">
   <div id="worldBg" aria-hidden="true"></div>
   <div id="sunbeams" aria-hidden="true"></div>
   <div class="room-valance" aria-hidden="true"></div>
@@ -981,6 +1037,7 @@
           <line x1="22" y1="9" x2="16" y2="15"/>
         </svg>
       </button>
+      <button class="round-btn" id="playHomeBtn" type="button" aria-label="Home">🏠</button>
       <button class="round-btn" id="hootGuideBtn" type="button" aria-label="Tap Hoot to hear guidance">
         <svg viewBox="0 0 60 60" aria-hidden="true">
           <path d="M12 16 Q8 4 19 8 Z M48 16 Q52 4 41 8 Z" fill="#8a5a33"/>
@@ -1041,9 +1098,10 @@
       </section>
 
       <div id="toyBar" role="group" aria-label="Dressing toys">
-        <button class="act-btn" id="shuffleBtn" type="button" aria-label="Surprise shuffle"><span class="toy-ic" aria-hidden="true">&#127922;</span></button>
-        <button class="act-btn" id="paradeBtn" type="button" aria-label="Spotlight parade"><span class="toy-ic" aria-hidden="true">&#127775;</span></button>
-        <button class="act-btn" id="resetBtn" type="button" aria-label="Reset outfit"><span class="toy-ic" aria-hidden="true">&#129529;</span></button>
+        <button class="act-btn" id="shuffleBtn" type="button" aria-label="Surprise"><span class="toy-ic" aria-hidden="true">&#127922;</span><span class="toy-lab">Surprise</span></button>
+        <button class="act-btn" id="paradeBtn" type="button" aria-label="Parade"><span class="toy-ic" aria-hidden="true">&#127775;</span><span class="toy-lab">Parade</span></button>
+        <button class="act-btn" id="resetBtn" type="button" aria-label="Clear"><span class="toy-ic" aria-hidden="true">&#129529;</span><span class="toy-lab">Clear</span></button>
+        <button class="act-btn" id="questBtn" type="button" aria-label="Dress up challenge"><span class="toy-ic" aria-hidden="true">🎯</span><span class="toy-lab">Try</span></button>
       </div>
     </div>
 
@@ -1055,6 +1113,23 @@
 
   <div id="dragGhost" hidden aria-hidden="true"></div>
   <div id="confettiLayer" aria-hidden="true"></div>
+  <div id="questCue" hidden></div>
+  <div id="tapGate">
+    <div class="dress-card">
+      <div style="font-size:56px">🦉👗</div>
+      <button id="playBtn" type="button">▶ Tap to Play</button>
+    </div>
+  </div>
+  <div id="winOverlay" hidden>
+    <div class="dress-card">
+      <div id="winMsg" style="font:700 26px Fredoka,sans-serif; margin-bottom:6px">You dressed Hoot for the parade!</div>
+      <div id="winStars" style="font-size:36px">⭐</div>
+      <div id="winActions">
+        <button id="againBtn" type="button">🔁 Play Again</button>
+        <button id="homeBtn" type="button">🏠 Home</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1240,10 +1315,10 @@ var ITEMS = [
   /* Outfits */
   { id:"dino",    cat:"outfits", slot:"outfit", name:"Dino Costume", clip:"word-dino-costume.mp3",
     tile:'<ellipse cx="28" cy="26" rx="17" ry="16" fill="#57cc62"/><ellipse cx="28" cy="30" rx="10" ry="10" fill="#d9f7c9"/><path d="M24 11 l4 -7 4 7Z M42 32 L54 38 L42 42Z" fill="#3da347"/>',
-    svg:'<path d="M112 160 L208 160 L214 268 Q160 284 106 268Z" fill="#57cc62"/><ellipse cx="160" cy="226" rx="34" ry="38" fill="#d9f7c9"/><path d="M160 158 l-9 -16 18 0Z M138 162 l-8 -13 15 2Z M182 162 l8 -13 -15 2Z" fill="#3da347"/><path d="M212 250 Q262 262 258 218 Q276 258 236 282 Q218 290 208 276Z" fill="#57cc62"/>' },
+    svg:'<path d="M112 160 L208 160 L214 268 Q160 284 106 268Z" fill="#57cc62"/><ellipse cx="160" cy="226" rx="34" ry="38" fill="#d9f7c9"/><path d="M160 158 l-9 -16 18 0Z M138 162 l-8 -13 15 2Z M182 162 l8 -13 -15 2Z" fill="#3da347"/><path d="M212 250 Q262 262 258 218 Q276 258 236 282 Q218 290 208 276Z" fill="#57cc62"/><circle cx="148" cy="214" r="4" fill="#3da347"/><circle cx="172" cy="214" r="4" fill="#3da347"/><path d="M146 246 Q160 256 174 246" stroke="#2f7a38" stroke-width="3" fill="none"/>' },
   { id:"super",   cat:"outfits", slot:"outfit", name:"Super Suit",   clip:"word-super-suit.mp3",
     tile:'<path d="M10 10 L50 10 L52 42 L8 42Z" fill="#e14e2e" opacity=".9"/><path d="M14 10 L46 10 L46 39 Q30 46 14 39Z" fill="#3b5bdb"/><path d="M30 15 l3.4 7 7.6 1 -5.5 5.4 1.3 7.6 L30 32.4 23.2 36 24.5 28.4 19 23 26.6 22Z" fill="#ffd93b"/>',
-    svg:'<path d="M110 158 Q96 240 104 300 L128 300 Q122 220 126 168Z" fill="#e14e2e"/><path d="M210 158 Q224 240 216 300 L192 300 Q198 220 194 168Z" fill="#e14e2e"/><path d="M114 158 L206 158 L212 264 Q160 280 108 264Z" fill="#3b5bdb"/><path d="M160 178 l8.5 17.4 19.2 2.8 -13.9 13.5 3.3 19.1 L160 221.6 142.9 230.8 146.2 211.7 132.3 198.2 151.5 195.4Z" fill="#ffd93b" stroke="#e8a90c" stroke-width="2"/>' },
+    svg:'<path d="M110 158 Q96 240 104 300 L128 300 Q122 220 126 168Z" fill="#e14e2e"/><path d="M210 158 Q224 240 216 300 L192 300 Q198 220 194 168Z" fill="#e14e2e"/><path d="M114 158 L206 158 L212 264 Q160 280 108 264Z" fill="#3b5bdb"/><path d="M160 178 l8.5 17.4 19.2 2.8 -13.9 13.5 3.3 19.1 L160 221.6 142.9 230.8 146.2 211.7 132.3 198.2 151.5 195.4Z" fill="#ffd93b" stroke="#e8a90c" stroke-width="2"/><rect x="118" y="248" width="84" height="10" rx="4" fill="#ffd93b"/>' },
   { id:"chef",    cat:"outfits", slot:"outfit", name:"Chef Outfit",  clip:"word-chef-outfit.mp3",
     tile:'<rect x="13" y="10" width="34" height="32" rx="6" fill="#fff" stroke="#cfd8e3" stroke-width="2.5"/><path d="M21 10 Q30 19 39 10 L36 21 Q30 25 24 21Z" fill="#ff6b5e"/><circle cx="30" cy="28" r="2.6" fill="#8ea4be"/><circle cx="30" cy="36" r="2.6" fill="#8ea4be"/>',
     svg:'<path d="M114 158 L206 158 L212 264 Q160 280 108 264Z" fill="#ffffff" stroke="#d9dee6" stroke-width="2"/><path d="M138 160 Q160 178 182 160 L176 190 Q160 200 144 190Z" fill="#ff6b5e"/><circle cx="160" cy="216" r="4.4" fill="#9fb2c8"/><circle cx="160" cy="240" r="4.4" fill="#9fb2c8"/>' },
@@ -1367,6 +1442,22 @@ var starCountEl  = $("starCount");
 var shuffleBtn   = $("shuffleBtn");
 var paradeBtn    = $("paradeBtn");
 var resetBtn     = $("resetBtn");
+var questBtn     = $("questBtn");
+var started      = false;
+var quest        = null;
+var STAGE        = 1;
+var wardrobeRound = 0;
+try{ wardrobeRound = parseInt(sessionStorage.getItem("hw.dress.round") || "0", 10) || 0; }catch(e){}
+try{
+  var spStage = new URLSearchParams(location.search || "");
+  var qStage = parseInt(spStage.get("stage") || "", 10);
+  if(qStage >= 1 && qStage <= 4) STAGE = qStage;
+  else {
+    var savedStage = parseInt(localStorage.getItem("hw.stage.dress") || "", 10);
+    if(savedStage >= 1 && savedStage <= 4) STAGE = savedStage;
+    else STAGE = IS_RILEY ? 1 : 2;
+  }
+}catch(e){}
 var soundBtn     = $("soundBtn");
 var soundOnIc    = $("soundOnIc");
 var soundOffIc   = $("soundOffIc");
@@ -1498,7 +1589,7 @@ function hasExistingClip(file){
   return true;
 }
 function resolveDressClip(customId, fallbackId){
-  var chosen = (customId && hasHootClip(customId)) ? customId : fallbackId;
+  var chosen = customId || fallbackId;
   if(!chosen) return null;
   return /\.mp3$/i.test(chosen) ? chosen : (chosen + ".mp3");
 }
@@ -1506,32 +1597,28 @@ function resolveDressClip(customId, fallbackId){
 function unlockAudioOnce(){
   if(audioUnlocked) return;
   audioUnlocked = true;
-  audio();
-  try{
-    if(!voicePlaying){
-      voiceEl.muted = true;
-      var p = voiceEl.play();
-      if(p && p.then){
-        p.then(function(){
-          voiceEl.pause();
-          voiceEl.currentTime = 0;
-          voiceEl.muted = false;
-          if(pendingBootClip){
-            var c = pendingBootClip;
-            pendingBootClip = null;
-            enqueueVoice(c, { interrupt:true });
-          }
-        }).catch(function(){ voiceEl.muted = false; });
-      } else {
-        voiceEl.muted = false;
-      }
-    }
-  }catch(e){ voiceEl.muted = false; }
+  var ctx = audio();
+  if(ctx){
+    try{
+      var b = ctx.createBuffer(1, 1, ctx.sampleRate || 48000);
+      var s = ctx.createBufferSource();
+      s.buffer = b;
+      s.connect(ctx.destination);
+      s.start(0);
+    }catch(e){}
+  }
+  if(pendingBootClip && !voicePlaying){
+    var c = pendingBootClip;
+    pendingBootClip = null;
+    enqueueVoice(c, { priority:2 });
+  }
 }
 stageEl.addEventListener("pointerdown", unlockAudioOnce, { passive:true, capture:true });
 
+var voicePendingPriority = 0;
 function stopVoice(){
   voiceQueue.length = 0;
+  voicePendingPriority = 0;
   voicePlaying = false;
   if(hootGuideBtn) hootGuideBtn.classList.remove("talking");
   if(voiceEl){
@@ -1547,7 +1634,11 @@ function vNext(){
   if(!voicePlaying){ pumpVoice(); return; }
   voicePlaying = false;
   if(hootGuideBtn) hootGuideBtn.classList.remove("talking");
-  pumpVoice();
+  if(voiceQueue.length){
+    pumpVoice();
+  } else if(started && !paradeActive && !stageEl.classList.contains("celebrating")){
+    armIdleVoiceOnly();
+  }
 }
 voiceEl.addEventListener("ended", function(){
   if(voiceEl.__hwT && Date.now() - voiceEl.__hwT < 350){
@@ -1566,12 +1657,14 @@ voiceEl.addEventListener("error", vNext);
 
 function pumpVoice(){
   if(dead || voicePlaying || !voiceQueue.length) return;
-  if(!soundOn || hubQuiet()){ voiceQueue.length = 0; return; }
+  if(!soundOn || hubQuiet()){ voiceQueue.length = 0; voicePendingPriority = 0; return; }
   var item = voiceQueue.shift();
+  if(!voiceQueue.length) voicePendingPriority = 0;
   if(!item || !item.file){ pumpVoice(); return; }
   voicePlaying = true;
   if(hootGuideBtn) hootGuideBtn.classList.add("talking");
   voiceEl.muted = false;
+  voiceEl.volume = 1.0;
   voiceEl.__hwT = Date.now();
   voiceEl.__hwRetry = 0;
   voiceEl.src = VBASE + item.file;
@@ -1588,16 +1681,31 @@ function pumpVoice(){
     });
   }
 }
+/* Non-interrupting 1-slot smart voice queue: never chops spoken sentences mid-word! */
 function enqueueVoice(file, opts){
   if(dead || !file || !soundOn || hubQuiet()) return;
   if(!/\.mp3$/i.test(file)) file = file + ".mp3";
-  if(opts && opts.interrupt) stopVoice();
-  voiceQueue.push({ file:file, giggle:!!(opts && opts.giggle), boot:!!(opts && opts.boot) });
+  var prio = (opts && typeof opts.priority === "number") ? opts.priority : ((opts && opts.interrupt) ? 2 : 1);
+  var item = { file:file, giggle:!!(opts && opts.giggle), boot:!!(opts && opts.boot), prio:prio };
+  if(voicePlaying){
+    if(opts && opts.append && voiceQueue.length < 2){
+      voiceQueue.push(item);
+      if(prio > voicePendingPriority) voicePendingPriority = prio;
+    } else if(prio >= voicePendingPriority){
+      voiceQueue.length = 0;
+      voiceQueue.push(item);
+      voicePendingPriority = prio;
+    }
+    return;
+  }
+  voiceQueue.push(item);
+  voicePendingPriority = prio;
   pumpVoice();
 }
-function playDressGuide(customId, fallbackId, isBoot){
+function playDressGuide(customId, fallbackId, isBoot, priority){
   var clip = resolveDressClip(customId, fallbackId);
   if(!clip || dead || !soundOn || hubQuiet()) return;
+  var prio = typeof priority === "number" ? priority : 2;
   if(isBoot){
     try{
       if(window.parent && window.parent !== window && typeof window.parent.__hwPlayAfterIntro === "function"){
@@ -1605,7 +1713,7 @@ function playDressGuide(customId, fallbackId, isBoot){
       }
     }catch(e){}
   }
-  enqueueVoice(clip, { interrupt:true, boot:!!isBoot });
+  enqueueVoice(clip, { priority:prio, boot:!!isBoot });
 }
 function dressedCount(){
   if(isTruck()) return 3;
@@ -1637,22 +1745,28 @@ function updateParadeReadyCue(){
   var ready = !paradeActive && dressedCount() >= (IS_RILEY ? 2 : 3);
   paradeBtn.classList.toggle("hint-ready", ready);
 }
+var idleSpokenCount = 0;
+function armIdleVoiceOnly(){
+  if(idleVoiceTimer){ clearTimeout(idleVoiceTimer); idleVoiceTimer = null; }
+  if(dead || !started || paradeActive || stageEl.classList.contains("celebrating") || idleSpokenCount >= 2) return;
+  idleVoiceTimer = setTimeout(function(){
+    if(dead || !started || paradeActive || stageEl.classList.contains("celebrating") || voicePlaying) return;
+    idleSpokenCount++;
+    idleVoiceReminded = true;
+    playDressGuide("hoot-drs-idle", "hoot-tap-big-btn", false, 1);
+  }, 1700);
+}
 function armIdle(isBoot){
   clearIdleHints();
-  if(dead || paradeActive) return;
-  var vDelay = isBoot ? (IS_RILEY ? 2200 : 3400) : (IS_RILEY ? 2800 : 4500);
+  if(dead || !started || paradeActive || stageEl.classList.contains("celebrating")) return;
+  idleSpokenCount = 0;
+  var vDelay = isBoot ? (IS_RILEY ? 2200 : 3200) : (IS_RILEY ? 2600 : 3800);
   idleVisualTimer = setTimeout(function(){
-    if(dead || paradeActive) return;
+    if(dead || paradeActive || stageEl.classList.contains("celebrating")) return;
     var firstOff = tilesEl.querySelector(".tile:not(.on)") || tilesEl.querySelector(".tile");
     if(firstOff) firstOff.classList.add("hint-glow");
   }, vDelay);
-  if(!idleVoiceReminded){
-    idleVoiceTimer = setTimeout(function(){
-      if(dead || paradeActive) return;
-      idleVoiceReminded = true;
-      playDressGuide("hoot-drs-idle", "hoot-tap-big-btn", false);
-    }, 9500);
-  }
+  if(!voicePlaying) armIdleVoiceOnly();
 }
 function noteInteraction(){
   idleVoiceReminded = false;
@@ -1822,9 +1936,36 @@ function renderCats(){
   });
 }
 
+function wardrobeChoices(list){
+  if(!list.length) return list;
+  var keep = STAGE === 1 ? 4 : STAGE === 2 ? 4 : 6;
+  if(keep > list.length) keep = list.length;
+  var start = (wardrobeRound + STAGE - 1) % list.length;
+  var picked = [];
+  var i;
+  for(i = 0; i < keep; i++) picked.push(list[(start + i) % list.length]);
+  if(quest){
+    var needs = quest.need ? quest.need : [quest];
+    needs.forEach(function(need){
+      if(!need || need.cat !== category) return;
+      var found = null;
+      for(i = 0; i < list.length; i++) if(list[i].id === need.id) found = list[i];
+      if(!found) return;
+      var already = picked.some(function(it){ return it.id === found.id; });
+      if(already) return;
+      picked[picked.length - 1] = found;
+    });
+  }
+  return picked;
+}
+function bumpWardrobe(){
+  wardrobeRound += 1;
+  try{ sessionStorage.setItem("hw.dress.round", String(wardrobeRound)); }catch(e){}
+}
 function renderTiles(){
   tilesEl.innerHTML = "";
   var list = activePool().filter(function(it){ return it.cat === category; });
+  list = wardrobeChoices(list);
   list.forEach(function(it){
     var on = isEquipped(it);
     var b = document.createElement("button");
@@ -1861,8 +2002,7 @@ function renderTiles(){
       if(dragState.moved){
         dragGhost.style.left = e.clientX + "px";
         dragGhost.style.top = e.clientY + "px";
-        var mr = mirrorFrame.getBoundingClientRect();
-        var over = e.clientX >= mr.left - 24 && e.clientX <= mr.right + 24 && e.clientY >= mr.top - 24 && e.clientY <= mr.bottom + 24;
+        var over = dropOverFriend(e.clientX, e.clientY);
         mirrorFrame.classList.toggle("drop-hot", over);
       }
     });
@@ -1875,9 +2015,7 @@ function renderTiles(){
       try{ b.releasePointerCapture(ds.pid); }catch(err){}
       if(ds.moved){
         suppressNextClick = Date.now();
-        var mr = mirrorFrame.getBoundingClientRect();
-        var over = e.clientX >= mr.left - 36 && e.clientX <= mr.right + 36 && e.clientY >= mr.top - 36 && e.clientY <= mr.bottom + 36;
-        if(over) onItemTap(ds.item, true);
+        if(dropOverFriend(e.clientX, e.clientY)) onItemTap(ds.item, true);
       }
     }
     b.addEventListener("pointerup", finishDrag);
@@ -1921,8 +2059,13 @@ function onItemTap(it, forceEquip){
     return;
   }
 
-  /* Non-truck friends: tap to equip, tap again to toggle off (drag onto mirror always equips!) */
-  if(!forceEquip && equipped[it.slot] === it.id){
+  /* Non-truck friends: tap to equip, tap again to toggle off (except if required by active quest or drag!) */
+  var neededByQuest = false;
+  if(quest){
+    if(quest.need) neededByQuest = quest.need.some(function(n){ return n.id === it.id; });
+    else neededByQuest = (quest.id === it.id);
+  }
+  if(!forceEquip && !neededByQuest && equipped[it.slot] === it.id){
     equipped[it.slot] = null;
     unequipSound();
     renderFigure();
@@ -1934,7 +2077,61 @@ function onItemTap(it, forceEquip){
     return;
   }
 
+  if(quest && quest.need && quest.need.length){
+    var want = null;
+    for(var qi = 0; qi < quest.need.length; qi++){
+      if(quest.need[qi].slot === it.slot){ want = quest.need[qi]; break; }
+    }
+    if(want && want.id !== it.id){
+      unequipSound();
+      pulseFigure("equip-pop", 280);
+      playDressGuide("hoot-try-again", "hoot-try-again", false, 2);
+      setTimeout(function(){
+        if(dead || !quest || !want) return;
+        category = want.cat;
+        renderCats();
+        renderTiles();
+        var right = tilesEl.querySelector('.tile[aria-label="' + want.name + '"]');
+        if(right) right.classList.add("hint-glow");
+      }, 700);
+      noteInteraction();
+      return;
+    }
+  } else if(quest && quest.slot === it.slot && quest.id !== it.id){
+    var targetQuest = quest;
+    unequipSound();
+    pulseFigure("equip-pop", 280);
+    playDressGuide("hoot-try-again", "hoot-try-again", false, 2);
+    setTimeout(function(){
+      if(dead || !quest || quest !== targetQuest) return;
+      var right = tilesEl.querySelector('.tile[aria-label="' + targetQuest.name + '"]');
+      if(!right){
+        category = targetQuest.cat;
+        renderCats();
+        renderTiles();
+        right = tilesEl.querySelector('.tile[aria-label="' + targetQuest.name + '"]');
+      }
+      if(right) right.classList.add("hint-glow");
+    }, 700);
+    noteInteraction();
+    return;
+  }
   equipped[it.slot] = it.id;
+  if(quest && quest.need && quest.need.length){
+    quest.need = quest.need.filter(function(n){ return equipped[n.slot] !== n.id; });
+    var cueN = $("questCue");
+    if(!quest.need.length){
+      quest = null;
+      if(cueN) cueN.hidden = true;
+    } else if(cueN){
+      cueN.hidden = false;
+      cueN.textContent = quest.need.map(function(n){ return n.pic; }).join(" ") + " 👆";
+    }
+  } else if(quest && quest.id === it.id){
+    quest = null;
+    var cue = $("questCue");
+    if(cue) cue.hidden = true;
+  }
   equipCount++;
   equipSound();
   renderFigure();
@@ -2014,7 +2211,7 @@ shuffleBtn.addEventListener("click", function(){
   } else {
     var slots = ["hat", "outfit", "face", "shoes", "treasure"];
     slots.forEach(function(slot){
-      var pool = ITEMS.filter(function(i){ return i.slot === slot; });
+      var pool = wardrobeChoices(ITEMS.filter(function(i){ return i.slot === slot; }));
       equipped[slot] = pool[Math.floor(Math.random() * pool.length)].id;
     });
     shuffleSound();
@@ -2045,6 +2242,21 @@ paradeBtn.addEventListener("click", function(){
   if(paradeActive) return;
   unlockAudioOnce();
   audio();
+  if(STAGE >= 3 && quest){
+    playDressGuide("hoot-drs-idle", "hoot-tap-big-btn", false);
+    var cueWait = $("questCue");
+    if(cueWait) cueWait.hidden = false;
+    popSound();
+    return;
+  }
+  if(!isTruck() && dressedCount() < 1){
+    playDressGuide("hoot-drs-idle", "hoot-tap-big-btn", false);
+    var first = tilesEl.querySelector(".tile");
+    if(first) first.classList.add("hint-glow");
+    pulseFigure("equip-pop", 280);
+    popSound();
+    return;
+  }
   clearIdleHints();
   idleVoiceReminded = false;
   paradeActive = true;
@@ -2057,16 +2269,40 @@ paradeBtn.addEventListener("click", function(){
   fanfareSound();
   if(isTruck()) setTimeout(honkSound, 260);
 
-  playDressGuide("hoot-drs-parade", "hoot-amazing", false);
+  playDressGuide("hoot-drs-parade", "hoot-amazing", false, 3);
 
   sparkleBurst(20);
   launchConfetti(42);
-  addStar();
+  /* Award stars matching the stage/effort so top-right star bank and ending card ALWAYS agree! */
+  var rewardStars = Math.max(1, STAGE);
+  if(stars < rewardStars){
+    stars = rewardStars;
+    starCountEl.textContent = String(stars);
+    starBank.classList.remove("bump");
+    void starBank.offsetWidth;
+    starBank.classList.add("bump");
+    starSound();
+  } else {
+    addStar();
+  }
 
   paradeTimer = setTimeout(function(){
     sparkleBurst(14);
-    endParade();
-  }, 3000);
+    paradeActive = false;
+    stageEl.classList.remove("parade");
+    paradeBtn.classList.remove("active");
+    figureBtn.classList.remove("parade-dance");
+    clearIdleHints();
+    var win = $("winOverlay");
+    var msg = $("winMsg");
+    var friendObj = CHARACTERS.filter(function(c){ return c.id === character; })[0];
+    if(msg) msg.textContent = "You dressed " + (friendObj ? friendObj.name : "Hoot") + " for the parade!";
+    var winStars = $("winStars");
+    if(winStars) winStars.textContent = Array(Math.max(1, Math.min(5, stars))).fill("⭐").join(" ");
+    stageEl.classList.add("celebrating");
+    if(win) win.hidden = false;
+    enqueueVoice("hoot-win-yay.mp3", { priority:3, append:true });
+  }, 2400);
 });
 
 /* 3. Reset */
@@ -2118,9 +2354,121 @@ document.addEventListener("visibilitychange", function(){
 });
 
 /* Initial instant live render (zero start screen) + spoken Hoot boot guide */
+function dropOverFriend(x, y){
+  var nodes = [mirrorFrame, figureBtn, $("mirrorStage"), mirrorGlass];
+  for(var i = 0; i < nodes.length; i++){
+    if(!nodes[i]) continue;
+    var r = nodes[i].getBoundingClientRect();
+    if(x >= r.left - 48 && x <= r.right + 48 && y >= r.top - 48 && y <= r.bottom + 48) return true;
+  }
+  return false;
+}
+window.addEventListener("pointerup", function(e){
+  if(!dragState) return;
+  var ds = dragState;
+  dragState = null;
+  dragGhost.hidden = true;
+  mirrorFrame.classList.remove("drop-hot");
+  if(ds.moved && dropOverFriend(e.clientX, e.clientY)){
+    suppressNextClick = Date.now();
+    onItemTap(ds.item, true);
+  }
+});
+
 renderAll();
-speakCurrentGuide(true);
-armIdle(true);
+var playBtn = $("playBtn");
+var tapGate = $("tapGate");
+if(playBtn){
+  playBtn.addEventListener("click", function(){
+    unlockAudioOnce();
+    audio();
+    started = true;
+    stageEl.classList.remove("gated");
+    if(tapGate) tapGate.hidden = true;
+    speakCurrentGuide(true);
+    armIdle(true);
+  });
+}
+if(questBtn){
+  questBtn.addEventListener("click", function(){
+    unlockAudioOnce();
+    var pool = [
+      { id:"boots", slot:"shoes", cat:"shoes", name:"Red Boots", pic:"👢" },
+      { id:"party", slot:"hat", cat:"hats", name:"Party Hat", pic:"🎉" },
+      { id:"super", slot:"outfit", cat:"outfits", name:"Super Suit", pic:"🦸" },
+      { id:"sunhat", slot:"hat", cat:"hats", name:"Sun Hat", pic:"☀️" }
+    ];
+    if(STAGE >= 4){
+      quest = { need:[
+        { id:"party", slot:"hat", cat:"hats", name:"Party Hat", pic:"🎉" },
+        { id:"super", slot:"outfit", cat:"outfits", name:"Super Suit", pic:"🦸" },
+        { id:"boots", slot:"shoes", cat:"shoes", name:"Red Boots", pic:"👢" }
+      ]};
+    } else if(STAGE === 3){
+      quest = { need:[
+        { id:"sunhat", slot:"hat", cat:"hats", name:"Sun Hat", pic:"☀️" },
+        { id:"sneakers", slot:"shoes", cat:"shoes", name:"Sneakers", pic:"👟" }
+      ]};
+    } else {
+      quest = pool[Math.floor(Math.random() * pool.length)];
+    }
+    /* Clear slots requested by the new quest so tapping them always equips cleanly */
+    if(quest.need){
+      quest.need.forEach(function(n){ equipped[n.slot] = null; });
+    } else if(quest.slot){
+      equipped[quest.slot] = null;
+    }
+    renderFigure();
+    category = (quest.need ? quest.need[0].cat : quest.cat);
+    renderCats();
+    renderTiles();
+    var cue = $("questCue");
+    if(cue){ cue.hidden = false; cue.textContent = (quest.need ? quest.need.map(function(n){ return n.pic; }).join(" ") : quest.pic) + " 👆"; }
+    playDressGuide("hoot-drs-idle", "hoot-welcome", false, 2);
+    popSound();
+  });
+}
+var againBtn = $("againBtn");
+if(againBtn){
+  againBtn.addEventListener("click", function(){
+    stopVoice();
+    equipped = { hat:null, outfit:null, face:null, shoes:null, treasure:null };
+    stars = 0;
+    starCountEl.textContent = "0";
+    quest = null;
+    bumpWardrobe();
+    stageEl.classList.remove("celebrating");
+    var win = $("winOverlay");
+    if(win) win.hidden = true;
+    var cue = $("questCue");
+    if(cue) cue.hidden = true;
+    renderAll();
+    speakCurrentGuide(false);
+  });
+}
+function goDressHome(){
+  try{
+    if(window.parent && window.parent !== window){
+      var close = window.parent.document.getElementById("game-close");
+      if(close){ close.click(); return; }
+    }
+  }catch(e){}
+  location.href = "../index.html";
+}
+var playHomeBtn = $("playHomeBtn");
+if(playHomeBtn) playHomeBtn.addEventListener("click", goDressHome);
+var homeBtn = $("homeBtn");
+if(homeBtn){
+  homeBtn.addEventListener("click", function(){
+    try{
+      if(window.parent && window.parent !== window){
+        var close = window.parent.document.getElementById("game-close");
+        if(close){ close.click(); return; }
+      }
+    }catch(e){}
+    location.href = "../index.html";
+  });
+}
 
 /* Verification handle */
 window.__dressGame = {
@@ -2132,7 +2480,9 @@ window.__dressGame = {
         ? { paint: truckState.paintId, tire: truckState.tireId, sign: truckState.signId }
         : Object.assign({}, equipped),
       stars: stars,
-      paradeActive: paradeActive
+      stage: STAGE,
+      paradeActive: paradeActive,
+      quest: quest ? (quest.need ? quest.need.map(function(n){ return { id:n.id, name:n.name, cat:n.cat }; }) : [{ id:quest.id, name:quest.name, cat:quest.cat }]) : null
     };
   }
 };
@@ -2140,6 +2490,12 @@ window.__dressGame = {
 </script>
 
 <link rel="stylesheet" href="js/hoot-game-tail.css?v=llprev3e159">
+<style>
+  @media (orientation:landscape) and (max-height:540px){
+    html:not(.hw-paint-v2), html:not(.hw-paint-v2) body{ height:100% !important; min-height:0 !important; overflow:hidden !important; }
+    html:not(.hw-paint-v2) #stage{ position:fixed !important; inset:0 !important; height:100% !important; min-height:0 !important; max-height:100% !important; overflow:hidden !important; }
+  }
+</style>
 <script src="js/hoot-game-tail.js?v=llprev3e159"></script>
 </body>
 </html>

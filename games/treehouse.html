@@ -11,6 +11,7 @@ window.__HOOT_SELF_COACH__=true;
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" type="image/png" href="assets/icon-192.png" />
 <title>Hoot's Pretend-Play Treehouse</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,7 +56,8 @@ window.__HOOT_SELF_COACH__=true;
     position:fixed;
     inset:0;
     width:100vw;
-    height:100dvh;
+    height:100%;
+    max-height:100%;
     overflow:hidden;
     display:flex;
     flex-direction:column;
@@ -163,7 +165,7 @@ window.__HOOT_SELF_COACH__=true;
     align-items:center;
     justify-content:space-between;
     gap:10px;
-    padding:max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 4px max(72px, env(safe-area-inset-left));
+    padding:max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
     pointer-events:none;
   }
   #roomBar{
@@ -251,8 +253,8 @@ window.__HOOT_SELF_COACH__=true;
     height:66px;
     border-radius:50%;
     border:4px solid #fffdf5;
-    background:linear-gradient(180deg, #ff9f43 0%, #e66b17 100%);
-    box-shadow:0 5px 0 #9f4308, 0 8px 18px rgba(61,36,16,.24);
+    background:linear-gradient(180deg, #c2410c 0%, #9a3412 100%);
+    box-shadow:0 5px 0 #7c2d12, 0 8px 18px rgba(61,36,16,.24);
     color:#fff;
     font-size:28px;
     line-height:1;
@@ -351,10 +353,10 @@ window.__HOOT_SELF_COACH__=true;
   /* Idle bouncing pointer hand */
   .zone-hand{
     position:absolute;
-    top:-16px;
+    top:6px;
     left:50%;
     transform:translateX(-50%);
-    font-size:34px;
+    font-size:32px;
     line-height:1;
     z-index:25;
     pointer-events:none;
@@ -365,7 +367,7 @@ window.__HOOT_SELF_COACH__=true;
   .zone-pod.hint-glow .zone-hand{ display:block; }
   @keyframes handBob{
     0%,100%{ transform:translate(-50%, 0); }
-    50%{ transform:translate(-50%, -10px); }
+    50%{ transform:translate(-50%, -6px); }
   }
 
   /* Corner emoji icon badge for instant 2yo visual clarity */
@@ -717,6 +719,9 @@ window.__HOOT_SELF_COACH__=true;
     border-top:4px solid #ffd88a;
     box-shadow:0 -6px 20px rgba(45,20,4,.32);
   }
+  .friend-name{
+    display:none;
+  }
   .friend-tile{
     position:relative;
     min-width:68px;
@@ -841,7 +846,7 @@ window.__HOOT_SELF_COACH__=true;
   /* ================= RESPONSIVE: iPHONE PORTRAIT (390x844) ================= */
   @media (max-width:640px){
     #hud{
-      padding:max(8px, env(safe-area-inset-top)) 8px 4px 66px;
+      padding:max(8px, env(safe-area-inset-top)) 8px 4px 8px;
       gap:6px;
     }
     #roomBar{ gap:6px; }
@@ -941,6 +946,8 @@ window.__HOOT_SELF_COACH__=true;
       border-radius:18px;
       padding:4px;
     }
+    .friend-name{ display:none; }
+    #bottomDock{ flex:0 0 auto; }
   }
 
   /* ================= RESPONSIVE: iPAD LANDSCAPE (1024x768) ================= */
@@ -959,10 +966,56 @@ window.__HOOT_SELF_COACH__=true;
       max-height:330px;
     }
   }
+  #tapGate, #winOverlay{
+    position:fixed; inset:0; z-index:60; background:rgba(45,20,4,.5);
+    display:flex; align-items:center; justify-content:center; padding:16px;
+  }
+  #tapGate[hidden], #winOverlay[hidden], #questBar[hidden]{ display:none !important; }
+  #stage.modal-open #hud, #stage.modal-open #questBar, #stage.modal-open #arena, #stage.modal-open #bottomDock, #stage.modal-open #fxLayer{ visibility:hidden; }
+  #stage.questing #joyPill{ display:none; }
+  #playHomeBtn{ flex:0 0 auto; }
+  .th-card{ background:#fffdf7; color:#3d2410; border:5px solid #fff; border-radius:28px; padding:20px; text-align:center; width:min(420px,100%); }
+  #playBtn, #againBtn, #homeBtn, #freeBtn{
+    min-width:160px; min-height:68px; margin:6px; border-radius:999px; border:4px solid #fff; color:#fff; font:700 20px Fredoka,sans-serif;
+  }
+  #playBtn, #againBtn{ background:linear-gradient(180deg,#15803d,#166534); }
+  #homeBtn, #freeBtn{ background:linear-gradient(180deg,#0369a1,#075985); }
+  #questBar{
+    position:relative; z-index:22; flex:0 0 auto;
+    display:flex; gap:8px; align-items:center; justify-content:center;
+    margin:4px auto 0;
+    background:rgba(255,253,247,.96); border:3px solid #fff; border-radius:999px; padding:4px 10px;
+    color:#3d2410; font:700 22px Fredoka,sans-serif;
+  }
+  #freeBtn{ min-width:68px; min-height:64px; height:64px; margin:0; padding:0 12px; }
+  .zone-pod.hint-glow, .friend-tile.hint-glow{ box-shadow:0 0 0 5px #ffe066, 0 0 22px #f59e0b; }
+  @media (orientation:landscape) and (max-height:540px){
+    html:not(.hw-paint-v2), html:not(.hw-paint-v2) body{ height:100% !important; min-height:0 !important; overflow:hidden !important; }
+    html:not(.hw-paint-v2) #stage{ position:fixed !important; inset:0 !important; height:100% !important; min-height:0 !important; max-height:100% !important; overflow:hidden !important; }
+  }
+  @media (orientation:landscape) and (max-height:450px){
+    #hud{ padding:4px 10px 2px; gap:8px; }
+    .room-btn, #soundBtn, #playHomeBtn{ min-height:64px; height:64px; min-width:64px; }
+    #arena{ padding:2px 8px; min-height:0; flex:1 1 auto; overflow:hidden; }
+    .room-scene{ max-height:100%; height:100%; }
+    #insideScene{ grid-template-columns:repeat(4, 1fr); grid-template-rows:1fr; }
+    #yardScene{ grid-template-columns:repeat(3, 1fr); grid-template-rows:1fr; }
+    .zone-art{ max-height:150px; width:86%; max-width:160px; height:auto; }
+    #insideScene, #yardScene{ gap:6px; }
+    .zone-pod{ padding:4px; }
+    .friend-tile{ width:64px; height:64px; min-height:64px; }
+    .friend-tile.selected{ transform:none; }
+    .friend-name{ display:none; }
+    #bottomDock{ flex:0 0 auto; padding:3px 8px; }
+    #stage{ height:100%; max-height:100%; }
+    #questBar{ position:fixed; top:4px; left:50%; transform:translateX(-50%); font-size:18px; margin:0; padding:0 6px 0 10px; height:64px; }
+    #freeBtn{ min-height:64px; height:64px; min-width:64px; }
+    #joyPill{ min-height:64px; height:64px; }
+  }
 </style>
 </head>
 <body>
-<div id="stage" data-room="inside" data-night="false">
+<div id="stage" class="modal-open" data-room="inside" data-night="false">
   <!-- Pixar 3D Backdrops -->
   <div id="insideBg" class="backdrop" aria-hidden="true"></div>
   <div id="yardBg" class="backdrop" aria-hidden="true"></div>
@@ -1020,7 +1073,7 @@ window.__HOOT_SELF_COACH__=true;
   <!-- TOP HUD -->
   <header id="hud">
     <nav id="roomBar" aria-label="Treehouse Rooms">
-      <button id="roomInsideBtn" class="room-btn active" type="button" data-room="inside" aria-label="Inside Treehouse" aria-pressed="true">🏠</button>
+      <button id="roomInsideBtn" class="room-btn active" type="button" data-room="inside" aria-label="Inside Treehouse" aria-pressed="true">🏡</button>
       <button id="roomYardBtn" class="room-btn" type="button" data-room="yard" aria-label="Sunny Backyard" aria-pressed="false">🌳</button>
     </nav>
     <div class="hud-right">
@@ -1029,8 +1082,15 @@ window.__HOOT_SELF_COACH__=true;
         <span id="joyNum">0</span>
       </div>
       <button id="soundBtn" type="button" aria-label="Turn Sound Off">🔊</button>
+      <button id="playHomeBtn" type="button" aria-label="Home" style="min-width:64px;min-height:64px;border-radius:18px;border:3px solid #fff;background:#fffdf7;font-size:28px">🏠</button>
     </div>
   </header>
+  <div id="questBar" hidden>
+    <span id="questPic">🛏️</span>
+    <span id="questWho">🦉</span>
+    <span id="questProg">0/2</span>
+    <button id="freeBtn" type="button" aria-label="Free play">🎨</button>
+  </div>
 
   <!-- MAIN PRETEND-PLAY STAGE -->
   <main id="arena">
@@ -1385,22 +1445,40 @@ window.__HOOT_SELF_COACH__=true;
   <footer id="bottomDock" aria-label="Treehouse Friends">
     <button id="friend-hoot" class="friend-tile selected" type="button" data-friend="hoot" aria-label="Hoot the Owl" aria-pressed="true">
       <span class="friend-art"></span>
+      <span class="friend-name">Hoot</span>
       <span class="hoot-speak-dot" aria-hidden="true">🔊</span>
     </button>
     <button id="friend-pip" class="friend-tile" type="button" data-friend="pip" aria-label="Pip the Bunny" aria-pressed="false">
       <span class="friend-art"></span>
+      <span class="friend-name">Pip</span>
     </button>
     <button id="friend-barnaby" class="friend-tile" type="button" data-friend="barnaby" aria-label="Barnaby Bear" aria-pressed="false">
       <span class="friend-art"></span>
+      <span class="friend-name">Barnaby</span>
     </button>
     <button id="friend-ruby" class="friend-tile" type="button" data-friend="ruby" aria-label="Ruby Fox" aria-pressed="false">
       <span class="friend-art"></span>
+      <span class="friend-name">Ruby</span>
     </button>
   </footer>
 
   <!-- DRAGGING GHOST & FLOATING FX -->
   <div id="dragGhost" hidden aria-hidden="true"></div>
   <div id="fxLayer" aria-hidden="true"></div>
+  <div id="tapGate">
+    <div class="th-card">
+      <div style="font-size:56px">🦉🏡</div>
+      <button id="playBtn" type="button">▶ Tap to Play</button>
+    </div>
+  </div>
+  <div id="winOverlay" hidden>
+    <div class="th-card">
+      <div id="winMsg" style="font:700 26px Fredoka,sans-serif; margin-bottom:6px">You helped your friends!</div>
+      <div id="winStars" style="font-size:36px">⭐ ⭐ ⭐</div>
+      <button id="againBtn" type="button">🔁 Play Again</button>
+      <button id="homeBtn" type="button">🏠 Home</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1457,6 +1535,21 @@ window.__HOOT_SELF_COACH__=true;
     garden: null
   };
   var playCount = 0;
+  var started = false;
+  var questMode = false;
+  var quests = [];
+  var questIdx = 0;
+  var STAGE = 1;
+  try{
+    var sp0 = new URLSearchParams(location.search || "");
+    var qs = parseInt(sp0.get("stage") || "", 10);
+    if(qs >= 1 && qs <= 4) STAGE = qs;
+    else {
+      var saved = parseInt(localStorage.getItem("hw.stage.treehouse") || "", 10);
+      if(saved >= 1 && saved <= 4) STAGE = saved;
+      else STAGE = sp0.get("kid") === "kidb" ? 1 : 2;
+    }
+  }catch(e){}
   var gardenStage = 1;
   var doorToyIdx = 0;
   var lastToy = null;
@@ -1614,7 +1707,7 @@ window.__HOOT_SELF_COACH__=true;
 
 
   function resolveClip(customId, fallbackId){
-    var chosen = (customId && hasHootClip(customId)) ? customId : fallbackId;
+    var chosen = customId || fallbackId;
     return chosen ? (chosen.indexOf(".mp3") >= 0 ? chosen : chosen + ".mp3") : null;
   }
 
@@ -1633,32 +1726,28 @@ window.__HOOT_SELF_COACH__=true;
   function unlockAudioOnce(){
     if(audioUnlocked) return;
     audioUnlocked = true;
-    getAudioCtx();
-    try{
-      if(!voicePlaying){
-        voiceEl.muted = true;
-        var p = voiceEl.play();
-        if(p && p.then){
-          p.then(function(){
-            voiceEl.pause();
-            voiceEl.currentTime = 0;
-            voiceEl.muted = false;
-            if(pendingBootClip){
-              var c = pendingBootClip;
-              pendingBootClip = null;
-              enqueueVoice(c, true);
-            }
-          }).catch(function(){ voiceEl.muted = false; });
-        } else {
-          voiceEl.muted = false;
-        }
-      }
-    }catch(e){ voiceEl.muted = false; }
+    var ctx = getAudioCtx();
+    if(ctx){
+      try{
+        var b = ctx.createBuffer(1, 1, ctx.sampleRate || 48000);
+        var s = ctx.createBufferSource();
+        s.buffer = b;
+        s.connect(ctx.destination);
+        s.start(0);
+      }catch(e){}
+    }
+    if(pendingBootClip && !voicePlaying){
+      var c = pendingBootClip;
+      pendingBootClip = null;
+      enqueueVoice(c, 2);
+    }
   }
   stage.addEventListener("pointerdown", unlockAudioOnce, { passive: true, capture: true });
 
+  var voicePendingPriority = 0;
   function clearVoice(stopCurrent){
     voiceQueue.length = 0;
+    voicePendingPriority = 0;
     if(stopCurrent){
       voicePlaying = false;
       try{ voiceEl.pause(); voiceEl.currentTime = 0; }catch(e){}
@@ -1667,9 +1756,12 @@ window.__HOOT_SELF_COACH__=true;
 
   function pumpVoice(){
     if(dead || !soundOn || voicePlaying || !voiceQueue.length) return;
-    var clip = voiceQueue.shift();
+    var item = voiceQueue.shift();
+    if(!voiceQueue.length) voicePendingPriority = 0;
+    var clip = typeof item === "string" ? item : item.clip;
     voicePlaying = true;
     voiceEl.muted = false;
+    voiceEl.volume = 1.0;
     voiceEl.src = "assets/voice/" + clip;
     var p = voiceEl.play();
     if(p && p.catch){
@@ -1682,37 +1774,52 @@ window.__HOOT_SELF_COACH__=true;
   }
   voiceEl.addEventListener("ended", function(){
     voicePlaying = false;
-    pumpVoice();
+    if(voiceQueue.length){
+      pumpVoice();
+    } else if(started && !stage.classList.contains("modal-open")){
+      armIdleVoiceOnly();
+    }
   });
   voiceEl.addEventListener("error", function(){
     voicePlaying = false;
     pumpVoice();
   });
 
-  function enqueueVoice(clip, interrupt){
+  /* Never interrupt a spoken sentence mid-word; keep a clean 1-slot next queue with priority (win=3 > action=2 > idle=1). */
+  function enqueueVoice(clip, priority){
     if(dead || !soundOn || !clip) return;
     if(clip.indexOf(".mp3") < 0) clip = clip + ".mp3";
-    if(interrupt) clearVoice(true);
-    voiceQueue.push(clip);
+    var prio = typeof priority === "number" ? priority : (priority ? 2 : 1);
+    if(voicePlaying){
+      if(prio >= voicePendingPriority){
+        voiceQueue.length = 0;
+        voiceQueue.push({ clip: clip, prio: prio });
+        voicePendingPriority = prio;
+      }
+      return;
+    }
+    voiceQueue.push({ clip: clip, prio: prio });
+    voicePendingPriority = prio;
     pumpVoice();
   }
 
-  function playTreehouseVoice(customId, fallbackId, isBoot){
+  function playTreehouseVoice(customId, fallbackId, isBoot, priority){
     var clip = resolveClip(customId, fallbackId);
     if(!clip || dead || !soundOn) return;
+    var prio = typeof priority === "number" ? priority : 2;
     if(isBoot){
       try{
         if(window.parent && typeof window.parent.__hwPlayAfterIntro === "function"){
           window.parent.__hwPlayAfterIntro(function(){
             if(!dead && !hasInteracted){
-              enqueueVoice(clip, true);
+              enqueueVoice(clip, prio);
             }
           });
           return;
         }
       }catch(e){}
     }
-    enqueueVoice(clip, true);
+    enqueueVoice(clip, prio);
   }
 
   function speakRoomGuide(isBoot){
@@ -1924,11 +2031,113 @@ window.__HOOT_SELF_COACH__=true;
   }
 
   function bumpJoy(){
-    playCount++;
-    joyNum.textContent = String(playCount);
+    if(questMode){
+      joyNum.textContent = String(questIdx) + "/" + quests.length;
+    } else {
+      playCount = Math.min(playCount + 1, 8);
+      joyNum.textContent = String(playCount);
+      if(playCount >= 8) showWin();
+    }
     joyPill.classList.remove("bump");
     void joyPill.offsetWidth;
     joyPill.classList.add("bump");
+  }
+  function friendGlyph(fid){
+    return fid === "pip" ? "🐰" : fid === "barnaby" ? "🐻" : fid === "ruby" ? "🦊" : "🦉";
+  }
+  function zoneGlyph(z){
+    return z === "bath" ? "🛁" : z === "bed" ? "🛏️" : z === "table" ? "🍎" : z === "door" ? "🚪" : z === "slide" ? "🌈" : z === "swing" ? "🌳" : "🌻";
+  }
+  function stageFriends(){
+    if(STAGE === 1) return ["hoot", "pip"];
+    if(STAGE === 2) return ["hoot", "pip", "barnaby"];
+    return ["hoot", "pip", "barnaby", "ruby"];
+  }
+  function applyStageCast(){
+    var allowed = stageFriends();
+    friendTiles.forEach(function(tile){
+      tile.hidden = allowed.indexOf(tile.dataset.friend) < 0;
+    });
+    if(roomYardBtn) roomYardBtn.hidden = STAGE === 1;
+    if(allowed.indexOf(activeFriend) < 0) activeFriend = "hoot";
+  }
+  function buildQuests(){
+    var pool = STAGE === 1 ? [
+      { friend:"hoot", zone:"bed" },
+      { friend:"pip", zone:"bath" },
+      { friend:"hoot", zone:"table" }
+    ] : STAGE === 2 ? [
+      { friend:"hoot", zone:"bed" },
+      { friend:"pip", zone:"bath" },
+      { friend:"barnaby", zone:"table" },
+      { friend:"pip", zone:"door" }
+    ] : STAGE === 3 ? [
+      { friend:"ruby", zone:"slide" },
+      { friend:"barnaby", zone:"swing" },
+      { friend:"pip", zone:"garden" },
+      { friend:"hoot", zone:"bed" },
+      { friend:"ruby", zone:"bath" }
+    ] : [
+      { friend:"hoot", zone:"garden" },
+      { friend:"pip", zone:"swing" },
+      { friend:"ruby", zone:"slide" },
+      { friend:"barnaby", zone:"table" },
+      { friend:"pip", zone:"bath" },
+      { friend:"hoot", zone:"door" }
+    ];
+    for(var i = pool.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    var n = STAGE === 1 ? 2 : STAGE === 2 ? 3 : STAGE === 3 ? 4 : 5;
+    quests = pool.slice(0, n);
+    questIdx = 0;
+  }
+  function paintQuest(){
+    var bar = document.getElementById("questBar");
+    if(!bar) return;
+    if(!questMode || questIdx >= quests.length){ bar.hidden = true; document.getElementById("stage").classList.remove("questing"); return; }
+    bar.hidden = false;
+    document.getElementById("stage").classList.add("questing");
+    var q = quests[questIdx];
+    document.getElementById("questPic").textContent = zoneGlyph(q.zone);
+    document.getElementById("questWho").textContent = friendGlyph(q.friend);
+    document.getElementById("questProg").textContent = questIdx + "/" + quests.length;
+    joyNum.textContent = questIdx + "/" + quests.length;
+  }
+  function showWin(){
+    if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
+    if(idleVoiceTimer){ clearTimeout(idleVoiceTimer); idleVoiceTimer = null; }
+    clearIdleHints();
+    var win = document.getElementById("winOverlay");
+    if(win) win.hidden = false;
+    stage.classList.add("modal-open");
+    var msg = document.getElementById("winMsg");
+    if(msg) msg.textContent = questMode ? ("You helped " + quests.length + " friends!") : "You played in the treehouse!";
+    var stars = document.getElementById("winStars");
+    var starCount = questMode ? Math.max(1, quests.length) : Math.max(1, Math.min(5, STAGE + 1));
+    if(stars) stars.textContent = Array(starCount).fill("⭐").join(" ");
+    playTreehouseVoice("hoot-win-yay", "hoot-win-yay", false, 3);
+  }
+  function checkQuest(fid, z){
+    if(!questMode || questIdx >= quests.length) return true;
+    var q = quests[questIdx];
+    if(fid === q.friend && z === q.zone){
+      questIdx++;
+      paintQuest();
+      if(questIdx >= quests.length) showWin();
+      return true;
+    }
+    playTreehouseVoice(null, "hoot-try-again", false);
+    if(zoneEls[q.zone]) zoneEls[q.zone].classList.add("hint-glow");
+    var tile = document.getElementById("friend-" + q.friend);
+    if(tile) tile.classList.add("hint-glow");
+    setTimeout(function(){
+      if(zoneEls[q.zone]) zoneEls[q.zone].classList.remove("hint-glow");
+      if(tile) tile.classList.remove("hint-glow");
+      if(zoneEls[q.zone]) zoneEls[q.zone].classList.add("hint-glow");
+    }, 800);
+    return false;
   }
 
   function zoneCenter(z){
@@ -2016,25 +2225,36 @@ window.__HOOT_SELF_COACH__=true;
     clearIdleHints();
     var list = room === "inside" ? INSIDE_ZONES : YARD_ZONES;
     var pick = list[0];
-    for(var i = 0; i < list.length; i++){
-      if(!placements[list[i]]){ pick = list[i]; break; }
+    if(questMode && questIdx < quests.length && list.indexOf(quests[questIdx].zone) >= 0){
+      pick = quests[questIdx].zone;
+    } else {
+      for(var i = 0; i < list.length; i++){
+        if(!placements[list[i]]){ pick = list[i]; break; }
+      }
     }
     if(zoneEls[pick]) zoneEls[pick].classList.add("hint-glow");
+  }
+
+  var idleSpokenCount = 0;
+  function armIdleVoiceOnly(){
+    if(idleVoiceTimer){ clearTimeout(idleVoiceTimer); idleVoiceTimer = null; }
+    if(dead || !started || stage.classList.contains("modal-open") || idleSpokenCount >= 2) return;
+    idleVoiceTimer = setTimeout(function(){
+      if(dead || !started || stage.classList.contains("modal-open") || voicePlaying) return;
+      idleSpokenCount++;
+      idleVoiceReminded = true;
+      playTreehouseVoice("hoot-th-idle", "hoot-tap-big-btn", false, 1);
+    }, 1900);
   }
 
   function armIdle(fastVisual){
     clearIdleHints();
     if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
     if(idleVoiceTimer){ clearTimeout(idleVoiceTimer); idleVoiceTimer = null; }
-    if(dead) return;
-    idleTimer = setTimeout(showIdleHint, fastVisual ? 2200 : 5200);
-    if(!idleVoiceReminded){
-      idleVoiceTimer = setTimeout(function(){
-        if(dead) return;
-        idleVoiceReminded = true;
-        playTreehouseVoice("hoot-th-idle", "hoot-tap-big-btn", false);
-      }, 11500);
-    }
+    if(dead || !started || stage.classList.contains("modal-open")) return;
+    idleSpokenCount = 0;
+    idleTimer = setTimeout(showIdleHint, fastVisual ? 2200 : 4200);
+    if(!voicePlaying) armIdleVoiceOnly();
   }
 
   /* ============================================================================
@@ -2185,8 +2405,15 @@ window.__HOOT_SELF_COACH__=true;
     clearIdleHints();
 
     var fid = opts.friendId || activeFriend || "hoot";
+    if(!started) return snapshot();
+    if(questMode && !checkQuest(fid, z)){
+      armIdle(false);
+      return snapshot();
+    }
+    var didWin = stage.classList.contains("modal-open");
     placeFriendInZone(fid, z);
     bumpJoy();
+    if(stage.classList.contains("modal-open")) didWin = true;
 
     var el = zoneEls[z];
     var ctr = zoneCenter(z);
@@ -2198,13 +2425,13 @@ window.__HOOT_SELF_COACH__=true;
       el.classList.add("splashing");
       spawnSoapBubbles(ctr.x, ctr.y - 10, 15);
       spawnFloatingGlyphs(ctr.x, ctr.y - 20, ["🫧", "💧", "✨"], 7, 85);
-      playTreehouseVoice("hoot-th-bath", "hoot-giggle", false);
+      if(!didWin) playTreehouseVoice("hoot-th-bath", "hoot-giggle", false);
       later(function(){ el.classList.remove("splashing"); }, 1350);
     } else if(z === "bed"){
       lullabyChimeSfx();
       el.classList.add("tucked");
       spawnFloatingGlyphs(ctr.x - 10, ctr.y - 24, ["💤", "🌙", "⭐", "💛"], 8, 95);
-      playTreehouseVoice("hoot-th-bed", "hoot-super", false);
+      if(!didWin) playTreehouseVoice("hoot-th-bed", "hoot-super", false);
     } else if(z === "table"){
       var snacks = ["🍎", "🧁", "🥛"];
       var chosenSnack = opts.snack || snacks[snackCycleIdx % snacks.length];
@@ -2220,7 +2447,7 @@ window.__HOOT_SELF_COACH__=true;
         chip.classList.add("pop");
       }
       spawnFloatingGlyphs(ctr.x, ctr.y - 18, [chosenSnack, "💛", "💗", "✨"], 9, 95);
-      playTreehouseVoice("hoot-th-snack", "hoot-yay-2", false);
+      if(!didWin) playTreehouseVoice("hoot-th-snack", "hoot-yay-2", false);
       later(function(){ el.classList.remove("munching"); }, 1100);
     } else if(z === "door"){
       var toy = DOOR_TOYS[doorToyIdx % DOOR_TOYS.length];
@@ -2232,7 +2459,7 @@ window.__HOOT_SELF_COACH__=true;
       void el.offsetWidth;
       el.classList.add("ringing", "door-open");
       spawnFloatingGlyphs(ctr.x + 14, ctr.y - 10, [toy.glyph, "✨", "⭐", "🎉"], 10, 105);
-      playTreehouseVoice("hoot-th-doorbell", "hoot-amazing", false);
+      if(!didWin) playTreehouseVoice("hoot-th-doorbell", "hoot-amazing", false);
       later(function(){ el.classList.remove("ringing"); }, 750);
     } else if(z === "slide"){
       slideSwooshSfx();
@@ -2249,7 +2476,7 @@ window.__HOOT_SELF_COACH__=true;
         popClickSfx(880);
         spawnFloatingGlyphs(ctr.x + 30, ctr.y + 40, ["⭐", "✨", "🎉"], 8, 70);
       }, 830);
-      playTreehouseVoice("hoot-th-slide", "hoot-yay-2", false);
+      if(!didWin) playTreehouseVoice("hoot-th-slide", "hoot-yay-2", false);
     } else if(z === "swing"){
       swingSfx();
       el.classList.add("swinging");
@@ -2257,7 +2484,7 @@ window.__HOOT_SELF_COACH__=true;
       void el.offsetWidth;
       el.classList.add("swing-boost");
       spawnFloatingGlyphs(ctr.x, ctr.y - 16, ["✨", "💛", "🍃", "🎵"], 8, 95);
-      playTreehouseVoice(null, "hoot-giggle", false);
+      if(!didWin) playTreehouseVoice(null, "hoot-giggle", false);
       later(function(){ el.classList.remove("swing-boost"); }, 3500);
     } else if(z === "garden"){
       gardenStage = (gardenStage % 3) + 1;
@@ -2268,11 +2495,11 @@ window.__HOOT_SELF_COACH__=true;
       el.classList.add("pouring");
       spawnWaterDrops(ctr.x + 26, ctr.y - 10, 14);
       spawnFloatingGlyphs(ctr.x, ctr.y - 18, ["🌻", "🦋", "✨", "🌼"], 9, 105);
-      playTreehouseVoice("hoot-th-garden", "hoot-great-job", false);
+      if(!didWin) playTreehouseVoice("hoot-th-garden", "hoot-great-job", false);
       later(function(){ el.classList.remove("pouring"); }, 1100);
     }
 
-    armIdle(false);
+    if(!didWin) armIdle(false);
     return snapshot();
   }
 
@@ -2476,6 +2703,11 @@ window.__HOOT_SELF_COACH__=true;
       activeFriend: activeFriend,
       placements: Object.assign({}, placements),
       playCount: playCount,
+      started: started,
+      questMode: questMode,
+      questIdx: questIdx,
+      quests: quests.slice(),
+      stage: STAGE,
       gardenStage: gardenStage,
       lastToy: lastToy,
       lastZone: lastZone,
@@ -2484,10 +2716,80 @@ window.__HOOT_SELF_COACH__=true;
   }
 
   /* Start with Hoot welcoming the child inside the cozy treehouse! */
+  applyStageCast();
   updateFriendDockUI();
   setRoom("inside", true);
-  speakRoomGuide(true);
-  armIdle(true);
+  buildQuests();
+  var playHomeBtn = document.getElementById("playHomeBtn");
+  if(playHomeBtn){
+    playHomeBtn.addEventListener("click", function(){
+      try{
+        if(window.parent && window.parent !== window){
+          var close = window.parent.document.getElementById("game-close");
+          if(close){ close.click(); return; }
+        }
+      }catch(e){}
+      location.href = "../index.html";
+    });
+  }
+
+  var playBtn = document.getElementById("playBtn");
+  var tapGate = document.getElementById("tapGate");
+  if(playBtn){
+    playBtn.addEventListener("click", function(){
+      unlockAudioOnce();
+      getAudioCtx();
+      started = true;
+      questMode = true;
+      stage.classList.remove("modal-open");
+      if(tapGate) tapGate.hidden = true;
+      paintQuest();
+      speakRoomGuide(true);
+      armIdle(true);
+    });
+  }
+  var freeBtn = document.getElementById("freeBtn");
+  if(freeBtn){
+    freeBtn.addEventListener("click", function(){
+      questMode = false;
+      paintQuest();
+      playCount = 0;
+      joyNum.textContent = "0";
+      popClickSfx(720);
+    });
+  }
+  var againBtn = document.getElementById("againBtn");
+  if(againBtn){
+    againBtn.addEventListener("click", function(){
+      clearVoice(true);
+      placements = { bath:null, bed:null, table:null, door:null, slide:null, swing:null, garden:null };
+      Object.keys(zoneEls).forEach(renderZoneActor);
+      playCount = 0;
+      activeFriend = "hoot";
+      questMode = true;
+      buildQuests();
+      paintQuest();
+      updateFriendDockUI();
+      stage.classList.remove("modal-open");
+      var win = document.getElementById("winOverlay");
+      if(win) win.hidden = true;
+      setRoom("inside", true);
+      speakRoomGuide(false);
+      armIdle(true);
+    });
+  }
+  var homeBtn = document.getElementById("homeBtn");
+  if(homeBtn){
+    homeBtn.addEventListener("click", function(){
+      try{
+        if(window.parent && window.parent !== window){
+          var close = window.parent.document.getElementById("game-close");
+          if(close){ close.click(); return; }
+        }
+      }catch(e){}
+      location.href = "../index.html";
+    });
+  }
 
   window.__treehouseGame = {
     snapshot: snapshot,
@@ -2502,6 +2804,12 @@ window.__HOOT_SELF_COACH__=true;
 </script>
 
 <link rel="stylesheet" href="js/hoot-game-tail.css?v=llprev3e159">
+<style>
+  @media (orientation:landscape) and (max-height:540px){
+    html:not(.hw-paint-v2), html:not(.hw-paint-v2) body{ height:100% !important; min-height:0 !important; overflow:hidden !important; }
+    html:not(.hw-paint-v2) #stage{ position:fixed !important; inset:0 !important; height:100% !important; min-height:0 !important; max-height:100% !important; overflow:hidden !important; }
+  }
+</style>
 <script src="js/hoot-game-tail.js?v=llprev3e159"></script>
 </body>
 </html>

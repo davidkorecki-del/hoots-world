@@ -11,6 +11,7 @@ window.__HOOT_SELF_COACH__=true;
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" type="image/png" href="assets/icon-192.png" />
 <title>Hoot's Muddy Truck Car Wash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -273,8 +274,11 @@ window.__HOOT_SELF_COACH__=true;
 
   /* Car-Wash Hoot Buddy (Yellow Rain Hat + Bubbly Sponge) */
   #hootWrap{
-    position:relative;
+    position:absolute;
+    left:8px;
+    bottom:8px;
     flex:0 0 auto;
+    z-index:16;
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -333,7 +337,7 @@ window.__HOOT_SELF_COACH__=true;
     flex:1 1 auto;
     min-width:0;
     height:100%;
-    max-width:780px;
+    max-width:980px;
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -344,7 +348,7 @@ window.__HOOT_SELF_COACH__=true;
   /* Wash Bay Arch Frame */
   #washBayFrame{
     position:relative;
-    width:min(100%, 730px, calc((100dvh - 208px) * 1.52));
+    width:min(100%, 1040px, calc((100dvh - 168px) * 1.85));
     max-width:100%;
     max-height:100%;
     aspect-ratio:640 / 420;
@@ -377,10 +381,12 @@ window.__HOOT_SELF_COACH__=true;
     box-shadow:0 4px 0 #0284c7, 0 8px 16px rgba(8,47,73,.22);
     pointer-events:none;
   }
+  .step-pip small{ display:block; font:700 10px/1 Fredoka,sans-serif; color:#0c4a6e; }
   .step-pip{
     position:relative;
-    width:36px;
-    height:36px;
+    width:52px;
+    height:52px;
+    flex-direction:column;
     border-radius:50%;
     background:rgba(14,165,233,.14);
     border:2.5px solid rgba(2,132,199,.3);
@@ -669,20 +675,30 @@ window.__HOOT_SELF_COACH__=true;
   }
   #toolCursor svg{ width:100%; height:100%; display:block; }
 
-  /* Idle Hint Finger */
+  /* Idle Hint Finger in crisp high-contrast circular badge */
   #bayHint{
     position:absolute;
     left:50%;
     top:52%;
     z-index:14;
     pointer-events:none;
-    font-size:48px;
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    background:#fffdf7;
+    color:#17344d;
+    border:3px solid #ffd84d;
+    display:grid;
+    place-items:center;
+    font-size:36px;
     line-height:1;
+    visibility:hidden;
     opacity:0;
     transform:translate(-50%, -50%);
-    filter:drop-shadow(0 5px 10px rgba(8,47,73,.42));
+    box-shadow:0 6px 14px rgba(8,47,73,.36);
   }
   #bayHint.show{
+    visibility:visible;
     opacity:1;
     animation:hintRub 1.5s ease-in-out infinite;
   }
@@ -855,25 +871,29 @@ window.__HOOT_SELF_COACH__=true;
     pointer-events:none;
   }
 
+  /* Keep Car-Wash Hoot tap clean without duplicate belly overlay */
+  #hootWrap .hoot-belly-hit{ display:none !important; }
   /* ================= RESPONSIVE: iPHONE PORTRAIT (390x844) ================= */
   @media (max-width:640px){
     #hud{
       flex-wrap:wrap;
       justify-content:center;
       gap:6px;
-      padding:max(8px, env(safe-area-inset-top)) 8px 2px;
+      padding:max(8px, env(safe-area-inset-top)) 8px 4px;
     }
     #vehicleBar{
       gap:6px;
     }
     .vehicle-pill{
-      min-width:64px;
-      min-height:64px;
-      width:64px;
-      height:64px;
-      border-radius:18px;
-      padding:4px;
+      min-width:72px;
+      min-height:72px;
+      width:72px;
+      height:72px;
+      border-radius:20px;
+      padding:3px;
     }
+    .vehicle-pill .pill-word{ display:none; }
+    .vehicle-pill svg{ width:100%; height:100%; }
     #soundBtn{
       min-width:64px;
       min-height:64px;
@@ -886,8 +906,8 @@ window.__HOOT_SELF_COACH__=true;
     }
     #starPill{
       order:3;
-      min-height:40px;
-      height:40px;
+      min-height:48px;
+      height:48px;
       padding:0 12px 0 9px;
       border-width:3px;
       box-shadow:0 3px 0 #c98200;
@@ -898,41 +918,68 @@ window.__HOOT_SELF_COACH__=true;
     #arena{
       flex-direction:column;
       justify-content:center;
-      gap:4px;
-      padding:2px 10px 6px;
+      align-items:center;
+      gap:10px;
+      padding:6px 8px 8px;
     }
     #hootWrap{
+      position:relative;
+      left:auto;
+      bottom:auto;
+      display:flex;
       align-self:center;
       padding-bottom:0;
-      margin-bottom:-6px;
+      margin-bottom:4px;
+      flex:0 0 auto;
     }
     #hootBtn{
-      width:98px;
-      height:108px;
+      width:118px;
+      height:128px;
     }
     #playStage{
       width:100%;
-      flex:0 1 auto;
+      flex:1 1 auto;
       height:auto;
       min-height:0;
-      gap:10px;
+      justify-content:center;
+      gap:8px;
+      padding-top:16px;
     }
     #washBayFrame{
       width:100%;
-      max-width:370px;
+      max-width:none;
+      height:100%;
+      max-height:420px;
+      aspect-ratio:auto;
+      flex:1 1 auto;
       padding:8px;
       border-radius:26px;
     }
-    #washBayInner{ border-radius:18px; }
+    #washBayInner{
+      border-radius:18px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    #truckMotion, #fxCanvas{
+      position:absolute;
+      inset:auto;
+      left:-6%;
+      right:auto;
+      width:112%;
+      height:auto;
+      max-height:none;
+      aspect-ratio:640 / 420;
+    }
     #stepRibbon{
-      top:-18px;
+      top:-20px;
       gap:6px;
       padding:4px 10px;
     }
     .step-pip{
-      width:30px;
-      height:30px;
-      font-size:16px;
+      width:34px;
+      height:34px;
+      font-size:17px;
     }
     .action-fab{
       min-width:70px;
@@ -942,14 +989,15 @@ window.__HOOT_SELF_COACH__=true;
       font-size:28px;
     }
     #bottomDock{
-      height:calc(88px + env(safe-area-inset-bottom));
-      padding:6px 8px max(6px, env(safe-area-inset-bottom));
+      height:calc(92px + env(safe-area-inset-bottom));
+      padding:8px 16px max(8px, env(safe-area-inset-bottom));
     }
     .tool-btn{
+      width:min(280px, 84%);
       min-width:70px;
-      min-height:70px;
-      height:70px;
-      font-size:32px;
+      min-height:72px;
+      height:72px;
+      font-size:34px;
     }
     .sticker-btn{
       width:70px;
@@ -968,7 +1016,7 @@ window.__HOOT_SELF_COACH__=true;
       height:clamp(124px, 15.2vw, 168px);
     }
     #washBayFrame{
-      width:min(100%, 660px, calc((100dvh - 236px) * 1.52));
+      width:min(100%, 920px, calc((100dvh - 140px) * 1.95));
     }
     #bottomDock{
       height:calc(90px + env(safe-area-inset-bottom));
@@ -980,12 +1028,63 @@ window.__HOOT_SELF_COACH__=true;
     }
   }
 
+  .tool-word, .pill-word, .sticker-btn small, .step-pip small{ display:none; }
+  .vehicle-pill{ flex-direction:column; }
+  .tool-btn{ flex-direction:column; gap:2px; }
+  #winOverlay[hidden], #tapGate[hidden]{ display:none !important; }
+  body.won #bottomDock, body.won #celebrateActions, body.won #hud, body.won #stepRibbon, body.won #truckTapOverlay, body.won #hootWrap{ visibility:hidden; }
+  body.gated #bottomDock, body.gated #celebrateActions, body.gated #hud, body.gated #arena{ visibility:hidden; }
+  #truckMotion.waiting{ pointer-events:none; }
+  @media (orientation:landscape) and (max-height:450px){
+    #hud{ padding:4px 10px 2px; gap:6px; }
+    .vehicle-pill{ width:64px; height:64px; min-width:64px; min-height:64px; padding:3px; border-radius:18px; }
+    #soundBtn, #playHomeBtn{ width:64px; height:64px; min-width:64px; min-height:64px; }
+    #starPill{ height:56px; min-height:56px; }
+    #stageRow{ top:70px; left:6px; }
+    #hootWrap{ display:none; }
+    #arena{ padding:10px 8px 2px; }
+    #playStage{ height:100%; justify-content:center; }
+    #washBayFrame{
+      width:min(76vw, 560px);
+      height:calc(100dvh - 152px);
+      max-height:calc(100dvh - 152px);
+      aspect-ratio:auto;
+      padding:8px;
+      border-radius:24px;
+    }
+    #washBayInner{ border-radius:16px; }
+    /* Exact 640:420 fitted box centered inside wide bay so Path2D mud/foam match SVG pixel-for-pixel,
+       shifted 14px below top edge so stepRibbon never covers the ice cream cone! */
+    #truckMotion, #fxCanvas{
+      inset:14px 0 0 0;
+      margin:auto;
+      height:calc(100% - 14px);
+      width:auto;
+      max-width:100%;
+      aspect-ratio:640 / 420;
+    }
+    #stepRibbon{
+      top:-16px;
+      gap:6px;
+      padding:3px 10px;
+    }
+    .step-pip{
+      width:30px;
+      height:30px;
+      font-size:15px;
+    }
+    .bay-arch-nozzles{ height:10px; }
+    #cleanMeterWrap{ bottom:5px; height:12px; }
+    #bottomDock{ height:calc(74px + env(safe-area-inset-bottom)); padding:4px 12px; }
+    .tool-btn{ min-height:64px; height:64px; }
+    .action-fab{ min-height:64px; height:64px; min-width:64px; font-size:26px; }
+  }
   @media (prefers-reduced-motion: reduce){
     *{ animation-duration:.01s !important; }
   }
 </style>
 </head>
-<body>
+<body class="gated">
 <div id="stage" data-phase="sponge">
   <!-- ============ PIXAR 3D CAR WASH BACKDROP ============ -->
   <div id="carwashBg" aria-hidden="true"></div>
@@ -1003,18 +1102,22 @@ window.__HOOT_SELF_COACH__=true;
     <nav id="vehicleBar" aria-label="Choose a muddy truck">
       <button class="vehicle-pill active" data-vehicle="firetruck" type="button" aria-label="Red Fire Truck" aria-pressed="true" style="--pill-bg:linear-gradient(180deg,#ff6b6b,#dc2626);--pill-shadow:#991b1b">
         <span class="pill-art"></span>
+        <span class="pill-word">Fire</span>
         <span class="clean-badge" aria-hidden="true">✨</span>
       </button>
       <button class="vehicle-pill" data-vehicle="bus" type="button" aria-label="Yellow School Bus" aria-pressed="false" style="--pill-bg:linear-gradient(180deg,#fde047,#eab308);--pill-shadow:#a16207">
         <span class="pill-art"></span>
+        <span class="pill-word">Bus</span>
         <span class="clean-badge" aria-hidden="true">✨</span>
       </button>
       <button class="vehicle-pill" data-vehicle="icecream" type="button" aria-label="Mint Ice Cream Truck" aria-pressed="false" style="--pill-bg:linear-gradient(180deg,#5eead4,#14b8a6);--pill-shadow:#0f766e">
         <span class="pill-art"></span>
+        <span class="pill-word">Ice</span>
         <span class="clean-badge" aria-hidden="true">✨</span>
       </button>
       <button class="vehicle-pill" data-vehicle="tractor" type="button" aria-label="Green Farm Tractor" aria-pressed="false" style="--pill-bg:linear-gradient(180deg,#4ade80,#16a34a);--pill-shadow:#14532d">
         <span class="pill-art"></span>
+        <span class="pill-word">Farm</span>
         <span class="clean-badge" aria-hidden="true">✨</span>
       </button>
     </nav>
@@ -1031,6 +1134,7 @@ window.__HOOT_SELF_COACH__=true;
         </span>
       </div>
       <button id="soundBtn" type="button" aria-label="Toggle Sound">🔊</button>
+      <button id="playHomeBtn" type="button" aria-label="Home" style="min-width:64px;min-height:64px;border-radius:18px;border:3px solid #fff;background:#fffdf7;font-size:28px">🏠</button>
     </div>
   </header>
 
@@ -1139,10 +1243,10 @@ window.__HOOT_SELF_COACH__=true;
       <section id="washBayFrame" aria-label="Muddy Truck Wash Bay">
         <!-- 4-Step Visual Progress Ribbon -->
         <div id="stepRibbon" aria-hidden="true">
-          <span class="step-pip active" data-step="sponge">🧽</span>
-          <span class="step-pip" data-step="rinse">🚿</span>
-          <span class="step-pip" data-step="dry">💨</span>
-          <span class="step-pip" data-step="celebrate">✨</span>
+          <span class="step-pip active" data-step="sponge">🧽<small>Wash</small></span>
+          <span class="step-pip" data-step="rinse">🚿<small>Rinse</small></span>
+          <span class="step-pip" data-step="dry">💨<small>Dry</small></span>
+          <span class="step-pip" data-step="celebrate">✨<small>Done</small></span>
         </div>
 
         <div id="washBayInner">
@@ -1195,7 +1299,6 @@ window.__HOOT_SELF_COACH__=true;
         <button id="honkBtn" class="action-fab" type="button" aria-label="Honk Horn">📣</button>
         <button id="nextTruckBtn" class="action-fab" type="button" aria-label="Next Truck">
           <span id="nextTruckIcon" aria-hidden="true">🚌</span>
-          <span aria-hidden="true">▶</span>
         </button>
       </div>
     </div>
@@ -1205,25 +1308,25 @@ window.__HOOT_SELF_COACH__=true;
   <footer id="bottomDock">
     <!-- Step 1: Bubbly Rainbow Sponge -->
     <div id="spongeDock" class="dock-group">
-      <button id="spongeToolBtn" class="tool-btn" type="button" aria-label="Bubbly Rainbow Sponge">
+        <button id="spongeToolBtn" class="tool-btn" type="button" aria-label="Sponge">
         <span aria-hidden="true">🧽</span>
-        <span class="tool-badge-sub" aria-hidden="true">🫧🌈</span>
+        <span class="tool-word">Sponge</span>
       </button>
     </div>
 
     <!-- Step 2: Sparkling Water Hose -->
     <div id="rinseDock" class="dock-group" hidden>
-      <button id="hoseToolBtn" class="tool-btn" type="button" aria-label="Sparkling Water Hose">
+        <button id="hoseToolBtn" class="tool-btn" type="button" aria-label="Hose">
         <span aria-hidden="true">🚿</span>
-        <span class="tool-badge-sub" aria-hidden="true">💧✨</span>
+        <span class="tool-word">Hose</span>
       </button>
     </div>
 
     <!-- Step 3: Giant Breezy Dryer -->
     <div id="dryDock" class="dock-group" hidden>
-      <button id="dryerToolBtn" class="tool-btn" type="button" aria-label="Giant Breezy Dryer">
+        <button id="dryerToolBtn" class="tool-btn" type="button" aria-label="Dry">
         <span aria-hidden="true">💨</span>
-        <span class="tool-badge-sub" aria-hidden="true">🌬️✨</span>
+        <span class="tool-word">Dry</span>
       </button>
     </div>
 
@@ -1239,6 +1342,22 @@ window.__HOOT_SELF_COACH__=true;
 
 <!-- Sparkle & Confetti Global FX Layer -->
 <div id="fxLayer" aria-hidden="true"></div>
+<div id="tapGate" style="position:fixed;inset:0;z-index:80;background:rgba(8,47,73,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fffdf7;border:5px solid #fff;border-radius:32px;padding:22px;text-align:center;width:min(420px,100%)">
+    <div style="font-size:64px">🦉🫧</div>
+    <button id="playBtn" type="button" style="min-width:200px;min-height:72px;border-radius:999px;border:4px solid #fff;background:linear-gradient(180deg,#0369a1,#075985);color:#fff;font:700 24px Fredoka,sans-serif">▶ Tap to Play</button>
+  </div>
+</div>
+<div id="winOverlay" hidden style="position:fixed;inset:0;z-index:80;background:rgba(8,47,73,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fffdf7;color:#1b1640;border:5px solid #fff;border-radius:32px;padding:22px;text-align:center;width:min(420px,100%)">
+    <div id="winMsg" style="font:700 26px Fredoka,sans-serif;color:#1b1640;margin-bottom:6px">You washed the trucks!</div>
+    <div id="winFleet" style="font-size:34px;margin-bottom:4px">🚒 🚌</div>
+    <div id="winStars" style="font-size:36px">⭐ ⭐</div>
+    <button id="againBtn" type="button" style="min-width:180px;min-height:72px;margin:8px;border-radius:999px;border:4px solid #fff;background:linear-gradient(180deg,#15803d,#166534);color:#fff;font:700 22px Fredoka,sans-serif">🔁 Play Again</button>
+    <button id="homeBtn" type="button" style="min-width:180px;min-height:72px;margin:8px;border-radius:999px;border:4px solid #fff;background:linear-gradient(180deg,#0369a1,#075985);color:#fff;font:700 22px Fredoka,sans-serif">🏠 Home</button>
+  </div>
+</div>
+<div id="stageRow" hidden></div>
 
 <script>
 (function(){
@@ -1600,8 +1719,23 @@ window.__HOOT_SELF_COACH__=true;
     IS_RILEY = sp.get("kid") === "kidb";
   }catch(e){}
 
-  var BRUSH_RADIUS = IS_RILEY ? 74 : 62;
-  var CLEAN_THRESHOLD = IS_RILEY ? 0.36 : 0.45;
+  function readStage(){
+    var q = 0;
+    try{ q = parseInt(new URLSearchParams(location.search || "").get("stage") || "", 10); }catch(e){}
+    if(q >= 1 && q <= 4) return q;
+    try{
+      var saved = parseInt(localStorage.getItem("hw.stage.carwash") || "", 10);
+      if(saved >= 1 && saved <= 4) return saved;
+    }catch(e){}
+    return IS_RILEY ? 1 : 2;
+  }
+  var STAGE = readStage();
+  var BRUSH_RADIUS = STAGE === 1 ? 86 : STAGE === 2 ? 74 : STAGE === 3 ? 64 : 56;
+  var CLEAN_THRESHOLD = STAGE === 1 ? 0.28 : STAGE === 2 ? 0.36 : STAGE === 3 ? 0.45 : 0.55;
+  var GOAL_COUNT = STAGE === 1 ? 2 : STAGE === 2 ? 3 : 4;
+  var truckReady = false;
+  var started = false;
+  var mudSeedBump = 0;
   var CANVAS_W = 640;
   var CANVAS_H = 420;
 
@@ -1654,7 +1788,7 @@ window.__HOOT_SELF_COACH__=true;
 
 
   function resolveClip(customId, fallbackId){
-    var chosen = (customId && hasHootClip(customId)) ? customId : fallbackId;
+    var chosen = customId || fallbackId;
     return chosen ? (chosen.indexOf(".mp3") >= 0 ? chosen : chosen + ".mp3") : null;
   }
 
@@ -1673,32 +1807,28 @@ window.__HOOT_SELF_COACH__=true;
   function unlockAudioOnce(){
     if(audioUnlocked) return;
     audioUnlocked = true;
-    getAudioCtx();
-    try{
-      if(!voicePlaying){
-        voiceEl.muted = true;
-        var p = voiceEl.play();
-        if(p && p.then){
-          p.then(function(){
-            voiceEl.pause();
-            voiceEl.currentTime = 0;
-            voiceEl.muted = false;
-            if(pendingBootClip){
-              var c = pendingBootClip;
-              pendingBootClip = null;
-              enqueueVoice(c, true);
-            }
-          }).catch(function(){ voiceEl.muted = false; });
-        } else {
-          voiceEl.muted = false;
-        }
-      }
-    }catch(e){ voiceEl.muted = false; }
+    var ctx = getAudioCtx();
+    if(ctx){
+      try{
+        var b = ctx.createBuffer(1, 1, ctx.sampleRate || 48000);
+        var s = ctx.createBufferSource();
+        s.buffer = b;
+        s.connect(ctx.destination);
+        s.start(0);
+      }catch(e){}
+    }
+    if(pendingBootClip && !voicePlaying){
+      var c = pendingBootClip;
+      pendingBootClip = null;
+      enqueueVoice(c, false);
+    }
   }
   stage.addEventListener("pointerdown", unlockAudioOnce, { passive: true, capture: true });
 
+  var voicePendingPriority = 0;
   function clearVoice(stopCurrent){
     voiceQueue.length = 0;
+    voicePendingPriority = 0;
     if(stopCurrent){
       voicePlaying = false;
       try{ voiceEl.pause(); voiceEl.currentTime = 0; }catch(e){}
@@ -1707,9 +1837,12 @@ window.__HOOT_SELF_COACH__=true;
 
   function pumpVoice(){
     if(dead || !soundOn || voicePlaying || !voiceQueue.length) return;
-    var clip = voiceQueue.shift();
+    var item = voiceQueue.shift();
+    if(!voiceQueue.length) voicePendingPriority = 0;
+    var clip = typeof item === "string" ? item : item.clip;
     voicePlaying = true;
     voiceEl.muted = false;
+    voiceEl.volume = 1.0;
     voiceEl.src = "assets/voice/" + clip;
     var p = voiceEl.play();
     if(p && p.catch){
@@ -1722,53 +1855,68 @@ window.__HOOT_SELF_COACH__=true;
   }
   voiceEl.addEventListener("ended", function(){
     voicePlaying = false;
-    pumpVoice();
+    if(voiceQueue.length){
+      pumpVoice();
+    } else if(started && phase !== "celebrate" && !allFourCelebrated){
+      armIdleVoiceOnly();
+    }
   });
   voiceEl.addEventListener("error", function(){
     voicePlaying = false;
     pumpVoice();
   });
 
-  function enqueueVoice(clip, interrupt){
+  /* Never cut off an actively playing voice clip mid-sentence; keep a fresh 1-slot next queue with priority (win=3 > phase=2 > idle=1). */
+  function enqueueVoice(clip, priority){
     if(dead || !soundOn || !clip) return;
     if(clip.indexOf(".mp3") < 0) clip = clip + ".mp3";
-    if(interrupt) clearVoice(true);
-    voiceQueue.push(clip);
+    var prio = typeof priority === "number" ? priority : (priority ? 2 : 1);
+    if(voicePlaying){
+      if(prio >= voicePendingPriority){
+        voiceQueue.length = 0;
+        voiceQueue.push({ clip: clip, prio: prio });
+        voicePendingPriority = prio;
+      }
+      return;
+    }
+    voiceQueue.push({ clip: clip, prio: prio });
+    voicePendingPriority = prio;
     pumpVoice();
   }
 
-  function playCarWashGuide(customId, fallbackId, isBoot){
+  function playCarWashGuide(customId, fallbackId, isBoot, priority){
     var clip = resolveClip(customId, fallbackId);
     if(!clip || dead || !soundOn) return;
+    var prio = typeof priority === "number" ? priority : 2;
     if(isBoot){
       try{
         if(window.parent && typeof window.parent.__hwPlayAfterIntro === "function"){
           window.parent.__hwPlayAfterIntro(function(){
             if(!dead && phase === "sponge" && !hasInteractedThisTruck){
-              enqueueVoice(clip, true);
+              enqueueVoice(clip, prio);
             }
           });
           return;
         }
       }catch(e){}
     }
-    enqueueVoice(clip, true);
+    enqueueVoice(clip, prio);
   }
 
   function speakCurrentStepGuide(isBoot){
     if(phase === "sponge"){
       if(isBoot){
-        playCarWashGuide("hoot-cw-welcome", "hoot-welcome", true);
+        playCarWashGuide("hoot-cw-welcome", "hoot-welcome", true, 2);
       } else {
-        playCarWashGuide("hoot-cw-sponge", "hoot-tap-big-btn", false);
+        playCarWashGuide("hoot-cw-sponge", "hoot-tap-big-btn", false, 2);
       }
     } else if(phase === "rinse"){
-      playCarWashGuide("hoot-cw-rinse", "hoot-tap-big-btn", false);
+      playCarWashGuide("hoot-cw-rinse", "hoot-tap-big-btn", false, 2);
     } else if(phase === "dry"){
-      playCarWashGuide("hoot-cw-dry", "hoot-tap-big-btn", false);
+      playCarWashGuide("hoot-cw-dry", "hoot-tap-big-btn", false, 2);
     } else if(phase === "celebrate"){
       var v = VEHICLES[vehicleId] || VEHICLES.firetruck;
-      playCarWashGuide(v.cleanClip, v.cleanFallback, false);
+      playCarWashGuide(v.cleanClip, v.cleanFallback, false, 2);
     }
   }
 
@@ -2075,45 +2223,65 @@ window.__HOOT_SELF_COACH__=true;
     bayHint.classList.add("show");
   }
 
+  var idleSpokenCount = 0;
+  function armIdleVoiceOnly(){
+    if(idleVoiceTimer){ clearTimeout(idleVoiceTimer); idleVoiceTimer = null; }
+    if(dead || !started || phase === "celebrate" || allFourCelebrated || idleSpokenCount >= 2) return;
+    idleVoiceTimer = setTimeout(function(){
+      if(dead || !started || phase === "celebrate" || allFourCelebrated || voicePlaying) return;
+      idleSpokenCount++;
+      idleVoiceReminded = true;
+      speakCurrentStepGuide(false);
+    }, 1900);
+  }
   function armIdle(fastVisual){
     hideIdleHints();
     if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
     if(idleVoiceTimer){ clearTimeout(idleVoiceTimer); idleVoiceTimer = null; }
-    if(dead || phase === "celebrate") return;
-    var visualDelay = fastVisual ? 1800 : 3800;
+    if(dead || !started || phase === "celebrate" || allFourCelebrated) return;
+    idleSpokenCount = 0;
+    var visualDelay = fastVisual ? 2400 : 3400;
     idleTimer = setTimeout(showPhaseHint, visualDelay);
-    if(!idleVoiceReminded){
-      idleVoiceTimer = setTimeout(function(){
-        if(dead || phase === "celebrate") return;
-        idleVoiceReminded = true;
-        speakCurrentStepGuide(false);
-      }, 9500);
-    }
+    if(!voicePlaying) armIdleVoiceOnly();
   }
 
   /* ============================================================================
-     STEP 1 & STEP 2: CANVAS MUD LAYER + RAINBOW FOAM LAYER + TARGET FINDING
+     STEP 1 & STEP 2: SILHOUETTE-CLIPPED MUD LAYER + RAINBOW FOAM LAYER
      ============================================================================ */
-  function drawRoundedRectPath(ctx, x, y, w, h, r){
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
+  function buildVehicleSilhouette(id){
+    var p = new Path2D();
+    if(id === "firetruck"){
+      /* Rear equipment body + front cab + bumper + wheels (matches exact SVG contours) */
+      p.addPath(new Path2D("M134,148 H374 Q400,148 400,174 V310 H108 V174 Q108,148 134,148 Z"));
+      p.addPath(new Path2D("M388,132 H486 Q526,132 534,174 L544,236 Q548,310 518,310 H388 Z"));
+      p.addPath(new Path2D("M108,294 H544 Q556,294 556,306 Q556,318 544,318 H108 Q96,318 96,306 Q96,294 108,294 Z"));
+      var w1 = new Path2D(); w1.arc(196, 316, 43, 0, Math.PI * 2); p.addPath(w1);
+      var w2 = new Path2D(); w2.arc(454, 316, 43, 0, Math.PI * 2); p.addPath(w2);
+      return p;
+    }
+    if(id === "bus"){
+      p.addPath(new Path2D("M108,162 Q108,122 152,122 H458 Q504,122 512,168 L522,216 H532 Q552,216 552,248 V298 Q552,312 534,312 H112 Q96,312 96,294 V162 Z"));
+      var bw1 = new Path2D(); bw1.arc(196, 316, 43, 0, Math.PI * 2); p.addPath(bw1);
+      var bw2 = new Path2D(); bw2.arc(448, 316, 43, 0, Math.PI * 2); p.addPath(bw2);
+      return p;
+    }
+    if(id === "icecream"){
+      /* Exact van body + wheels ONLY (no rectangular/circular halo around the roof ice cream cone!) */
+      p.addPath(new Path2D("M114,166 Q114,136 148,136 H456 Q498,136 514,180 L534,236 Q546,256 544,296 Q544,312 522,312 H122 Q104,312 104,292 V166 Z"));
+      var iw1 = new Path2D(); iw1.arc(204, 316, 42, 0, Math.PI * 2); p.addPath(iw1);
+      var iw2 = new Path2D(); iw2.arc(444, 316, 42, 0, Math.PI * 2); p.addPath(iw2);
+      return p;
+    }
+    /* Tractor: exact cab + green hood body + big & small wheels */
+    p.addPath(new Path2D("M164,118 L152,226 H308 L296,118 Z"));
+    p.addPath(new Path2D("M142,216 H312 V170 Q312,158 326,158 H478 Q514,158 518,196 L522,280 Q522,298 502,298 H142 Z"));
+    var tw1 = new Path2D(); tw1.arc(212, 292, 66, 0, Math.PI * 2); p.addPath(tw1);
+    var tw2 = new Path2D(); tw2.arc(458, 318, 41, 0, Math.PI * 2); p.addPath(tw2);
+    return p;
   }
 
   function clipToVehicleZones(ctx, id){
-    var zones = VEHICLES[id].mudZones;
-    ctx.beginPath();
-    zones.forEach(function(z){
-      drawRoundedRectPath(ctx, z.x, z.y, z.w, z.h, z.rx);
-    });
-    ctx.clip();
+    ctx.clip(buildVehicleSilhouette(id));
   }
 
   function paintMudLayer(){
@@ -2122,39 +2290,49 @@ window.__HOOT_SELF_COACH__=true;
     mudCtx.clearRect(0, 0, CANVAS_W, CANVAS_H);
     clipToVehicleZones(mudCtx, vehicleId);
 
-    /* Deterministic rich cartoon mud splatters covering the truck */
-    var seed = vehicleId.charCodeAt(0) * 131 + 19;
+    /* Deterministic organic cartoon mud splatters strictly inside vehicle silhouette (NO flat brown rectangle!) */
+    var seed = vehicleId.charCodeAt(0) * 131 + 19 + mudSeedBump * 97 + STAGE * 17;
     function rand(){
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     }
 
-    /* Warm base mud coat over vehicle silhouette */
-    var g = mudCtx.createLinearGradient(110, 120, 520, 340);
-    g.addColorStop(0, "rgba(126, 78, 38, 0.86)");
-    g.addColorStop(0.5, "rgba(104, 62, 28, 0.92)");
-    g.addColorStop(1, "rgba(84, 46, 18, 0.94)");
-    mudCtx.fillStyle = g;
-    mudCtx.fillRect(80, 65, 480, 290);
-
-    /* Thick squishy mud blobs & splash splatters */
-    for(var i = 0; i < 64; i++){
-      var cx = 110 + rand() * 420;
-      var cy = 110 + rand() * 215;
-      var rx = 18 + rand() * 34;
-      var ry = 14 + rand() * 26;
-      mudCtx.fillStyle = i % 3 === 0 ? "#5c3314" : (i % 3 === 1 ? "#7a4720" : "#91582a");
+    /* Organic multi-lobe mud splatters concentrated along lower body, sides, and wheel splashes
+       so the vehicle's bright paint, cute cartoon eyes, windows, and wheels stay unmistakable! */
+    var blobCount = STAGE >= 4 ? 26 : STAGE === 3 ? 22 : STAGE === 2 ? 18 : 14;
+    for(var i = 0; i < blobCount; i++){
+      var cx = 122 + rand() * 400;
+      var cy = 196 + rand() * 132;
+      /* Keep occasional playful splat higher on rear body, avoiding the cute eyes zone */
+      if(i % 4 === 0 && cx < 370) cy = 152 + rand() * 70;
+      var rx = 18 + rand() * 26;
+      var ry = 13 + rand() * 20;
+      var col = i % 3 === 0 ? "rgba(102, 56, 20, 0.78)" : (i % 3 === 1 ? "rgba(128, 74, 30, 0.74)" : "rgba(86, 46, 16, 0.80)");
+      mudCtx.fillStyle = col;
       mudCtx.beginPath();
       mudCtx.ellipse(cx, cy, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
       mudCtx.fill();
+      /* Organic splat lobes around main blob */
+      for(var l = 0; l < 3; l++){
+        var ang = rand() * Math.PI * 2;
+        var dist = (rx + ry) * 0.42;
+        mudCtx.beginPath();
+        mudCtx.ellipse(cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist * 0.75, 6 + rand() * 10, 5 + rand() * 8, ang, 0, Math.PI * 2);
+        mudCtx.fill();
+      }
+      /* Warm mud highlight dot */
+      mudCtx.fillStyle = "rgba(176, 118, 66, 0.52)";
+      mudCtx.beginPath();
+      mudCtx.ellipse(cx - rx * 0.25, cy - ry * 0.25, rx * 0.28, ry * 0.22, 0, 0, Math.PI * 2);
+      mudCtx.fill();
     }
 
-    /* Mud speckles & cute cartoon drip highlights */
-    for(var s = 0; s < 150; s++){
-      var sx = 104 + rand() * 432;
-      var sy = 100 + rand() * 230;
-      var sr = 2.5 + rand() * 5.5;
-      mudCtx.fillStyle = s % 2 === 0 ? "rgba(62, 32, 10, 0.65)" : "rgba(168, 114, 64, 0.55)";
+    /* Fine mud splash droplets */
+    for(var s = 0; s < 48; s++){
+      var sx = 110 + rand() * 426;
+      var sy = 148 + rand() * 184;
+      var sr = 3 + rand() * 5.5;
+      mudCtx.fillStyle = s % 2 === 0 ? "rgba(74, 38, 12, 0.78)" : "rgba(145, 88, 40, 0.68)";
       mudCtx.beginPath();
       mudCtx.arc(sx, sy, sr, 0, Math.PI * 2);
       mudCtx.fill();
@@ -2162,12 +2340,12 @@ window.__HOOT_SELF_COACH__=true;
 
     mudCtx.restore();
 
-    /* Sample active mud pixels on an 8px grid for ultra-fast accurate progress */
+    /* Sample active mud pixels on an 8px grid (alpha >= 80 guarantees rich coverage on all stages) */
     mudSamples = [];
     var data = mudCtx.getImageData(0, 0, CANVAS_W, CANVAS_H).data;
-    for(var py = 72; py < 350; py += 8){
-      for(var px = 92; px < 548; px += 8){
-        if(data[(py * CANVAS_W + px) * 4 + 3] >= 110){
+    for(var py = 110; py < 360; py += 8){
+      for(var px = 96; px < 556; px += 8){
+        if(data[(py * CANVAS_W + px) * 4 + 3] >= 80){
           mudSamples.push({ x: px, y: py });
         }
       }
@@ -2247,16 +2425,24 @@ window.__HOOT_SELF_COACH__=true;
     if(!samples.length) return { x: 320, y: 220 };
     var data = ctx.getImageData(0, 0, CANVAS_W, CANVAS_H).data;
     var sumX = 0, sumY = 0, cnt = 0;
-    for(var i = 0; i < samples.length; i += 5){
+    var left = [];
+    for(var i = 0; i < samples.length; i += 2){
       var s = samples[i];
-      if(data[(s.y * CANVAS_W + s.x) * 4 + 3] >= 95){
+      if(data[(s.y * CANVAS_W + s.x) * 4 + 3] >= 85){
         sumX += s.x;
         sumY += s.y;
         cnt++;
+        left.push(s);
       }
     }
     if(!cnt) return { x: 320, y: 220 };
-    return { x: sumX / cnt, y: sumY / cnt };
+    /* Always point at a spot that is STILL dirty/soapy (never an already-clean gap between blobs) */
+    var mx = sumX / cnt, my = sumY / cnt, best = left[0], bd = 1e9;
+    for(var j = 0; j < left.length; j++){
+      var dd = Math.hypot(left[j].x - mx, left[j].y - my);
+      if(dd < bd){ bd = dd; best = left[j]; }
+    }
+    return { x: best.x, y: best.y };
   }
 
   function spawnRainbowBubbles(cx, cy, count){
@@ -2423,6 +2609,7 @@ window.__HOOT_SELF_COACH__=true;
     stage.setAttribute("data-phase", phase);
     var curIdx = STEP_ORDER.indexOf(phase);
     stepPips.forEach(function(pip, idx){
+      pip.hidden = STAGE === 1 && pip.dataset.step === "dry";
       pip.classList.toggle("active", idx === curIdx);
       pip.classList.toggle("done", idx < curIdx);
     });
@@ -2485,7 +2672,8 @@ window.__HOOT_SELF_COACH__=true;
     cleanMeterFill.style.width = "100%";
 
     if(instant){
-      enterDryPhase();
+      if(STAGE === 1) enterCelebratePhase(true);
+      else enterDryPhase();
       return;
     }
     isTransitioning = true;
@@ -2496,7 +2684,8 @@ window.__HOOT_SELF_COACH__=true;
     if(br.width) spawnSparkles(br.left + br.width * 0.5, br.top + br.height * 0.5, 14);
     later(function(){
       isTransitioning = false;
-      enterDryPhase();
+      if(STAGE === 1) enterCelebratePhase(false);
+      else enterDryPhase();
     }, 520);
   }
 
@@ -2566,13 +2755,32 @@ window.__HOOT_SELF_COACH__=true;
       btn.classList.toggle("picked", btn.dataset.sticker === chosenSticker);
     });
 
-    if(instant) return;
+    var washedNow = VEHICLE_ORDER.filter(function(k){ return !!washedMap[k]; }).length;
+    var allFourDone = washedNow >= GOAL_COUNT;
+    function populateWinCard(){
+      var win = document.getElementById("winOverlay");
+      var winMsg = document.getElementById("winMsg");
+      var winFleet = document.getElementById("winFleet");
+      var winStars = document.getElementById("winStars");
+      var stageBadges = ["", "🐣", "🐥", "🦉", "🏆"];
+      var washedIcons = VEHICLE_ORDER.filter(function(k){ return !!washedMap[k]; }).map(function(k){ return VEHICLES[k].emoji; }).join(" ");
+      if(winMsg) winMsg.textContent = STAGE === 4 ? "Big Kid Wash Champion!" : ("You washed " + washedNow + " shiny trucks!");
+      if(winFleet) winFleet.textContent = (stageBadges[STAGE] || "✨") + " " + (washedIcons || "🚒 🚌");
+      if(winStars) winStars.textContent = Array(Math.max(1, Math.min(5, stars))).fill("⭐").join(" ");
+      if(win) win.hidden = false;
+      document.body.classList.add("won");
+    }
+    if(instant){
+      if(allFourDone && !allFourCelebrated){
+        allFourCelebrated = true;
+        populateWinCard();
+      }
+      return;
+    }
 
     shineSweep.classList.remove("flash");
     void shineSweep.offsetWidth;
     shineSweep.classList.add("flash");
-
-    var allFourDone = VEHICLE_ORDER.every(function(k){ return !!washedMap[k]; });
     sparkleChimeSfx(3);
     showerConfetti(allFourDone ? 68 : 44);
     spawnCanvasSparkles(320, 210, 24);
@@ -2587,10 +2795,13 @@ window.__HOOT_SELF_COACH__=true;
     later(function(){
       if(allFourDone && !allFourCelebrated){
         allFourCelebrated = true;
-        playCarWashGuide("hoot-cw-win", "hoot-win-yay", false);
+        if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
+        if(idleVoiceTimer){ clearTimeout(idleVoiceTimer); idleVoiceTimer = null; }
+        playCarWashGuide("hoot-cw-win", "hoot-win-yay", false, 3);
+        populateWinCard();
       } else {
         var v = VEHICLES[vehicleId] || VEHICLES.firetruck;
-        playCarWashGuide(v.cleanClip, v.cleanFallback, false);
+        playCarWashGuide(v.cleanClip, v.cleanFallback, false, 2);
       }
     }, 980);
   }
@@ -2805,7 +3016,7 @@ window.__HOOT_SELF_COACH__=true;
 
   function attachScrubCanvas(canvas, activePhase, scrubFn){
     canvas.addEventListener("pointerdown", function(e){
-      if(dead || isTransitioning || phase !== activePhase) return;
+      if(dead || !started || !truckReady || isTransitioning || phase !== activePhase) return;
       e.preventDefault();
       unlockAudioOnce();
       getAudioCtx();
@@ -2853,7 +3064,7 @@ window.__HOOT_SELF_COACH__=true;
 
   /* Bottom Tool Buttons ALSO help toddlers who tap the glowing tool directly! */
   spongeToolBtn.addEventListener("click", function(){
-    if(dead || isTransitioning || phase !== "sponge") return;
+    if(dead || !started || !truckReady || isTransitioning || phase !== "sponge") return;
     unlockAudioOnce();
     getAudioCtx();
     hasInteractedThisTruck = true;
@@ -2865,7 +3076,7 @@ window.__HOOT_SELF_COACH__=true;
   });
 
   hoseToolBtn.addEventListener("click", function(){
-    if(dead || isTransitioning || phase !== "rinse") return;
+    if(dead || !started || !truckReady || isTransitioning || phase !== "rinse") return;
     unlockAudioOnce();
     getAudioCtx();
     hasInteractedThisTruck = true;
@@ -2901,6 +3112,11 @@ window.__HOOT_SELF_COACH__=true;
   /* Zoom clean truck out, then roll next muddy truck in! */
   nextTruckBtn.addEventListener("click", function(){
     if(dead || isTransitioning) return;
+    if(STAGE >= 3 && !chosenSticker){
+      speakCurrentStepGuide(false);
+      stickerBtns.forEach(function(btn){ btn.classList.add("hint-glow"); });
+      return;
+    }
     unlockAudioOnce();
     getAudioCtx();
     isTransitioning = true;
@@ -2935,7 +3151,8 @@ window.__HOOT_SELF_COACH__=true;
       btn.setAttribute("aria-pressed", isAct ? "true" : "false");
       btn.classList.toggle("washed", !!washedMap[id]);
     });
-    document.querySelectorAll(".mini-dot").forEach(function(dot){
+    document.querySelectorAll(".mini-dot").forEach(function(dot, idx){
+      dot.hidden = idx >= GOAL_COUNT;
       dot.classList.toggle("lit", !!washedMap[dot.dataset.v]);
     });
   }
@@ -2943,7 +3160,6 @@ window.__HOOT_SELF_COACH__=true;
   function startVehicle(id, isBoot){
     if(!VEHICLES[id]) id = "firetruck";
     clearTimers();
-    clearVoice(true);
     vehicleId = id;
     phase = "sponge";
     chosenSticker = null;
@@ -2963,12 +3179,17 @@ window.__HOOT_SELF_COACH__=true;
 
     truckMotion.classList.remove("roll-in", "zoom-out", "honk-hop", "dry-wiggle");
     void truckMotion.offsetWidth;
-    truckMotion.classList.add("roll-in");
+    truckReady = false;
+    truckMotion.classList.add("waiting", "roll-in");
+    later(function(){
+      truckMotion.classList.remove("waiting");
+      truckReady = true;
+      if(started) armIdle(true);
+    }, 760);
 
     updateHudProgress(false);
     updatePhaseUI();
-    speakCurrentStepGuide(!!isBoot);
-    armIdle(true);
+    if(started) speakCurrentStepGuide(!!isBoot);
   }
 
   /* Populate static HUD vehicle pill art & tap handlers */
@@ -3036,8 +3257,88 @@ window.__HOOT_SELF_COACH__=true;
   /* ============================================================================
      BOOT & PUBLIC TEST HOOK (window.__carwashGame)
      ============================================================================ */
-  startVehicle("firetruck", true);
+  function shuffleOrder(){
+    var base = ["firetruck", "bus", "icecream", "tractor"];
+    for(var i = base.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = base[i]; base[i] = base[j]; base[j] = t;
+    }
+    VEHICLE_ORDER = base;
+  }
+  shuffleOrder();
+  startVehicle(VEHICLE_ORDER[0], true);
   fxRaf = requestAnimationFrame(tickFx);
+
+  function paintStages(){
+    document.querySelectorAll(".cw-stage").forEach(function(b){
+      b.style.background = parseInt(b.dataset.stage, 10) === STAGE ? "#fde047" : "#fffdf7";
+    });
+  }
+  paintStages();
+  var playBtn = document.getElementById("playBtn");
+  var tapGate = document.getElementById("tapGate");
+  if(playBtn){
+    playBtn.addEventListener("click", function(){
+      unlockAudioOnce();
+      getAudioCtx();
+      started = true;
+      document.body.classList.remove("gated");
+      if(tapGate) tapGate.hidden = true;
+      speakCurrentStepGuide(true);
+      armIdle(true);
+    });
+  }
+  var againBtn = document.getElementById("againBtn");
+  if(againBtn){
+    againBtn.addEventListener("click", function(){
+      unlockAudioOnce();
+      clearVoice(true);
+      washedMap = {};
+      washedCount = 0;
+      stars = 0;
+      allFourCelebrated = false;
+      mudSeedBump++;
+      shuffleOrder();
+      var win = document.getElementById("winOverlay");
+      if(win) win.hidden = true;
+      document.body.classList.remove("won");
+      startVehicle(VEHICLE_ORDER[0], false);
+    });
+  }
+  var playHomeBtn = document.getElementById("playHomeBtn");
+  var homeBtn = document.getElementById("homeBtn");
+  function goCarHome(){
+    try{
+      if(window.parent && window.parent !== window){
+        var close = window.parent.document.getElementById("game-close");
+        if(close){ close.click(); return; }
+      }
+    }catch(e){}
+    location.href = "../index.html";
+  }
+  if(playHomeBtn) playHomeBtn.addEventListener("click", goCarHome);
+  if(homeBtn){
+    homeBtn.addEventListener("click", function(){
+      try{
+        if(window.parent && window.parent !== window){
+          var close = window.parent.document.getElementById("game-close");
+          if(close){ close.click(); return; }
+        }
+      }catch(e){}
+      location.href = "../index.html";
+    });
+  }
+  document.querySelectorAll(".cw-stage").forEach(function(b){
+    b.addEventListener("click", function(){
+      STAGE = parseInt(b.dataset.stage, 10);
+      try{ localStorage.setItem("hw.stage.carwash", String(STAGE)); }catch(e){}
+      BRUSH_RADIUS = STAGE === 1 ? 86 : STAGE === 2 ? 74 : STAGE === 3 ? 64 : 56;
+      CLEAN_THRESHOLD = STAGE === 1 ? 0.28 : STAGE === 2 ? 0.36 : STAGE === 3 ? 0.45 : 0.55;
+      GOAL_COUNT = STAGE === 1 ? 2 : STAGE === 2 ? 3 : 4;
+      paintStages();
+      clickPopSfx(700);
+    });
+  });
 
   function snapshot(){
     return {
@@ -3052,7 +3353,11 @@ window.__HOOT_SELF_COACH__=true;
       stars: stars,
       isRiley: IS_RILEY,
       brushRadius: BRUSH_RADIUS,
-      cleanThreshold: CLEAN_THRESHOLD
+      cleanThreshold: CLEAN_THRESHOLD,
+      stage: STAGE,
+      truckReady: truckReady,
+      started: started,
+      goalCount: GOAL_COUNT
     };
   }
 
@@ -3078,6 +3383,12 @@ window.__HOOT_SELF_COACH__=true;
 </script>
 
 <link rel="stylesheet" href="js/hoot-game-tail.css?v=llprev3e159">
+<style>
+  @media (orientation:landscape) and (max-height:540px){
+    html:not(.hw-paint-v2), html:not(.hw-paint-v2) body{ height:100% !important; min-height:0 !important; overflow:hidden !important; }
+    html:not(.hw-paint-v2) #stage{ position:fixed !important; inset:0 !important; height:100% !important; min-height:0 !important; max-height:100% !important; overflow:hidden !important; }
+  }
+</style>
 <script src="js/hoot-game-tail.js?v=llprev3e159"></script>
 </body>
 </html>
