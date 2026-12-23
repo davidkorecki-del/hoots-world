@@ -2838,6 +2838,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
   }
 
   function setTab(id) {
+    if (window.HootTutorC && window.HootTutorC.stopIdleChime) window.HootTutorC.stopIdleChime();
     closeOverlay();
     if ((id === "games" || id === "learn") && !playUnlocked()) id = "today"; /* 3e38: path first */
     state.tab = id;
@@ -2905,9 +2906,6 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     $("#ll-tabs").hidden = false;
     state.tab = "today";
     render();
-    if (id === "kidc" && window.HootTutorC && window.HootTutorC.armIdleChime) {
-      window.HootTutorC.armIdleChime(2800);
-    }
   }
 
   function stopReadAudio() {
@@ -3195,7 +3193,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
         } else if (window.HootTutorC && window.HootTutorC.playTransitionChime) {
           window.HootTutorC.playTransitionChime("step");
         }
-        if (window.HootTutorC && window.HootTutorC.armIdleChime) window.HootTutorC.armIdleChime(2800);
+        if (window.HootTutorC && window.HootTutorC.armIdleChime) window.HootTutorC.armIdleChime(3500, true);
       }
     }
     return true;
@@ -3594,6 +3592,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
   }
   window.__llStopAllVoices = stopAllVoices;
   function closeOverlay() {
+    if (window.HootTutorC && window.HootTutorC.stopIdleChime) window.HootTutorC.stopIdleChime();
     /* Wave B: a full exit clears the back stack (a restore in flight keeps it). */
     if (!navRestoring) { viewStack.length = 0; curView = null; nextView = null; libState = null; libFind = null; window.__hwFromTodayPath = false; }
     stopAllVoices();
@@ -3884,12 +3883,10 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     if (learnF) {
       $$(".ln-pill").forEach(function (b) { b.classList.toggle("on", b === t); });
       filterLearnGrid();
-      if (isTeen() && window.HootTutorC && window.HootTutorC.playTransitionChime) window.HootTutorC.playTransitionChime("tab");
       return;
     }
     var pathId = t.getAttribute("data-path");
     if (pathId) {
-      if (isTeen() && window.HootTutorC && window.HootTutorC.playTransitionChime) window.HootTutorC.playTransitionChime("step");
       openPath(pathId);
       return;
     }
@@ -4096,7 +4093,6 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       nav.addEventListener("click", function (e) {
         var b = e.target.closest("[data-tab]");
         if (b) {
-          if (isTeen() && window.HootTutorC && window.HootTutorC.playTransitionChime) window.HootTutorC.playTransitionChime("tab");
           setTab(b.getAttribute("data-tab"));
         }
       });

@@ -30,13 +30,16 @@
     if (!f || /hoot-/i.test(f) || /^owl-/i.test(f) || f === "kidc-greet.mp3") return false;
     return /^(kidc-|std-|tut-|pc-|hello-greet-tutor)/.test(f);
   }
-  /* Subtle warm transition / idle nudge chime (Web Audio) for Profile C tutor so
-     interactive flows and idle periods never leave >3.5s dead air while staying well
-     below Lily's spoken voice (~-21 dBFS peak vs -18 LUFS voice, clearly above -45 dB). */
+  /* Subtle warm transition / idle nudge chime (Web Audio) for Profile C lessons.
+     Quiet (~-29 to -31 dBFS peak — well below Lily's -19 LUFS voice, clearly above -45 dB). */
   var chimeCtx = null;
   var idleTimer = null;
   var activeAudios = new Set();
   var lastAudioActivityAt = 0;
+  var idleNudgeCount = 0;
+  var MAX_IDLE_NUDGES = 2;
+  var FIRST_IDLE_MS = 3400;
+  var SECOND_IDLE_MS = 4000;
 
   function playTransitionChime(kind) {
     try {
@@ -49,14 +52,14 @@
         : kind === "tab" ? [440, 554.37]
         : kind === "idle" ? [392.0, 523.25]
         : [493.88, 659.25];
-      var peak = kind === "idle" ? 0.09 : 0.07;
+      var peak = kind === "idle" ? 0.028 : 0.030;
       notes.forEach(function (freq, idx) {
         var osc = chimeCtx.createOscillator();
         var gain = chimeCtx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(freq, now + idx * 0.09);
         gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
-        gain.gain.exponentialRampToValueAtTime(peak, now + idx * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(peak, now + idx * 0.09 + 0.025);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.34);
         osc.connect(gain);
         gain.connect(chimeCtx.destination);
@@ -64,21 +67,26 @@
         osc.stop(now + idx * 0.09 + 0.36);
       });
       lastAudioActivityAt = Date.now();
-      if (isProfileCActive() && kind !== "idle") armIdleChime(2400);
     } catch (e) {}
   }
 
-  /* ---------- Gentle Profile C idle-nudge heartbeat ----------
-     Tracks active HTMLAudio playback on Profile C (body.ll-teen). Whenever no voice
-     clip is playing and the learner sits idle (e.g. after greeting or between NY/Grade 7
-     lesson steps), plays a soft chime every ~2.4s so dead air stays strictly < 3.5s
-     without ever interrupting or talking over any Lily voice clip. Stops immediately
-     when leaving Profile C or opening the profile gate. */
+  /* ---------- Gentle Profile C lessons-only idle nudge (hard cap: max 2 per idle stretch) ----------
+     Runs ONLY inside an active open Profile C lesson (#ny-creator-wrap or HootStudy .hs
+     inside #ll-overlay). Never arms or plays on Profile C home screen or non-lesson tabs.
+     Plays at most 2 quiet nudges (~3.5s, then ~4.2s later, peak ~-30 dBFS) and then stops
+     completely until the learner interacts or a new lesson voice clip plays. */
 
-  function isProfileCActive() {
+  function isProfileCLessonActive() {
     try {
-      return !!(document.body && document.body.classList.contains("ll-teen") &&
-        (!document.getElementById("profile-gate") || document.getElementById("profile-gate").hidden));
+      if (!document.body || !document.body.classList.contains("ll-teen")) return false;
+      var gate = document.getElementById("profile-gate");
+      if (gate && !gate.hidden) return false;
+      if (!document.body.classList.contains("ll-overlay-open")) return false;
+      var ov = document.getElementById("ll-overlay");
+      if (!ov || ov.hidden) return false;
+      var body = document.getElementById("ll-obody");
+      if (!body) return false;
+      return !!(body.querySelector("#ny-creator-wrap, .ny-lsn, .hs"));
     } catch (e) { return false; }
   }
 
@@ -91,28 +99,37 @@
     return playing;
   }
 
-  function armIdleChime(delayMs) {
+  function armIdleChime(delayMs, resetCount) {
     if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
-    if (!isProfileCActive()) return;
+    if (resetCount) idleNudgeCount = 0;
+    if (!isProfileCLessonActive()) { idleNudgeCount = 0; return; }
+    if (idleNudgeCount >= MAX_IDLE_NUDGES) return;
+    var wait = typeof delayMs === "number" ? delayMs : (idleNudgeCount === 0 ? FIRST_IDLE_MS : SECOND_IDLE_MS);
     idleTimer = setTimeout(function () {
       idleTimer = null;
-      if (!isProfileCActive()) return;
+      if (!isProfileCLessonActive()) { idleNudgeCount = 0; return; }
+      if (idleNudgeCount >= MAX_IDLE_NUDGES) return;
       if (hasActiveVoice()) {
-        armIdleChime(1000);
+        armIdleChime(1000, false);
         return;
       }
+      var minQuiet = idleNudgeCount === 0 ? (FIRST_IDLE_MS - 150) : (SECOND_IDLE_MS - 150);
       var quietFor = Date.now() - lastAudioActivityAt;
-      if (quietFor < 2100) {
-        armIdleChime(Math.max(200, 2200 - quietFor));
+      if (quietFor < minQuiet) {
+        armIdleChime(Math.max(200, minQuiet - quietFor + 50), false);
         return;
       }
+      idleNudgeCount++;
       playTransitionChime("idle");
-      armIdleChime(2400);
-    }, typeof delayMs === "number" ? delayMs : 2400);
+      if (idleNudgeCount < MAX_IDLE_NUDGES) {
+        armIdleChime(SECOND_IDLE_MS, false);
+      }
+    }, wait);
   }
 
   function stopIdleChime() {
     if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+    idleNudgeCount = 0;
   }
 
   (function installProfileCAudioActivityTracker() {
@@ -123,45 +140,49 @@
       HTMLMediaElement.prototype.play = function () {
         var el = this;
         try {
-          if (isProfileCActive()) {
+          if (isProfileCLessonActive()) {
             activeAudios.add(el);
             lastAudioActivityAt = Date.now();
+            idleNudgeCount = 0;
             if (!el.__pcTracked) {
               el.__pcTracked = true;
               el.addEventListener("playing", function () {
-                if (isProfileCActive()) {
+                if (isProfileCLessonActive()) {
                   activeAudios.add(el);
                   lastAudioActivityAt = Date.now();
+                  idleNudgeCount = 0;
                 }
               });
               var onQuiet = function () {
                 activeAudios.delete(el);
                 lastAudioActivityAt = Date.now();
-                if (!hasActiveVoice() && isProfileCActive()) armIdleChime(2200);
+                if (!hasActiveVoice() && isProfileCLessonActive()) armIdleChime(FIRST_IDLE_MS, true);
               };
               el.addEventListener("ended", onQuiet);
               el.addEventListener("pause", onQuiet);
               el.addEventListener("error", onQuiet);
             }
-            /* Safety watchdog in case an audio element finishes silently or stalls. */
-            armIdleChime(2400);
+            armIdleChime(FIRST_IDLE_MS, false);
           }
         } catch (e) {}
         var res = origPlay.apply(this, arguments);
         if (res && typeof res.then === "function") {
           res.then(null, function () {
             activeAudios.delete(el);
-            if (!hasActiveVoice() && isProfileCActive() && !idleTimer) armIdleChime(2200);
+            if (!hasActiveVoice() && isProfileCLessonActive() && !idleTimer && idleNudgeCount < MAX_IDLE_NUDGES) {
+              armIdleChime(FIRST_IDLE_MS, false);
+            }
           });
         }
         return res;
       };
-      ["pointerdown", "keydown"].forEach(function (evName) {
+      ["pointerdown", "click", "keydown"].forEach(function (evName) {
         document.addEventListener(evName, function () {
-          if (!isProfileCActive()) { stopIdleChime(); return; }
-          /* Never cancel an already-running idle timer on silent taps so repeated
-             silent taps cannot starve the idle nudge. */
-          if (!hasActiveVoice() && !idleTimer) armIdleChime(2200);
+          if (!isProfileCLessonActive()) { stopIdleChime(); return; }
+          /* Learner interacted inside an active lesson: reset nudge cap for the next idle stretch,
+             and re-arm if a previous 2-nudge cycle had already stopped. */
+          idleNudgeCount = 0;
+          if (!hasActiveVoice() && !idleTimer) armIdleChime(FIRST_IDLE_MS, false);
         }, true);
       });
     } catch (e) {}
