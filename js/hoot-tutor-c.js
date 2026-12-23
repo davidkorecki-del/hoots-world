@@ -30,6 +30,33 @@
     if (!f || /hoot-/i.test(f) || /^owl-/i.test(f) || f === "kidc-greet.mp3") return false;
     return /^(kidc-|std-|tut-|pc-|hello-greet-tutor)/.test(f);
   }
+  /* Subtle warm transition chime (Web Audio) for Profile C tutor transitions so
+     interactive flows never feel silent or dead while staying well below Lily's voice. */
+  var chimeCtx = null;
+  function playTransitionChime(kind) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!chimeCtx) chimeCtx = new AC();
+      if (chimeCtx.state === "suspended") chimeCtx.resume().catch(function () {});
+      var now = chimeCtx.currentTime;
+      var notes = kind === "step" ? [523.25, 659.25] : kind === "tab" ? [440, 554.37] : [493.88, 659.25];
+      notes.forEach(function (freq, idx) {
+        var osc = chimeCtx.createOscillator();
+        var gain = chimeCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.045, now + idx * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.24);
+        osc.connect(gain);
+        gain.connect(chimeCtx.destination);
+        osc.start(now + idx * 0.08);
+        osc.stop(now + idx * 0.08 + 0.26);
+      });
+    } catch (e) {}
+  }
+
   function hasRecordedClip(file) {
     var f = String(file || "").replace(/^assets\/voice\//, "");
     if (!f) return false;
@@ -790,6 +817,12 @@
       var hidden = box ? box.querySelector(".tc-hw-hint[hidden]") : null;
       if (hidden) hidden.hidden = false;
       if (box && !box.querySelector(".tc-hw-hint[hidden]")) hintBtn.hidden = true;
+      playTransitionChime("hint");
+      return;
+    }
+    var stepSum = e.target && e.target.closest ? e.target.closest(".tc-hw-steps summary") : null;
+    if (stepSum) {
+      playTransitionChime("step");
       return;
     }
     var hear = e.target && e.target.closest ? e.target.closest("[data-hw-hear]") : null;
@@ -810,6 +843,7 @@
     greetWord: greetWord,
     playClip: playClip,
     stopClip: stopClip,
+    playTransitionChime: playTransitionChime,
     teachFor: teachFor,
     teachClip: teachClip,
     teachClips: teachClips,

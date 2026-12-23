@@ -3870,6 +3870,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     if (learnF) {
       $$(".ln-pill").forEach(function (b) { b.classList.toggle("on", b === t); });
       filterLearnGrid();
+      if (isTeen() && window.HootTutorC && window.HootTutorC.playTransitionChime) window.HootTutorC.playTransitionChime("tab");
       return;
     }
     var pathId = t.getAttribute("data-path");
@@ -4076,7 +4077,10 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       document.body.appendChild(nav);
       nav.addEventListener("click", function (e) {
         var b = e.target.closest("[data-tab]");
-        if (b) setTab(b.getAttribute("data-tab"));
+        if (b) {
+          if (isTeen() && window.HootTutorC && window.HootTutorC.playTransitionChime) window.HootTutorC.playTransitionChime("tab");
+          setTab(b.getAttribute("data-tab"));
+        }
       });
     }
     if (!$("#ll-overlay")) {
