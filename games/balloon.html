@@ -1106,8 +1106,8 @@ window.__HOOT_SELF_COACH__=true;
     return {
       minX: leftBound,
       maxX: Math.max(leftBound + 40, w - bw - 10),
-      minY: shortLand ? 74 : 80,
-      maxY: Math.max(84, h - bh - (portrait ? 148 : (shortLand ? 12 : 42))),
+      minY: shortLand ? 74 : 84,
+      maxY: Math.max(100, h - bh - (portrait ? 216 : (shortLand ? 12 : 42))),
       bw: bw,
       bh: bh,
       h: h
@@ -1160,11 +1160,18 @@ window.__HOOT_SELF_COACH__=true;
 
     var span=Math.max(40, bnd.maxX - bnd.minX);
     var spanY=Math.max(20, bnd.maxY - bnd.minY);
-    var prefX=bnd.minX + (totalSlots>1 ? (span * (slotIdx/(totalSlots-1))) : span*0.5);
-    var prefY=startNearBottom
+    var portrait = window.innerWidth < 600;
+    var cols = portrait ? Math.min(2, totalSlots) : totalSlots;
+    var rows = Math.max(1, Math.ceil(totalSlots / cols));
+    var col = slotIdx % cols;
+    var row = Math.floor(slotIdx / cols);
+    var prefX = bnd.minX + (cols > 1 ? (span * (col / (cols - 1))) : span * 0.5);
+    var prefY = startNearBottom
       ? bnd.maxY
-      : (bnd.minY + (slotIdx%2===0 ? 4 : Math.max(12, spanY - 4)));
-    var pos=findClearBalloonPos(bnd, prefX, prefY, Math.max(bnd.bw*1.08, 92));
+      : (portrait
+          ? (bnd.minY + spanY * ((row + 0.35) / rows))
+          : (bnd.minY + spanY * (slotIdx % 2 === 0 ? 0.32 : 0.88)));
+    var pos=findClearBalloonPos(bnd, prefX, prefY, Math.max(bnd.bw*1.12, 96));
     var baseX=pos.x;
     var startY=pos.y;
 

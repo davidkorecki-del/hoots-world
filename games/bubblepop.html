@@ -1825,7 +1825,7 @@
     var dt = Math.min(0.05, (ts - lastFrame) / 1000);
     lastFrame = ts;
     var bnd = lagoonBounds();
-    var minSep = bnd.size * (hwStage >= 4 ? 1.12 : 1.02);
+    var minSep = bnd.size * (hwStage >= 4 ? 1.24 : 1.12);
 
     /* Update vertical rise and organic horizontal sway */
     for(var i = 0; i < bubbles.length; i++){
@@ -1843,7 +1843,7 @@
     }
 
     /* Gentle separation so bubbles never pile on top of each other */
-    for(var pass = 0; pass < 2; pass++){
+    for(var pass = 0; pass < 3; pass++){
       for(var i = 0; i < bubbles.length; i++){
         var a = bubbles[i];
         if(a.dead) continue;
@@ -1860,6 +1860,12 @@
             c.x += nx * push; c.y += ny * push;
           }
         }
+      }
+      for(var i = 0; i < bubbles.length; i++){
+        var b = bubbles[i];
+        if(b.dead) continue;
+        b.x = Math.max(bnd.minX, Math.min(bnd.maxX, b.x));
+        b.y = Math.max(bnd.minY, Math.min(bnd.maxY, b.y));
       }
     }
 
