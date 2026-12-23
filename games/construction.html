@@ -557,17 +557,17 @@ window.__HOOT_SELF_COACH__=true;
   .dirt-mound.scooped .mound-num{ display:none; }
   .mound-hand{
     position:absolute;
-    top:-24px;
+    top:-26px;
     left:50%;
     transform:translateX(-50%);
-    font-size:34px;
-    line-height:1;
-    color:#fef08a;
+    width:36px;
+    height:36px;
     pointer-events:none;
     display:none;
     filter:drop-shadow(0 4px 6px rgba(0,0,0,.38));
     animation:handBounce .85s ease-in-out infinite;
   }
+  .mound-hand svg{ width:100%; height:100%; display:block; }
   .dirt-mound.show-hand .mound-hand{ display:block; }
 
   @keyframes handBounce{
@@ -1451,10 +1451,11 @@ window.__HOOT_SELF_COACH__=true;
     #roadTrack{ min-height:66px; }
     #steamrollerWrap{ width:108px; height:82px; bottom:24%; }
     #finaleBanner{ top:8px; padding:4px 12px; }
-    #bottomDock{ height:calc(78px + env(safe-area-inset-bottom)); padding:4px 8px max(6px, env(safe-area-inset-bottom)); }
+    #bottomDock{ height:calc(82px + env(safe-area-inset-bottom)); padding:4px 8px max(6px, env(safe-area-inset-bottom)); }
     .phase-pill, #soundBtn, #homeHud{ width:64px; height:64px; min-width:64px; min-height:64px; }
     .scoop-badge, .block-tile{ width:60px; height:60px; min-width:60px; min-height:60px; }
-    .dock-cta, #againBtn{ min-height:56px !important; height:56px !important; padding:0 14px; font-size:1rem !important; }
+    .dock-cta, html:not(.hw-paint-v2) #againBtn{ min-height:56px !important; height:56px !important; padding:0 14px; font-size:1rem !important; }
+    .scene-card{ height:calc(100dvh - 156px); max-height:calc(100dvh - 156px); }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -2824,7 +2825,7 @@ window.__HOOT_SELF_COACH__=true;
         btn.className = "dirt-mound";
         btn.dataset.mound = String(idx);
         btn.setAttribute("aria-label", "Scoop dirt pile " + (idx + 1));
-        btn.innerHTML = '<span class="mound-hand" aria-hidden="true">👇</span>'
+        btn.innerHTML = '<span class="mound-hand" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M18 32 L6 16 H13 V4 H23 V16 H30 Z" fill="#fde047" stroke="#5c2d06" stroke-width="3" stroke-linejoin="round"/></svg></span>'
           + dirtMoundSvg(idx)
           + '<span class="mound-num">' + (idx + 1) + '</span>';
         btn.addEventListener("click", function(){
