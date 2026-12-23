@@ -923,12 +923,13 @@ window.__HOOT_SELF_COACH__=true;
 
   /* ================= STUDIO HOOT VOICE (HOOT_HAVE-GATED + iOS UNLOCK) ================= */
   var VBASE="assets/voice/";
-  var voiceEl=null, vQueue=[], vPlaying=false, vPriority=false, vDrainCbs=[];
+  var voiceEl=null, vQueue=[], vPlaying=false, vPriority=false, vDrainCbs=[], vPlayTok=0, idleArmed=false;
   var audioUnlocked=false, pendingBootClip=null;
   function fireDrain(){
     if(vPlaying || vQueue.length) return;
     var list=vDrainCbs.splice(0, vDrainCbs.length);
     for(var i=0;i<list.length;i++){ try{ list[i](); }catch(e){} }
+    if(idleArmed && !vPlaying && !vQueue.length && !idleTimer) startIdleClock();
   }
   function afterVoice(fn, minMs, maxMs){
     var done=false, minDone=false, voiceDone=(!vPlaying && !vQueue.length);
@@ -995,13 +996,16 @@ window.__HOOT_SELF_COACH__=true;
     if(vPlaying||dead) return;
     var item=vQueue.shift(); if(!item){ fireDrain(); return; }
     if(!soundOn||hubQuiet()){ pumpVoice(); return; }
+    if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
     var el=getVoice();
+    var tok=++vPlayTok;
     vPlaying=true; vPriority=!!item.priority; hotAirBtn.classList.add("talking");
     el.muted=false;
     el.__hwT=Date.now(); el.__hwRetry=0;
     el.src=VBASE+item.file;
     var p=el.play();
     if(p&&p.catch) p.catch(function(){
+      if(tok!==vPlayTok) return;
       if(!audioUnlocked && item.priority && !pendingBootClip) pendingBootClip=item.file;
       vNext();
     });
@@ -1009,9 +1013,12 @@ window.__HOOT_SELF_COACH__=true;
   function clearVoice(stop){
     vQueue.length=0;
     vDrainCbs.length=0;
-    if(stop && voiceEl){
-      voiceEl.__hwT=0; voiceEl.__hwRetry=1;
-      try{ voiceEl.pause(); }catch(e){}
+    if(stop){
+      vPlayTok++;
+      if(voiceEl){
+        voiceEl.__hwT=0; voiceEl.__hwRetry=1;
+        try{ voiceEl.pause(); }catch(e){}
+      }
       vPlaying=false; vPriority=false; hotAirBtn.classList.remove("talking");
     }
   }
@@ -1063,23 +1070,33 @@ window.__HOOT_SELF_COACH__=true;
 
   /* ================= IDLE NUDGE (~9s) ================= */
   function clearIdle(){
+    idleArmed=false;
     if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
     idleSpoken=false;
     balloons.forEach(function(b){ b.el.classList.remove("hint-glow"); });
   }
-  function armIdle(){
-    clearIdle();
-    if(dead || state!=="play" || mode!=="quest") return;
+  function startIdleClock(){
+    if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
+    if(!idleArmed || dead || state!=="play" || mode!=="quest") return;
     idleTimer=setTimeout(function(){
-      if(dead || state!=="play" || mode!=="quest") return;
+      idleTimer=null;
+      if(!idleArmed || dead || state!=="play" || mode!=="quest") return;
+      if(vPlaying || vQueue.length) return;
+      idleArmed=false;
       balloons.forEach(function(b){
         if(b.letter===targetLetter){ b.el.classList.add("hint-glow"); hwPlaceHand(b.el); }
       });
-      if(!vPlaying && !vQueue.length && !idleSpoken){
+      if(!idleSpoken){
         idleSpoken = true;
         callTarget(targetLetter, false);
       }
     }, hwStage===1 ? 5000 : 8000);
+  }
+  function armIdle(){
+    clearIdle();
+    if(dead || state!=="play" || mode!=="quest") return;
+    idleArmed=true;
+    if(!vPlaying && !vQueue.length) startIdleClock();
   }
 
   /* ================= GLOSSY 3D PARTY BALLOON SVG ================= */

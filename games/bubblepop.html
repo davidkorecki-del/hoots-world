@@ -1357,12 +1357,13 @@
   }
 
   /* ================= STUDIO HOOT VOICE QUEUE (HOOT_HAVE-GATED + iOS UNLOCK) ================= */
-  var voiceEl = null, vQueue = [], vPlaying = false, vPriority = false, vDrainCbs = [];
+  var voiceEl = null, vQueue = [], vPlaying = false, vPriority = false, vDrainCbs = [], vPlayTok = 0, idleArmed = false;
   var audioUnlocked = false, pendingBootClip = null;
   function fireDrain(){
     if(vPlaying || vQueue.length) return;
     var list = vDrainCbs.splice(0, vDrainCbs.length);
     for(var i = 0; i < list.length; i++){ try{ list[i](); }catch(e){} }
+    if(idleArmed && !vPlaying && !vQueue.length && !idleTimer) startIdleClock();
   }
   function afterVoice(fn, minMs, maxMs){
     var done = false, minDone = false, voiceDone = (!vPlaying && !vQueue.length);
@@ -1442,7 +1443,9 @@
     var item = vQueue.shift();
     if(!item){ fireDrain(); return; }
     if(!soundOn || hubQuiet()){ pumpVoice(); return; }
+    if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
     var el = getVoice();
+    var tok = ++vPlayTok;
     vPlaying = true;
     vPriority = !!item.priority;
     snorkelHoot.classList.add("talking");
@@ -1456,6 +1459,7 @@
     el.src = VBASE + item.file;
     var p = el.play();
     if(p && p.catch) p.catch(function(){
+      if(tok !== vPlayTok) return;
       if(!audioUnlocked && item.priority && !pendingBootClip) pendingBootClip = item.file;
       vNext();
     });
@@ -1463,10 +1467,13 @@
   function clearVoice(stop){
     vQueue.length = 0;
     vDrainCbs.length = 0;
-    if(stop && voiceEl){
-      voiceEl.__hwT = 0;
-      voiceEl.__hwRetry = 1;
-      try{ voiceEl.pause(); }catch(e){}
+    if(stop){
+      vPlayTok++;
+      if(voiceEl){
+        voiceEl.__hwT = 0;
+        voiceEl.__hwRetry = 1;
+        try{ voiceEl.pause(); }catch(e){}
+      }
       vPlaying = false;
       vPriority = false;
       snorkelHoot.classList.remove("talking");
@@ -1543,21 +1550,31 @@
     }
   }
   function clearIdle(){
+    idleArmed = false;
     if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
     idleSpoken = false;
   }
-  function armIdle(){
-    clearIdle();
-    if(dead || state !== "play" || mode !== "count") return;
+  function startIdleClock(){
+    if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
+    if(!idleArmed || dead || state !== "play" || mode !== "count") return;
     idleTimer = setTimeout(function(){
-      if(dead || state !== "play" || mode !== "count") return;
+      idleTimer = null;
+      if(!idleArmed || dead || state !== "play" || mode !== "count") return;
+      if(vPlaying || vQueue.length) return;
+      idleArmed = false;
       highlightTargetBubble();
       hwPlaceHand(document.querySelector('.bub[data-num="'+target+'"]'));
-      if(!vPlaying && !vQueue.length && !idleSpoken){
+      if(!idleSpoken){
         idleSpoken = true;
         callTarget(target, false);
       }
     }, hwStage === 1 ? 5000 : 8000);
+  }
+  function armIdle(){
+    clearIdle();
+    if(dead || state !== "play" || mode !== "count") return;
+    idleArmed = true;
+    if(!vPlaying && !vQueue.length) startIdleClock();
   }
 
   /* ================= AMBIENT MICRO-BUBBLES & PUFFS ================= */
