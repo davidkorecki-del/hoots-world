@@ -8,6 +8,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" type="image/png" href="assets/icon-192.png" />
 <title>Dress Up Friends</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -957,6 +958,7 @@
   #winOverlay .dress-card{ pointer-events:auto; }
   #tapGate[hidden], #winOverlay[hidden], #questCue[hidden]{ display:none !important; }
   .dress-card{ background:#fffdf7; color:#2b2342; border:5px solid #fff; border-radius:28px; padding:20px; text-align:center; width:min(420px,100%); }
+  #stage.gated #topHeader, #stage.gated #studioMain{ visibility:hidden; }
   #stage.celebrating #charRow, #stage.celebrating #toyBar, #stage.celebrating #wardrobePanel, #stage.celebrating #questCue{ display:none !important; }
   #stage.celebrating #studioMain{ padding-bottom:168px; }
   #stage.celebrating #mirrorCol{ flex:1 1 auto; min-height:0; }
@@ -968,8 +970,8 @@
   #winActions{ display:flex; gap:8px; justify-content:center; }
   #winOverlay #againBtn, #winOverlay #homeBtn{ min-width:0; flex:1 1 0; margin:6px 0 0; min-height:64px; font-size:18px; }
   #playBtn, #againBtn, #homeBtn{ min-width:180px; min-height:72px; margin:8px; border-radius:999px; border:4px solid #fff; color:#fff; font:700 22px Fredoka,sans-serif; }
-  #playBtn, #againBtn{ background:linear-gradient(180deg,#ff8fab,#e11d48); }
-  #homeBtn{ background:linear-gradient(180deg,#38bdf8,#0284c7); }
+  #playBtn, #againBtn{ background:linear-gradient(180deg,#be123c,#9f1239); }
+  #homeBtn{ background:linear-gradient(180deg,#0369a1,#075985); }
   #questCue{ position:fixed; left:50%; top:86px; transform:translateX(-50%); z-index:25; background:#fffdf7; border:3px solid #fff; border-radius:999px; padding:8px 14px; font-size:28px; }
   .tile.hint-glow, #paradeBtn.hint-ready{ box-shadow:0 0 0 5px #ffe066, 0 0 18px #f59e0b; }
   @media (orientation:landscape) and (min-width:900px){
@@ -984,8 +986,9 @@
     #topHeader{ min-height:0; }
     #studioMain{ flex-direction:row; min-height:0; }
     #mirrorCol{ min-height:0; }
-    #mirrorStage{ max-height:210px; padding-top:4px; }
-    #figureBtn{ max-height:180px; }
+    #mirrorStage{ max-height:210px; padding-top:14px; }
+    #mirrorCrest{ width:80px; height:24px; top:0; }
+    #figureBtn{ max-height:176px; }
     #toyBar{ width:100%; max-width:none; gap:6px; }
     .act-btn{ height:64px; min-height:64px; }
     .toy-lab{ display:none; }
@@ -994,9 +997,9 @@
     #topHeader{ grid-template-columns:auto 1fr auto; }
     #charRow{ grid-template-columns:repeat(6, minmax(64px, 1fr)); }
     .char-chip{ min-width:64px; height:64px; min-height:64px; }
-    #wardrobePanel{ max-height:100%; display:flex; flex-direction:column; }
+    #wardrobePanel{ max-height:100%; display:flex; flex-direction:column; padding:8px; gap:8px; }
     #catRow{ max-height:64px; }
-    .cat-btn{ height:56px; min-height:56px; }
+    .cat-btn{ height:64px; min-height:64px; }
     #tiles{ flex:1 1 auto; grid-template-columns:repeat(2, minmax(0,1fr)); grid-template-rows:repeat(2, minmax(0, 1fr)); gap:8px; max-height:none; height:100%; }
     .tile{ min-height:72px; height:100%; display:flex; align-items:center; justify-content:center; }
     .tile svg{ width:82%; height:82%; max-width:130px; max-height:130px; }
@@ -1008,7 +1011,7 @@
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="stage" class="gated">
   <div id="worldBg" aria-hidden="true"></div>
   <div id="sunbeams" aria-hidden="true"></div>
   <div class="room-valance" aria-hidden="true"></div>
@@ -1594,32 +1597,28 @@ function resolveDressClip(customId, fallbackId){
 function unlockAudioOnce(){
   if(audioUnlocked) return;
   audioUnlocked = true;
-  audio();
-  try{
-    if(!voicePlaying){
-      voiceEl.muted = true;
-      var p = voiceEl.play();
-      if(p && p.then){
-        p.then(function(){
-          voiceEl.pause();
-          voiceEl.currentTime = 0;
-          voiceEl.muted = false;
-          if(pendingBootClip){
-            var c = pendingBootClip;
-            pendingBootClip = null;
-            enqueueVoice(c, { interrupt:true });
-          }
-        }).catch(function(){ voiceEl.muted = false; });
-      } else {
-        voiceEl.muted = false;
-      }
-    }
-  }catch(e){ voiceEl.muted = false; }
+  var ctx = audio();
+  if(ctx){
+    try{
+      var b = ctx.createBuffer(1, 1, ctx.sampleRate || 48000);
+      var s = ctx.createBufferSource();
+      s.buffer = b;
+      s.connect(ctx.destination);
+      s.start(0);
+    }catch(e){}
+  }
+  if(pendingBootClip && !voicePlaying){
+    var c = pendingBootClip;
+    pendingBootClip = null;
+    enqueueVoice(c, { priority:2 });
+  }
 }
 stageEl.addEventListener("pointerdown", unlockAudioOnce, { passive:true, capture:true });
 
+var voicePendingPriority = 0;
 function stopVoice(){
   voiceQueue.length = 0;
+  voicePendingPriority = 0;
   voicePlaying = false;
   if(hootGuideBtn) hootGuideBtn.classList.remove("talking");
   if(voiceEl){
@@ -1635,7 +1634,11 @@ function vNext(){
   if(!voicePlaying){ pumpVoice(); return; }
   voicePlaying = false;
   if(hootGuideBtn) hootGuideBtn.classList.remove("talking");
-  pumpVoice();
+  if(voiceQueue.length){
+    pumpVoice();
+  } else if(started && !paradeActive && !stageEl.classList.contains("celebrating")){
+    armIdleVoiceOnly();
+  }
 }
 voiceEl.addEventListener("ended", function(){
   if(voiceEl.__hwT && Date.now() - voiceEl.__hwT < 350){
@@ -1654,12 +1657,14 @@ voiceEl.addEventListener("error", vNext);
 
 function pumpVoice(){
   if(dead || voicePlaying || !voiceQueue.length) return;
-  if(!soundOn || hubQuiet()){ voiceQueue.length = 0; return; }
+  if(!soundOn || hubQuiet()){ voiceQueue.length = 0; voicePendingPriority = 0; return; }
   var item = voiceQueue.shift();
+  if(!voiceQueue.length) voicePendingPriority = 0;
   if(!item || !item.file){ pumpVoice(); return; }
   voicePlaying = true;
   if(hootGuideBtn) hootGuideBtn.classList.add("talking");
   voiceEl.muted = false;
+  voiceEl.volume = 1.0;
   voiceEl.__hwT = Date.now();
   voiceEl.__hwRetry = 0;
   voiceEl.src = VBASE + item.file;
@@ -1676,16 +1681,31 @@ function pumpVoice(){
     });
   }
 }
+/* Non-interrupting 1-slot smart voice queue: never chops spoken sentences mid-word! */
 function enqueueVoice(file, opts){
   if(dead || !file || !soundOn || hubQuiet()) return;
   if(!/\.mp3$/i.test(file)) file = file + ".mp3";
-  if(opts && opts.interrupt) stopVoice();
-  voiceQueue.push({ file:file, giggle:!!(opts && opts.giggle), boot:!!(opts && opts.boot) });
+  var prio = (opts && typeof opts.priority === "number") ? opts.priority : ((opts && opts.interrupt) ? 2 : 1);
+  var item = { file:file, giggle:!!(opts && opts.giggle), boot:!!(opts && opts.boot), prio:prio };
+  if(voicePlaying){
+    if(opts && opts.append && voiceQueue.length < 2){
+      voiceQueue.push(item);
+      if(prio > voicePendingPriority) voicePendingPriority = prio;
+    } else if(prio >= voicePendingPriority){
+      voiceQueue.length = 0;
+      voiceQueue.push(item);
+      voicePendingPriority = prio;
+    }
+    return;
+  }
+  voiceQueue.push(item);
+  voicePendingPriority = prio;
   pumpVoice();
 }
-function playDressGuide(customId, fallbackId, isBoot){
+function playDressGuide(customId, fallbackId, isBoot, priority){
   var clip = resolveDressClip(customId, fallbackId);
   if(!clip || dead || !soundOn || hubQuiet()) return;
+  var prio = typeof priority === "number" ? priority : 2;
   if(isBoot){
     try{
       if(window.parent && window.parent !== window && typeof window.parent.__hwPlayAfterIntro === "function"){
@@ -1693,7 +1713,7 @@ function playDressGuide(customId, fallbackId, isBoot){
       }
     }catch(e){}
   }
-  enqueueVoice(clip, { interrupt:true, boot:!!isBoot });
+  enqueueVoice(clip, { priority:prio, boot:!!isBoot });
 }
 function dressedCount(){
   if(isTruck()) return 3;
@@ -1725,23 +1745,28 @@ function updateParadeReadyCue(){
   var ready = !paradeActive && dressedCount() >= (IS_RILEY ? 2 : 3);
   paradeBtn.classList.toggle("hint-ready", ready);
 }
+var idleSpokenCount = 0;
+function armIdleVoiceOnly(){
+  if(idleVoiceTimer){ clearTimeout(idleVoiceTimer); idleVoiceTimer = null; }
+  if(dead || !started || paradeActive || stageEl.classList.contains("celebrating") || idleSpokenCount >= 2) return;
+  idleVoiceTimer = setTimeout(function(){
+    if(dead || !started || paradeActive || stageEl.classList.contains("celebrating") || voicePlaying) return;
+    idleSpokenCount++;
+    idleVoiceReminded = true;
+    playDressGuide("hoot-drs-idle", "hoot-tap-big-btn", false, 1);
+  }, 1700);
+}
 function armIdle(isBoot){
   clearIdleHints();
-  if(dead || paradeActive) return;
-  var vDelay = isBoot ? (IS_RILEY ? 2200 : 3400) : (IS_RILEY ? 2800 : 4500);
+  if(dead || !started || paradeActive || stageEl.classList.contains("celebrating")) return;
+  idleSpokenCount = 0;
+  var vDelay = isBoot ? (IS_RILEY ? 2200 : 3200) : (IS_RILEY ? 2600 : 3800);
   idleVisualTimer = setTimeout(function(){
-    if(dead || paradeActive) return;
+    if(dead || paradeActive || stageEl.classList.contains("celebrating")) return;
     var firstOff = tilesEl.querySelector(".tile:not(.on)") || tilesEl.querySelector(".tile");
     if(firstOff) firstOff.classList.add("hint-glow");
   }, vDelay);
-  if(!idleVoiceReminded){
-    idleVoiceTimer = setTimeout(function remind(){
-      if(dead || paradeActive) return;
-      idleVoiceReminded = true;
-      playDressGuide("hoot-drs-idle", "hoot-tap-big-btn", false);
-      idleVoiceTimer = setTimeout(remind, 4500);
-    }, 4000);
-  }
+  if(!voicePlaying) armIdleVoiceOnly();
 }
 function noteInteraction(){
   idleVoiceReminded = false;
@@ -2034,8 +2059,13 @@ function onItemTap(it, forceEquip){
     return;
   }
 
-  /* Non-truck friends: tap to equip, tap again to toggle off (drag onto mirror always equips!) */
-  if(!forceEquip && equipped[it.slot] === it.id){
+  /* Non-truck friends: tap to equip, tap again to toggle off (except if required by active quest or drag!) */
+  var neededByQuest = false;
+  if(quest){
+    if(quest.need) neededByQuest = quest.need.some(function(n){ return n.id === it.id; });
+    else neededByQuest = (quest.id === it.id);
+  }
+  if(!forceEquip && !neededByQuest && equipped[it.slot] === it.id){
     equipped[it.slot] = null;
     unequipSound();
     renderFigure();
@@ -2055,8 +2085,9 @@ function onItemTap(it, forceEquip){
     if(want && want.id !== it.id){
       unequipSound();
       pulseFigure("equip-pop", 280);
-      playDressGuide("hoot-drs-idle", "hoot-try-again", false);
+      playDressGuide("hoot-try-again", "hoot-try-again", false, 2);
       setTimeout(function(){
+        if(dead || !quest || !want) return;
         category = want.cat;
         renderCats();
         renderTiles();
@@ -2067,16 +2098,18 @@ function onItemTap(it, forceEquip){
       return;
     }
   } else if(quest && quest.slot === it.slot && quest.id !== it.id){
+    var targetQuest = quest;
     unequipSound();
     pulseFigure("equip-pop", 280);
-    playDressGuide("hoot-drs-idle", "hoot-try-again", false);
+    playDressGuide("hoot-try-again", "hoot-try-again", false, 2);
     setTimeout(function(){
-      var right = tilesEl.querySelector('.tile[aria-label="' + quest.name + '"]');
+      if(dead || !quest || quest !== targetQuest) return;
+      var right = tilesEl.querySelector('.tile[aria-label="' + targetQuest.name + '"]');
       if(!right){
-        category = quest.cat;
+        category = targetQuest.cat;
         renderCats();
         renderTiles();
-        right = tilesEl.querySelector('.tile[aria-label="' + quest.name + '"]');
+        right = tilesEl.querySelector('.tile[aria-label="' + targetQuest.name + '"]');
       }
       if(right) right.classList.add("hint-glow");
     }, 700);
@@ -2236,23 +2269,40 @@ paradeBtn.addEventListener("click", function(){
   fanfareSound();
   if(isTruck()) setTimeout(honkSound, 260);
 
-  playDressGuide("hoot-drs-parade", "hoot-amazing", false);
+  playDressGuide("hoot-drs-parade", "hoot-amazing", false, 3);
 
   sparkleBurst(20);
   launchConfetti(42);
-  addStar();
+  /* Award stars matching the stage/effort so top-right star bank and ending card ALWAYS agree! */
+  var rewardStars = Math.max(1, STAGE);
+  if(stars < rewardStars){
+    stars = rewardStars;
+    starCountEl.textContent = String(stars);
+    starBank.classList.remove("bump");
+    void starBank.offsetWidth;
+    starBank.classList.add("bump");
+    starSound();
+  } else {
+    addStar();
+  }
 
   paradeTimer = setTimeout(function(){
     sparkleBurst(14);
-    endParade();
+    paradeActive = false;
+    stageEl.classList.remove("parade");
+    paradeBtn.classList.remove("active");
+    figureBtn.classList.remove("parade-dance");
+    clearIdleHints();
     var win = $("winOverlay");
     var msg = $("winMsg");
-    if(msg) msg.textContent = "You dressed Hoot for the parade!";
+    var friendObj = CHARACTERS.filter(function(c){ return c.id === character; })[0];
+    if(msg) msg.textContent = "You dressed " + (friendObj ? friendObj.name : "Hoot") + " for the parade!";
     var winStars = $("winStars");
-    if(winStars) winStars.textContent = Array(Math.max(1, STAGE)).fill("⭐").join(" ");
+    if(winStars) winStars.textContent = Array(Math.max(1, Math.min(5, stars))).fill("⭐").join(" ");
     stageEl.classList.add("celebrating");
     if(win) win.hidden = false;
-  }, 3000);
+    enqueueVoice("hoot-win-yay.mp3", { priority:3, append:true });
+  }, 2400);
 });
 
 /* 3. Reset */
@@ -2333,6 +2383,7 @@ if(playBtn){
     unlockAudioOnce();
     audio();
     started = true;
+    stageEl.classList.remove("gated");
     if(tapGate) tapGate.hidden = true;
     speakCurrentGuide(true);
     armIdle(true);
@@ -2361,18 +2412,26 @@ if(questBtn){
     } else {
       quest = pool[Math.floor(Math.random() * pool.length)];
     }
+    /* Clear slots requested by the new quest so tapping them always equips cleanly */
+    if(quest.need){
+      quest.need.forEach(function(n){ equipped[n.slot] = null; });
+    } else if(quest.slot){
+      equipped[quest.slot] = null;
+    }
+    renderFigure();
     category = (quest.need ? quest.need[0].cat : quest.cat);
     renderCats();
     renderTiles();
     var cue = $("questCue");
     if(cue){ cue.hidden = false; cue.textContent = (quest.need ? quest.need.map(function(n){ return n.pic; }).join(" ") : quest.pic) + " 👆"; }
-    playDressGuide("hoot-drs-welcome", "hoot-welcome", false);
+    playDressGuide("hoot-drs-idle", "hoot-welcome", false, 2);
     popSound();
   });
 }
 var againBtn = $("againBtn");
 if(againBtn){
   againBtn.addEventListener("click", function(){
+    stopVoice();
     equipped = { hat:null, outfit:null, face:null, shoes:null, treasure:null };
     stars = 0;
     starCountEl.textContent = "0";
@@ -2421,7 +2480,9 @@ window.__dressGame = {
         ? { paint: truckState.paintId, tire: truckState.tireId, sign: truckState.signId }
         : Object.assign({}, equipped),
       stars: stars,
-      paradeActive: paradeActive
+      stage: STAGE,
+      paradeActive: paradeActive,
+      quest: quest ? (quest.need ? quest.need.map(function(n){ return { id:n.id, name:n.name, cat:n.cat }; }) : [{ id:quest.id, name:quest.name, cat:quest.cat }]) : null
     };
   }
 };

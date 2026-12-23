@@ -7,6 +7,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" type="image/png" href="assets/icon-192.png" />
 <title>Dance Party</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,8 +45,9 @@
   .star-bank{ font-size:22px; }
   #stageRow{ position:relative; z-index:20; display:flex; justify-content:center; gap:8px; padding:0 8px 4px; }
   #goalCue{ font-size:26px; }
-  .stage-chip{ min-width:64px; height:52px; min-height:52px; border-radius:16px; font-size:22px; }
+  .stage-chip{ min-width:64px; height:64px; min-height:64px; border-radius:18px; font-size:24px; }
   .stage-chip.sel{ background:linear-gradient(180deg,#ffe473,#ffc93c); }
+  #stage.modal-open #hud, #stage.modal-open #stageRow, #stage.modal-open #danceStage, #stage.modal-open #danceFloor{ visibility:hidden; }
 
   #danceStage{ position:relative; z-index:10; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:2px 12px; }
   #discoBall{ width:72px; height:78px; min-width:64px; min-height:64px; background:none; border:none; padding:0; cursor:pointer; }
@@ -96,8 +98,8 @@
   .gate-hoot{ width:120px; height:120px; margin:0 auto 8px; }
   .gate-hoot svg{ width:100%; height:100%; }
   #playBtn, #againBtn, #homeBtn{ min-width:180px; min-height:72px; border-radius:999px; border:4px solid #fff; color:#fff; font:700 24px "Fredoka",sans-serif; cursor:pointer; margin:8px 6px 0; }
-  #playBtn, #againBtn{ background:linear-gradient(180deg,#f472b6,#db2777); box-shadow:0 6px 0 #9d174d; }
-  #homeBtn{ background:linear-gradient(180deg,#38bdf8,#0284c7); box-shadow:0 6px 0 #075985; }
+  #playBtn, #againBtn{ background:linear-gradient(180deg,#be185d,#9d174d); box-shadow:0 6px 0 #701a3d; }
+  #homeBtn{ background:linear-gradient(180deg,#0369a1,#075985); box-shadow:0 6px 0 #0c4a6e; }
   .win-icons{ font-size:42px; }
   .burst-fx, .confetti{ position:absolute; pointer-events:none; z-index:35; }
   .confetti{ width:12px; height:16px; border-radius:3px; }
@@ -127,7 +129,7 @@
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="stage" class="modal-open">
   <div class="backdrop" aria-hidden="true"></div>
   <div id="lightsLayer" aria-hidden="true"><div class="beam b1"></div><div class="beam b2"></div><div class="beam b3"></div></div>
 
@@ -141,7 +143,7 @@
       <div class="star-bank" id="starBank" aria-label="Stars"><span class="ico">⭐</span><span id="starCount">0</span></div>
       <button class="hud-pill" id="musicBtn" type="button" aria-label="Music" aria-pressed="true"><span class="ico">🎵</span></button>
       <button class="hud-pill" id="soundBtn" type="button" aria-label="Sound"><span class="ico">🔊</span></button>
-      <button class="hud-pill" id="playHomeBtn" type="button" aria-label="Home"><span class="ico">🏠</span><span class="lab">Home</span></button>
+      <button class="hud-pill" id="playHomeBtn" type="button" aria-label="Home"><span class="ico">🏠</span></button>
     </div>
   </div>
   <div id="stageRow" aria-label="Growth stage">
@@ -215,14 +217,14 @@
 (function(){
   "use strict";
   var ALL_MOVES = [
-    { id:"jump", emo:"⬆️", lab:"Jump", bg:"linear-gradient(180deg,#ff6b6b,#e03131)", shade:"#991b1b", freq:261.6 },
-    { id:"spin", emo:"🔄", lab:"Spin", bg:"linear-gradient(180deg,#4dabf7,#1971c2)", shade:"#1e3a8a", freq:329.6 },
-    { id:"wiggle", emo:"〰️", lab:"Wiggle", bg:"linear-gradient(180deg,#69db7c,#2f9e44)", shade:"#166534", freq:392.0 },
-    { id:"clap", emo:"👏", lab:"Clap", bg:"linear-gradient(180deg,#ffd43b,#f08c00)", shade:"#9a3412", freq:440.0 },
-    { id:"stomp", emo:"🦶", lab:"Stomp", bg:"linear-gradient(180deg,#da77f2,#9c36b5)", shade:"#581c87", freq:523.3 },
-    { id:"wave", emo:"👋", lab:"Wave", bg:"linear-gradient(180deg,#ff8fab,#e64980)", shade:"#9d174d", freq:587.3 },
-    { id:"twirl", emo:"🔃", lab:"Twirl", bg:"linear-gradient(180deg,#67e8f9,#0891b2)", shade:"#155e75", freq:659.3 },
-    { id:"bounce", emo:"⛹️", lab:"Bounce", bg:"linear-gradient(180deg,#fdba74,#ea580c)", shade:"#9a3412", freq:698.5 }
+    { id:"jump", emo:"⬆️", lab:"Jump", bg:"linear-gradient(180deg,#dc2626,#b91c1c)", shade:"#7f1d1d", fg:"#ffffff", freq:261.6 },
+    { id:"spin", emo:"🔄", lab:"Spin", bg:"linear-gradient(180deg,#1d4ed8,#1e40af)", shade:"#1e3a8a", fg:"#ffffff", freq:329.6 },
+    { id:"wiggle", emo:"〰️", lab:"Wiggle", bg:"linear-gradient(180deg,#15803d,#166534)", shade:"#14532d", fg:"#ffffff", freq:392.0 },
+    { id:"clap", emo:"👏", lab:"Clap", bg:"linear-gradient(180deg,#fde047,#eab308)", shade:"#9a3412", fg:"#1b1640", freq:440.0 },
+    { id:"stomp", emo:"🦶", lab:"Stomp", bg:"linear-gradient(180deg,#7e22ce,#6b21a8)", shade:"#581c87", fg:"#ffffff", freq:523.3 },
+    { id:"wave", emo:"👋", lab:"Wave", bg:"linear-gradient(180deg,#be185d,#9d174d)", shade:"#701a3d", fg:"#ffffff", freq:587.3 },
+    { id:"twirl", emo:"🔃", lab:"Twirl", bg:"linear-gradient(180deg,#0e7490,#155e75)", shade:"#164e63", fg:"#ffffff", freq:659.3 },
+    { id:"bounce", emo:"⛹️", lab:"Bounce", bg:"linear-gradient(180deg,#c2410c,#9a3412)", shade:"#7c2d12", fg:"#ffffff", freq:698.5 }
   ];
   var SONGS = [
     [0,2,4,7,4,2],
@@ -305,41 +307,82 @@
     if(audioCtx && audioCtx.state === "suspended") try{ audioCtx.resume(); }catch(e){}
     return audioCtx;
   }
+  var musicBuf = null;
+  var musicSrc = null;
+  var musicGain = null;
+  var musicLoading = false;
+  var voicePendingPriority = 0;
+  var idleSpokenCount = 0;
+  var startSpokenOnce = false;
+
   function unlockAudioOnce(){
     if(audioUnlocked) return;
     audioUnlocked = true;
-    ensureCtx();
-    try{
-      voiceEl.muted = true;
-      var p = voiceEl.play();
-      if(p && p.then) p.then(function(){
-        if(!voicePlaying){ voiceEl.pause(); voiceEl.currentTime = 0; }
-        voiceEl.muted = false;
-        pumpVoice();
-      }).catch(function(){ voiceEl.muted = false; });
-      else voiceEl.muted = false;
-    }catch(e){ voiceEl.muted = false; }
+    var ctx = ensureCtx();
+    if(ctx){
+      try{
+        var b = ctx.createBuffer(1, 1, ctx.sampleRate || 48000);
+        var s = ctx.createBufferSource();
+        s.buffer = b;
+        s.connect(ctx.destination);
+        s.start(0);
+      }catch(e){}
+    }
   }
   function clearVoice(){
     voiceQueue.length = 0;
+    voicePendingPriority = 0;
     voicePlaying = false;
     try{ voiceEl.pause(); voiceEl.currentTime = 0; }catch(e){}
+    duckMusic(false);
+  }
+  function duckMusic(speaking){
+    if(musicGain && audioCtx){
+      try{
+        musicGain.gain.setTargetAtTime(speaking ? 0.2 : 0.4, audioCtx.currentTime, 0.08);
+      }catch(e){}
+    }
   }
   function pumpVoice(){
     if(dead || muted || voicePlaying || !voiceQueue.length) return;
-    var clip = voiceQueue.shift();
+    var item = voiceQueue.shift();
+    if(!voiceQueue.length) voicePendingPriority = 0;
+    var clip = typeof item === "string" ? item : item.clip;
     voicePlaying = true;
+    voiceEl.muted = false;
+    voiceEl.volume = 1.0;
+    duckMusic(true);
     voiceEl.src = "assets/voice/" + clip;
     var p = voiceEl.play();
-    if(p && p.catch) p.catch(function(){ voicePlaying = false; pumpVoice(); });
+    if(p && p.catch) p.catch(function(){ voicePlaying = false; duckMusic(false); pumpVoice(); });
   }
-  voiceEl.addEventListener("ended", function(){ voicePlaying = false; pumpVoice(); });
-  voiceEl.addEventListener("error", function(){ voicePlaying = false; pumpVoice(); });
-  function say(clip, interrupt){
+  voiceEl.addEventListener("ended", function(){
+    voicePlaying = false;
+    if(voiceQueue.length){
+      pumpVoice();
+    } else {
+      duckMusic(false);
+      if(started && phase !== "demo" && winOverlay.hidden && tapGate.hidden){
+        armIdleVoiceOnly();
+      }
+    }
+  });
+  voiceEl.addEventListener("error", function(){ voicePlaying = false; duckMusic(false); pumpVoice(); });
+  /* Non-interrupting smart 1-slot voice queue: never cuts off spoken lines mid-sentence! */
+  function say(clip, priority){
     if(!clip || muted) return;
     if(clip.indexOf(".mp3") < 0) clip += ".mp3";
-    if(interrupt) clearVoice();
-    voiceQueue.push(clip);
+    var prio = typeof priority === "number" ? priority : (priority ? 2 : 1);
+    if(voicePlaying){
+      if(prio >= voicePendingPriority){
+        voiceQueue.length = 0;
+        voiceQueue.push({ clip: clip, prio: prio });
+        voicePendingPriority = prio;
+      }
+      return;
+    }
+    voiceQueue.push({ clip: clip, prio: prio });
+    voicePendingPriority = prio;
     pumpVoice();
   }
   function playSynth(freq, dur){
@@ -350,7 +393,7 @@
       o.type = "triangle";
       o.frequency.setValueAtTime(freq, ctx.currentTime);
       g.gain.setValueAtTime(0.001, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 0.02);
       g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.22));
       o.connect(g); g.connect(ctx.destination);
       o.start(); o.stop(ctx.currentTime + (dur || 0.22) + 0.02);
@@ -362,22 +405,49 @@
       setTimeout(function(){ if(!dead && !frozen) playSynth(392 * Math.pow(2, semi / 12), 0.16); }, i * 140);
     });
   }
-  function startMusic(){
-    if(dead || muted || !musicOn || frozen) return;
+  function launchMusicLoop(){
+    if(dead || !started || muted || !musicOn || frozen || !musicBuf || musicSrc) return;
+    var ctx = ensureCtx(); if(!ctx) return;
     try{
-      if(!musicEl){
-        musicEl = new Audio(songIdx % 2 ? "assets/voice/song-dance-party.mp3" : "assets/voice/song-hoot-party-inst.mp3");
-        musicEl.loop = true;
-        musicEl.volume = 0.46;
-      }
-      if(musicEl.paused){ var p = musicEl.play(); if(p && p.catch) p.catch(function(){}); }
+      var src = ctx.createBufferSource();
+      src.buffer = musicBuf;
+      src.loop = true;
+      src.playbackRate.value = (songIdx % 2 === 0) ? 1.0 : 1.06;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(voicePlaying ? 0.2 : 0.4, ctx.currentTime);
+      src.connect(g);
+      g.connect(ctx.destination);
+      src.start(0);
+      musicSrc = src;
+      musicGain = g;
     }catch(e){}
   }
-  function pauseMusic(){ if(musicEl) try{ musicEl.pause(); }catch(e){} }
+  function startMusic(){
+    if(dead || !started || muted || !musicOn || frozen) return;
+    if(musicBuf){ launchMusicLoop(); return; }
+    if(musicLoading) return;
+    musicLoading = true;
+    var ctx = ensureCtx(); if(!ctx){ musicLoading = false; return; }
+    fetch("assets/voice/song-hoot-party-inst.mp3")
+      .then(function(r){ return r.arrayBuffer(); })
+      .then(function(ab){ return ctx.decodeAudioData(ab); })
+      .then(function(decoded){
+        musicBuf = decoded;
+        musicLoading = false;
+        launchMusicLoop();
+      })
+      .catch(function(){ musicLoading = false; });
+  }
+  function pauseMusic(){
+    if(musicSrc){
+      try{ musicSrc.stop(); musicSrc.disconnect(); }catch(e){}
+      musicSrc = null;
+      musicGain = null;
+    }
+  }
   function switchSong(){
     songIdx++;
     pauseMusic();
-    musicEl = null;
     startMusic();
   }
 
@@ -404,26 +474,38 @@
     if(hintTimer){ clearTimeout(hintTimer); hintTimer = null; }
     clearHints();
   }
+  function armIdleVoiceOnly(){
+    if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
+    if(!started || phase === "demo" || !winOverlay.hidden || !tapGate.hidden || idleSpokenCount >= 2) return;
+    idleTimer = setTimeout(function(){
+      if(!started || phase === "demo" || !winOverlay.hidden || !tapGate.hidden || voicePlaying) return;
+      if(mode === "follow" && phase === "copy") highlightMove(combo[step], true);
+      else if(mode === "free" && !frozen) highlightMove(MOVES[0].id, true);
+      idleSpokenCount++;
+      idleSpoken = true;
+      /* Use a gentle prompt on idle — never repeat hoot-dnc-start twice in a row! */
+      if(frozen) say("hoot-dnc-freeze", 1);
+      else if(mode === "follow") say("hoot-dnc-follow", 1);
+      else say("hoot-tap-big-btn", 1);
+    }, stageNum === 1 ? 2200 : 2600);
+  }
   function armIdle(){
     if(idleTimer) clearTimeout(idleTimer);
     if(!started || phase === "demo" || !winOverlay.hidden || !tapGate.hidden) return;
-    idleTimer = setTimeout(function(){
-      if(mode === "follow" && phase === "copy") highlightMove(combo[step], true);
-      else if(mode === "free" && !frozen) highlightMove(MOVES[0].id, true);
-      speakGuide();
-      idleSpoken = true;
-      idleTimer = setTimeout(function again(){
-        if(!started || phase === "demo" || !winOverlay.hidden) return;
-        if(mode === "follow" && phase === "copy") highlightMove(combo[step], true);
-        speakGuide();
-        idleTimer = setTimeout(again, 4500);
-      }, 4500);
-    }, stageNum === 1 ? 3500 : 4500);
+    idleSpokenCount = 0;
+    if(!voicePlaying) armIdleVoiceOnly();
   }
   function speakGuide(){
-    if(frozen) say("hoot-dnc-freeze", true);
-    else if(mode === "follow") say("hoot-dnc-follow", true);
-    else say("hoot-dnc-start", true);
+    if(frozen){
+      say("hoot-dnc-freeze", 2);
+    } else if(mode === "follow"){
+      say("hoot-dnc-follow", 2);
+    } else if(!startSpokenOnce){
+      startSpokenOnce = true;
+      say("hoot-dnc-start", 2);
+    } else {
+      say("hoot-tap-big-btn", 2);
+    }
   }
 
   function addStar(){
@@ -468,12 +550,14 @@
   }
   function showWin(){
     if(winTimer){ clearTimeout(winTimer); winTimer = null; }
+    clearTimers();
     winOverlay.hidden = false;
+    stageEl.classList.add("modal-open");
     var starRow = document.getElementById("winStars");
-    if(starRow) starRow.textContent = Array(Math.max(1, stars)).fill("⭐").join(" ");
+    if(starRow) starRow.textContent = Array(Math.max(1, Math.min(5, stars))).fill("⭐").join(" ");
     document.getElementById("tileGrid").style.visibility = "hidden";
     phase = "done";
-    say("hoot-dnc-win", true);
+    say("hoot-dnc-win", 3);
     showerConfetti();
   }
   function scheduleWin(){
@@ -524,6 +608,13 @@
     }, 700 + combo.length * stepMs + 240));
   }
 
+  /* Clean reset of voice state whenever Play Again / Home stops audio externally via hoot-game-head.js */
+  function syncExternalStop(){
+    voicePlaying = false;
+    voiceQueue.length = 0;
+    voicePendingPriority = 0;
+    duckMusic(false);
+  }
   function onTile(id, tileEl){
     if(!started) return;
     unlockAudioOnce();
@@ -535,14 +626,16 @@
     if(!move) return;
 
     if(mode === "free"){
+      if(phase === "done" || winTimer) return;
       doMove(move, tileEl);
       freeMoves++;
       goalCue.textContent = "🪩 " + freeMoves + "/" + freeGoal();
       if(freeMoves >= freeGoal()){
+        phase = "done";
         addStar();
         scheduleWin();
-      } else if(freeMoves % 2 === 0){
-        say(["hoot-great-job","hoot-amazing","hoot-super","hoot-yay-2"][freeMoves % 4], true);
+      } else if(freeMoves % 3 === 0){
+        say(["hoot-great-job","hoot-amazing","hoot-super","hoot-yay-2"][freeMoves % 4], 2);
       }
       armIdle();
       return;
@@ -615,19 +708,26 @@
       b.className = "dance-tile";
       b.dataset.id = m.id;
       b.style.background = m.bg;
+      b.style.color = m.fg || "#ffffff";
       b.style.setProperty("--shade", m.shade);
       b.setAttribute("aria-label", m.lab);
-      b.innerHTML = "<span>" + m.emo + "</span><span class='lab'>" + m.lab + "</span>";
+      if(m.id === "wiggle"){
+        b.innerHTML = '<svg viewBox="0 0 64 40" width="54" height="34" aria-hidden="true"><path d="M6 22 Q14 6 22 22 T38 22 T54 22" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/></svg><span class="lab">' + m.lab + '</span>';
+      } else {
+        b.innerHTML = "<span>" + m.emo + "</span><span class='lab'>" + m.lab + "</span>";
+      }
       b.addEventListener("pointerdown", function(e){ e.preventDefault(); onTile(m.id, b); });
       tileGrid.appendChild(b);
     });
   }
 
-  function setMode(next){
+  function setMode(next, force){
+    if(!force && started && mode === next && winOverlay.hidden) return;
     clearTimers();
     if(winTimer){ clearTimeout(winTimer); winTimer = null; }
     mode = next;
     winOverlay.hidden = true;
+    if(started) stageEl.classList.remove("modal-open");
     setFrozen(false, true);
     document.getElementById("modeFreeBtn").classList.toggle("active", mode === "free");
     document.getElementById("modeFollowBtn").classList.toggle("active", mode === "follow");
@@ -646,13 +746,15 @@
   }
 
   function resetRound(){
+    syncExternalStop();
     stars = 0; freeMoves = 0; freezeHits = 0; roundIdx = 0; step = 0;
     starCountEl.textContent = "0";
     winOverlay.hidden = true;
+    stageEl.classList.remove("modal-open");
     document.getElementById("tileGrid").style.visibility = "";
     idleSpoken = false;
     switchSong();
-    setMode(mode);
+    setMode(mode, true);
   }
 
   function goHome(){
@@ -675,6 +777,7 @@
     unlockAudioOnce();
     started = true;
     tapGate.hidden = true;
+    stageEl.classList.remove("modal-open");
     document.getElementById("stageRow").hidden = true;
     startMusic();
     speakGuide();
