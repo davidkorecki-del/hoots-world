@@ -1185,6 +1185,19 @@
       } else {
         playVoice([resolveSplClip("hoot-spl-tap-lever", "hoot-weather-intro")], true);
       }
+    } else if(chainedBoot && sessionStarted){
+      /* Muse 2026-12-23: the hub plays the chained welcome; follow it with the new Splash cue / tap-lever line. */
+      var followClips = cueMode ? cueVoiceClips(currentCueKey()) : [resolveSplClip("hoot-spl-tap-lever", "")].filter(Boolean);
+      if(followClips.length && followClips[0]){
+        setTimeout(function(){
+          if(dead || won || !sessionStarted) return;
+          try{
+            var pa = window.parent && window.parent.__hwIntroPlaying;
+            if(typeof pa === "function" && window.parent.__hwIntroPlaying()){ /* hub still talking: wait for it */ }
+          }catch(e){}
+          playVoice(followClips, true);
+        }, 5200);
+      }
     }
     if(sessionStarted) armIdle();
     if(!rafId) rafId = requestAnimationFrame(render);
