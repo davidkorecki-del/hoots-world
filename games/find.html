@@ -8,6 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <title>Find It!</title>
+<link rel="icon" href="assets/icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
@@ -102,12 +103,12 @@
     padding:max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
     flex:0 0 auto;
   }
-  .hud-group{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .hud-group{ display:flex; align-items:center; gap:8px; flex-wrap:nowrap; }
   .hud-pill{
     min-width:64px;
     min-height:64px;
     height:64px;
-    padding:0 14px;
+    padding:0 12px;
     border-radius:999px;
     border:4px solid #fff;
     background:rgba(255,253,245,.97);
@@ -122,10 +123,18 @@
     flex:0 0 auto;
   }
   .hud-pill.round{ width:64px; padding:0; border-radius:50%; }
+  .hud-pill.mode-pic{ width:64px; padding:0; font-size:30px; }
   .hud-pill:active{ transform:translateY(3px) scale(.94); }
   .hud-pill.active{
     background:linear-gradient(180deg,#ffe473,#ffc93c);
     box-shadow:0 5px 0 #c98600, 0 0 0 3.5px var(--ink);
+  }
+  .hud-center{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex:0 1 auto;
   }
 
   /* Visual Target Pill right in HUD center */
@@ -200,23 +209,23 @@
   }
   .item-btn{
     position:absolute;
-    min-width:74px;
-    min-height:74px;
-    width:clamp(74px, 12vw, 102px);
-    height:clamp(74px, 12vw, 102px);
+    min-width:56px;
+    min-height:56px;
+    width:clamp(64px, 11vw, 96px);
+    height:clamp(64px, 11vw, 96px);
     transform:translate(-50%,-50%);
     border-radius:50%;
-    border:4.5px solid #fff;
+    border:4px solid #fff;
     background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.98), rgba(255,248,225,.92));
     display:grid;
     place-items:center;
-    font-size:clamp(42px, 6.8vw, 58px);
+    font-size:clamp(34px, 5.5vw, 54px);
     cursor:pointer;
-    box-shadow:0 6px 0 rgba(27,53,75,.26), 0 12px 22px rgba(27,53,75,.32);
+    box-shadow:0 5px 0 rgba(27,53,75,.26), 0 10px 18px rgba(27,53,75,.28);
     transition:transform .18s cubic-bezier(.34,1.6,.5,1), opacity .32s, box-shadow .2s;
     animation:bobItem 3.2s ease-in-out infinite alternate;
   }
-  @keyframes bobItem{ from{margin-top:0} to{margin-top:-6px} }
+  @keyframes bobItem{ from{margin-top:0} to{margin-top:-4px} }
   .item-btn:active{ transform:translate(-50%,-50%) scale(.9); }
   .item-btn.magnified{
     transform:translate(-50%,-50%) scale(1.36);
@@ -351,41 +360,172 @@
     width:100%;
     box-shadow:0 12px 0 rgba(27,53,75,.24), 0 26px 50px rgba(0,0,0,.3);
   }
-  .win-icons{ font-size:48px; letter-spacing:8px; margin-bottom:8px; }
+  .win-icons{ font-size:48px; letter-spacing:8px; margin-bottom:8px; display:flex; justify-content:center; gap:6px; flex-wrap:wrap; }
+  .win-icons svg{ width:48px; height:48px; }
   .win-stars{ font-size:42px; margin-bottom:14px; }
+  .win-message{ margin:8px 12px 6px; font-size:26px; font-weight:800; color:#1b354b; }
   .win-btns{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; }
   #againBtn, .win-btn{
     min-width:140px;
-    min-height:72px;
-    padding:10px 28px;
+    min-height:68px;
+    padding:10px 26px;
     border-radius:999px;
     border:4px solid #fff;
-    background:linear-gradient(180deg,#ffd43b,#f59e0b);
+    background:linear-gradient(180deg,#1b8a3e,#146c30);
     color:#fff;
     font-family:inherit;
-    font-size:28px;
+    font-size:26px;
     font-weight:700;
     cursor:pointer;
-    box-shadow:0 6px 0 #b45309;
+    box-shadow:0 6px 0 #0f5224;
     text-shadow:0 2px 0 rgba(0,0,0,.22);
   }
   #againBtn:active, .win-btn:active{ transform:translateY(3px) scale(.95); }
+  #winHomeBtn, #nextStageBtn{
+    min-width:140px; min-height:68px; padding:10px 22px; border-radius:999px;
+    border:4px solid #fff; color:#fff; font-family:inherit; font-size:24px; font-weight:800;
+    cursor:pointer; box-shadow:0 6px 0 #14368a;
+    background:linear-gradient(180deg,#1d5ed6,#1544a8);
+  }
+  #nextStageBtn{ background:linear-gradient(180deg,#ffe473,#ffc93c); color:#1b354b; box-shadow:0 6px 0 #b45309; }
+  .hud-lab{ display:none; }
+  .item-btn.goal-glow{
+    z-index:15;
+    box-shadow:0 0 0 7px #fff, 0 0 32px 12px #ffd43b;
+    animation:hintBounce .8s ease-in-out infinite alternate;
+  }
+  #startOverlay{
+    position:absolute; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(18,52,36,.46); padding:16px;
+  }
+  #startCard{
+    width:min(92vw, 460px); background:#fffdf5; border:6px solid #fff; border-radius:36px;
+    padding:20px 16px 18px; text-align:center;
+    box-shadow:0 12px 0 rgba(27,53,75,.24), 0 26px 50px rgba(0,0,0,.28);
+  }
+  #startHoot{ width:118px; height:118px; margin:0 auto 6px; }
+  #startHoot svg{ width:100%; height:100%; display:block; }
+  #playBtn{
+    min-width:230px; min-height:84px; margin-top:8px; border-radius:999px; border:5px solid #fff;
+    background:linear-gradient(180deg,#1b8a3e,#146c30); color:#fff;
+    font-family:inherit; font-size:30px; font-weight:800; cursor:pointer;
+    box-shadow:0 7px 0 #0f5224;
+  }
+  .stage-row{ display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:10px 0 4px; }
+  .stage-btn{
+    min-width:74px; min-height:74px; border-radius:20px; border:4px solid #fff; background:#fff7d6;
+    font-family:inherit; font-size:13px; font-weight:800; color:#1b354b; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    box-shadow:0 4px 0 rgba(27,53,75,.2);
+  }
+  .stage-btn .emo{ font-size:26px; line-height:1; }
+  .stage-btn.on{ background:linear-gradient(180deg,#ffe473,#ffc93c); border-color:#1b354b; }
 
   /* Portrait Phone (390x844): ALL buttons >= 64px, clean 2-row HUD with zero overlap! */
   @media (max-width:600px){
-    #hud{ gap:6px; padding-left:8px; padding-right:8px; }
-    .hud-group{ gap:6px; }
-    .hud-pill{ min-width:64px; min-height:64px; height:64px; padding:0 12px; font-size:24px; }
-    .hud-pill.round{ width:64px; }
-    #starBank{ min-height:64px; height:64px; font-size:22px; padding:0 12px 0 10px; }
-    #targetPill{ order:3; margin:0 auto; min-height:64px; padding:4px 16px 4px 6px; gap:10px; }
-    #targetIcon{ width:50px; height:50px; font-size:30px; }
-    .t-dot{ width:16px; height:16px; }
-    #hootDetective{ width:78px; }
-    #basket{ margin-right:88px; min-width:118px; min-height:64px; padding:6px 12px; gap:6px; }
-    .basket-slot{ width:40px; height:40px; font-size:24px; }
-    #magGlass{ width:80px; height:80px; right:8px; bottom:8px; }
+    #hud{ gap:6px; padding-left:8px; padding-right:8px; justify-content:space-between; }
+    .hud-group{ gap:5px; }
+    .hud-modes{ order:1; }
+    #starBank{ order:2; min-height:64px; height:64px; font-size:21px; padding:0 12px 0 9px; }
+    .hud-util{ order:3; width:100%; justify-content:space-between; }
+    .hud-center{ order:2; }
+    .hud-pill{ min-width:64px; min-height:64px; height:64px; padding:0; font-size:26px; }
+    .hud-pill.round, .hud-pill.mode-pic{ width:64px; }
+    #targetPill{ min-height:64px; padding:4px 14px 4px 6px; gap:8px; }
+    #targetIcon{ width:48px; height:48px; font-size:28px; }
+    .t-dot{ width:14px; height:14px; }
+    #hootDetective{ width:76px; }
+    #basket{ margin-right:86px; min-width:118px; min-height:64px; padding:6px 10px; gap:5px; }
+    .basket-slot{ width:38px; height:38px; font-size:22px; }
+    #magGlass{ width:78px; height:78px; right:8px; bottom:8px; }
   }
+
+  /* Peek-a-boo modes folded into Find */
+  #stage.peek-on .pixar-backdrop{
+    background-image:url("assets/worlds3d/bg_peek.jpg"), linear-gradient(180deg,#56c0f7,#6dd165);
+  }
+  #stage.peek-on.night-mode .pixar-backdrop{ filter:brightness(.38) saturate(1.1); }
+  #stage.peek-on #garden, #stage.peek-on #magGlass, #stage.peek-on #basket, #stage.peek-on #bottomDock{ display:none !important; }
+  #peekWorld{ display:none; position:relative; flex:1 1 auto; min-height:0; z-index:11; }
+  #stage.peek-on #peekWorld{ display:block; }
+  #peekClearing{ position:absolute; inset:0; }
+  .forest-prop{
+    position:absolute; border:none; background:none; padding:0;
+    min-width:74px; min-height:74px;
+    width:clamp(88px, 16vw, 136px); height:clamp(88px, 16vw, 136px);
+    transform:translate(-50%,-50%); cursor:pointer;
+  }
+  .forest-prop:active{ transform:translate(-50%,-50%) scale(.94); }
+  .prop-shadow{ position:absolute; left:10%; right:10%; bottom:2%; height:18%; border-radius:50%; background:rgba(15,38,20,.4); }
+  .prop-hider{
+    position:absolute; left:50%; bottom:16%; width:74%; height:74%;
+    transform:translateX(-50%) translateY(22%) scale(.55); opacity:0; pointer-events:none;
+    transition:transform .4s cubic-bezier(.34,1.8,.5,1), opacity .2s;
+  }
+  .prop-hider svg, .prop-front svg, .blanket-guest svg, .win-mini svg{ width:100%; height:100%; display:block; }
+  .prop-front{ position:relative; z-index:4; width:100%; height:100%; filter:drop-shadow(0 10px 14px rgba(15,38,20,.4)); }
+  .forest-prop.peeking-tease .prop-hider, .forest-prop.revealed .prop-hider{
+    opacity:1; transform:translateX(-50%) translateY(-48%) scale(1);
+  }
+  .forest-prop.rustling .prop-front{ animation:propRustle .4s ease-in-out 2; }
+  @keyframes propRustle{ 25%{ transform:rotate(-7deg);} 75%{ transform:rotate(7deg);} }
+  .forest-prop.nudge-glow .prop-front{ filter:drop-shadow(0 0 16px #ffd23f) drop-shadow(0 0 26px rgba(255,201,60,.95)); }
+  .nudge-hand{ position:absolute; right:0; bottom:-4%; font-size:32px; pointer-events:none; }
+  .night-eyes{ display:none; position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); gap:10px; z-index:5; }
+  #stage.night-mode .forest-prop.has-hider:not(.revealed) .night-eyes{ display:flex; }
+  .night-eyes span{ width:14px; height:14px; border-radius:50%; background:#fff7a8; border:2px solid #17324f; box-shadow:0 0 12px 3px rgba(255,244,140,.9); }
+  #grassBlanket{
+    position:absolute; left:50%; bottom:max(8px, env(safe-area-inset-bottom)); transform:translateX(-50%);
+    width:min(92vw, 520px); min-height:74px; z-index:14;
+    border-radius:28px; border:4px solid #17324f;
+    background:repeating-conic-gradient(#ff6374 0% 25%, #fff8f8 0% 50%) 0 0 / 26px 26px;
+    display:flex; align-items:center; justify-content:space-evenly; padding:6px 10px;
+  }
+  #grassBlanket[hidden]{ display:none !important; }
+  .blanket-guest{ width:56px; height:56px; border-radius:50%; background:rgba(255,253,247,.7); border:3px dashed rgba(23,50,79,.4); }
+  .blanket-guest.seated{ background:none; border:none; width:64px; height:64px; }
+  #nightVeil{
+    position:absolute; inset:0; z-index:15; pointer-events:none; opacity:0;
+    background:radial-gradient(circle 170px at var(--fx,50%) var(--fy,58%), rgba(255,248,195,.16) 0%, rgba(8,18,40,.78) 72%);
+  }
+  #stage.night-mode #nightVeil{ opacity:1; }
+  #finderBubble{
+    display:none;
+    min-height:64px; align-items:center; gap:8px; padding:4px 10px;
+    background:#fffdf8; border:4px solid #17324f; border-radius:999px;
+    box-shadow:0 5px 0 rgba(27,53,75,.22);
+  }
+  #stage.peek-on #finderBubble{ display:inline-flex; }
+  #wantedIcon{ width:50px; height:50px; display:grid; place-items:center; }
+  #wantedIcon svg{ width:100%; height:100%; display:block; }
+  #repeatBtn{ min-width:64px; min-height:64px; width:64px; height:64px; border-radius:50%; border:3px solid #17324f; background:#ffd43b; color:#17324f; font-size:24px; cursor:pointer; }
+  #stage.won-on #garden, #stage.won-on #peekWorld{ pointer-events:none; visibility:hidden; }
+  @media (max-width:600px){
+    .forest-prop{ width:clamp(84px, 25vw, 108px); height:clamp(84px, 25vw, 108px); }
+    .blanket-guest{ width:46px; height:46px; }
+    .blanket-guest.seated{ width:52px; height:52px; }
+  }
+  @media (max-height:450px){
+    #hud{ padding-top:6px; padding-bottom:2px; gap:6px; }
+    .forest-prop{ width:76px; height:76px; }
+    #grassBlanket{ min-height:52px; bottom:4px; padding:4px 8px; }
+    .blanket-guest, .blanket-guest.seated{ width:42px; height:42px; }
+    #bottomDock{ padding-bottom:4px; }
+    #hootDetective{ width:64px; }
+    #basket{ min-height:54px; padding:4px 12px; margin-right:84px; }
+    .basket-slot{ width:36px; height:36px; font-size:22px; }
+    #magGlass{ width:68px; height:68px; right:8px; bottom:4px; }
+    #winCard{ padding:12px 18px; max-height:calc(100dvh - 16px); }
+    .win-icons{ font-size:32px; margin-bottom:4px; }
+    .win-icons svg{ width:34px; height:34px; }
+    .win-message{ font-size:20px; margin:4px 8px; }
+    .win-stars{ font-size:28px; margin-bottom:8px; }
+    #againBtn, #winHomeBtn, #nextStageBtn{ min-height:64px; font-size:22px; padding:8px 18px; }
+  }
+
+  /* Shared tail CSS shrinks the ending Home button to 52px/16px; keep it a full 68px toddler target */
+  html:not(.hw-paint-v2) body #winHomeBtn{ min-height:68px !important; font-size:22px !important; opacity:1 !important; }
 </style>
 </head>
 <body>
@@ -399,16 +539,27 @@
 
   <!-- Top HUD -->
   <div id="hud">
-    <div class="hud-group">
-      <button class="hud-pill active" id="modeTreasureBtn" type="button" aria-label="Hidden Treasures" aria-pressed="true">🦋</button>
-      <button class="hud-pill" id="modeEasyBtn" type="button" aria-label="Big Easy Hunt" aria-pressed="false">⭐</button>
-      <button class="hud-pill round" id="soundBtn" type="button" aria-label="Toggle Sound">🔊</button>
+    <div class="hud-group hud-modes">
+      <button class="hud-pill mode-pic active" id="modeTreasureBtn" type="button" aria-label="Hidden Treasures" aria-pressed="true">🦋</button>
+      <button class="hud-pill mode-pic" id="modePeekBtn" type="button" aria-label="Peekaboo Forest" aria-pressed="false">🐰</button>
+      <button class="hud-pill mode-pic" id="modeNightBtn" type="button" aria-label="Night Flashlight" aria-pressed="false">🔦</button>
+      <button class="hud-pill mode-pic" id="modeToyBtn" type="button" aria-label="Surprise Toybox" aria-pressed="false">🎁</button>
     </div>
 
-    <button id="targetPill" type="button" aria-label="Hear what to find">
-      <span id="targetIcon">🦋</span>
-      <span id="targetDots"></span>
-    </button>
+    <div class="hud-group hud-util">
+      <button class="hud-pill round" id="soundBtn" type="button" aria-label="Toggle Sound">🔊</button>
+      <div class="hud-center">
+        <button id="targetPill" type="button" aria-label="Hear what to find">
+          <span id="targetIcon">🦋</span>
+          <span id="targetDots"></span>
+        </button>
+        <div id="finderBubble">
+          <div id="wantedIcon" aria-hidden="true"></div>
+          <button type="button" id="repeatBtn" aria-label="Hear who to find">🔊</button>
+        </div>
+      </div>
+      <button class="hud-pill round" id="playHomeBtn" type="button" aria-label="Home">🏠</button>
+    </div>
 
     <div id="starBank" aria-label="Stars collected">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l3 6 6.6.9-4.8 4.6 1.1 6.6L12 17.4l-5.9 3.1 1.1-6.6-4.8-4.6 6.6-.9z" fill="#ffc93c" stroke="#d99400" stroke-width="1.5" stroke-linejoin="round"/></svg>
@@ -427,6 +578,13 @@
         <path d="M24 32 A22 22 0 0 1 48 20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>
       </svg>
     </div>
+  </div>
+
+
+  <div id="peekWorld" hidden>
+    <div id="peekClearing" aria-label="Forest hiding spots"></div>
+    <div id="grassBlanket" aria-label="Friends found" hidden></div>
+    <div id="nightVeil" aria-hidden="true"></div>
   </div>
 
   <!-- Detective Hoot + Woven Treasure Basket -->
@@ -457,10 +615,32 @@
   <div id="winOverlay" hidden>
     <div id="winCard" role="dialog" aria-modal="true" aria-label="Treasures found">
       <div class="win-icons" id="winIcons">🦋 🦋 🦋</div>
-      <div class="win-stars">⭐ ⭐ ⭐</div>
+      <p id="winMessage" class="win-message">You found them all!</p>
+      <div class="win-stars" id="winStars">⭐ ⭐ ⭐</div>
       <div class="win-btns">
-        <button id="againBtn" class="win-btn" type="button" aria-label="Next Treasure Hunt">▶ ✨</button>
+        <button id="againBtn" class="win-btn" type="button" aria-label="Play Again">▶ Play Again</button>
+        <button id="winHomeBtn" type="button" aria-label="Home">🏠 Home</button>
+        <button id="nextStageBtn" type="button" hidden aria-label="Next stage">🌟 Next</button>
       </div>
+    </div>
+  </div>
+
+  <div id="startOverlay">
+    <div id="startCard">
+      <div id="startHoot" aria-hidden="true">
+        <svg viewBox="0 0 220 220">
+          <ellipse cx="110" cy="144" rx="58" ry="54" fill="#a26636" stroke="#4a2810" stroke-width="5"/>
+          <ellipse cx="110" cy="156" rx="38" ry="36" fill="#fdecd2"/>
+          <circle cx="110" cy="96" r="48" fill="#a26636" stroke="#4a2810" stroke-width="5"/>
+          <ellipse cx="90" cy="94" rx="21" ry="21" fill="#fff" stroke="#4a2810" stroke-width="3.5"/>
+          <ellipse cx="130" cy="94" rx="21" ry="21" fill="#fff" stroke="#4a2810" stroke-width="3.5"/>
+          <circle cx="92" cy="95" r="10.5" fill="#231815"/><circle cx="128" cy="95" r="10.5" fill="#231815"/>
+          <polygon points="110,103 102,116 118,116" fill="#fbbf24" stroke="#4a2810" stroke-width="3.5"/>
+          <ellipse cx="110" cy="54" rx="58" ry="13" fill="#22c55e" stroke="#14532d" stroke-width="4.5"/>
+          <path d="M74 52 C78 24,142 24,146 52 Z" fill="#16a34a" stroke="#14532d" stroke-width="4.5"/>
+        </svg>
+      </div>
+      <button id="playBtn" type="button">▶ Tap to Play</button>
     </div>
   </div>
 </div>
@@ -468,6 +648,10 @@
 <script>
 (function(){
   "use strict";
+  /* Register verified studio Hoot voice clips present in assets/voice/ so standalone & iframe both speak full lines */
+  window.HOOT_HAVE = window.HOOT_HAVE || {};
+  ["hoot-fnd-intro","hoot-fnd-idle","hoot-fnd-win","hoot-peek-intro","hoot-peek-idle","hoot-peek-night","hoot-peek-surprise","hoot-peek-empty","hoot-peek-win","hoot-peek-bear","hoot-peek-bunny","hoot-peek-fox","hoot-peek-frog","hoot-peek-hedgehog","hoot-peek-squirrel","hoot-win-yay","hoot-win-star","hoot-ready-go","hoot-great-job","hoot-amazing","hoot-super","hoot-yay-2","hoot-look-closely","hoot-try-again","hoot-almost"].forEach(function(k){ window.HOOT_HAVE[k]=1; });
+
   var TARGETS = [
     { id:"butterfly", emo:"🦋", word:"word-butterflies.mp3", single:"word-butterfly.mp3" },
     { id:"flower",    emo:"🌸", word:"word-flower.mp3",      single:"word-flower.mp3" },
@@ -480,12 +664,43 @@
     { id:"frog",      emo:"🐸", word:"word-frog.mp3",        single:"word-frog.mp3" },
     { id:"turtle",    emo:"🐢", word:"word-turtle.mp3",      single:"word-turtle.mp3" }
   ];
-  var NUM_CLIPS = ["", "name-number-1.mp3", "name-number-2.mp3", "name-number-3.mp3", "name-number-4.mp3"];
+  var NUM_CLIPS = ["", "name-number-1.mp3", "name-number-2.mp3", "name-number-3.mp3", "name-number-4.mp3", "name-number-5.mp3"];
   var PRAISE = ["hoot-great-job.mp3","hoot-amazing.mp3","hoot-super.mp3","hoot-yay-2.mp3"];
 
-  /* Age-adaptive: Riley (kidb, age 2) starts in Big Easy Hunt with 2 matches + 3 distractors! */
+  /* Four growth stages. kidb starts at Little; everyone else starts at Young unless ?stage= is set. */
   var IS_RILEY = false;
-  try{ IS_RILEY = new URLSearchParams(window.location.search || "").get("kid") === "kidb"; }catch(e){}
+  function profileStage(isLittle){
+    if(isLittle) return 1;
+    try{
+      var kid = (new URLSearchParams(location.search || "")).get("kid") || "";
+      if(!kid && window.parent && window.parent.__llNameKey) kid = window.parent.__llNameKey() || "";
+      if(kid === "kidb") return 1;
+      if(kid === "kidc") return 4;
+      var band = "";
+      if(window.parent && window.parent.__llShell && window.parent.__llShell.state && window.parent.__llShell.state.profile){
+        band = "";
+      }
+      if(window.parent && window.parent.__llIsLittleKid && !window.parent.__llIsLittleKid()) return 3;
+    }catch(e){}
+    return 2;
+  }
+  var STAGE = 2;
+  try{
+    var qs = new URLSearchParams(window.location.search || "");
+    IS_RILEY = qs.get("kid") === "kidb";
+    var stageQ = parseInt(qs.get("stage") || "", 10);
+    if(stageQ >= 1 && stageQ <= 4) STAGE = stageQ;
+    else STAGE = profileStage(IS_RILEY);
+  }catch(e){}
+  var STAGE_CFG = {
+    1: { goal:2, distractors:2, easy:true, size:"clamp(92px, 18vw, 128px)" },
+    2: { goal:3, distractors:3, easy:true, size:"clamp(80px, 14vw, 112px)" },
+    3: { goal:3, distractors:7, easy:false, size:"clamp(74px, 12vw, 102px)" },
+    4: { goal:5, distractors:8, easy:false, size:"clamp(68px, 10vw, 92px)" }
+  };
+  var winsAtStage = 0;
+  var glowTimer = null;
+  var started = false;
 
   var stage = document.getElementById("stage");
   var garden = document.getElementById("garden");
@@ -498,13 +713,13 @@
   var starBank = document.getElementById("starBank");
   var hootDetective = document.getElementById("hootDetective");
   var modeTreasureBtn = document.getElementById("modeTreasureBtn");
-  var modeEasyBtn = document.getElementById("modeEasyBtn");
+  var modeEasyBtn = null;
   var soundBtn = document.getElementById("soundBtn");
   var winOverlay = document.getElementById("winOverlay");
   var winIcons = document.getElementById("winIcons");
   var againBtn = document.getElementById("againBtn");
 
-  var difficulty = IS_RILEY ? "easy" : "normal";
+  var difficulty = (STAGE <= 2) ? "easy" : "normal";
   var roundIdx = 0;
   var curTarget = TARGETS[0];
   var goalCount = 3;
@@ -765,7 +980,7 @@
             sayClips(["ask-can-you-find.mp3", curTarget.word], true);
           }
         }
-      }, 9000);
+      }, 9500);
     }
   }
 
@@ -786,16 +1001,36 @@
   }
 
   function buildPositions(total){
-    /* Clean non-overlapping grid-jitter slots across the garden */
-    var narrow = window.innerWidth < 620;
-    var cols = narrow ? (total <= 6 ? 2 : 3) : (total <= 6 ? 3 : 5);
-    var rows = Math.ceil(total / cols);
+    /* Responsive pixel-verified grid so items NEVER overlap or clip on any viewport (iPad/iPhone P/L). */
+    var gr = garden.getBoundingClientRect();
+    var gwFull = Math.max(260, gr.width || window.innerWidth);
+    var ghFull = Math.max(150, gr.height || (window.innerHeight - 170));
+    /* Keep the corner magnifying glass clear of every treasure: reserve a strip beside it (wide screens) or below (tall screens). */
+    var reserve = 92;
+    var gw = gwFull, gh = ghFull;
+    if(gwFull > ghFull * 1.3) gw = gwFull - reserve; else gh = ghFull - reserve;
+    var best = null;
+    for(var cols = 2; cols <= Math.min(total, 7); cols++){
+      var rows = Math.ceil(total / cols);
+      var cellW = (gw - 28) / cols;
+      var cellH = (gh - 20) / rows;
+      var fit = Math.min(cellW - 14, cellH - 14);
+      if(!best || fit > best.fit) best = { cols: cols, rows: rows, cellW: cellW, cellH: cellH, fit: fit };
+    }
+    var minSz = STAGE === 1 ? 64 : 56;
+    var maxSz = STAGE === 1 ? 104 : (STAGE === 2 ? 92 : 82);
+    var itemPx = Math.round(Math.max(minSz, Math.min(maxSz, best.fit)));
+    var cols = best.cols, rows = best.rows;
+    var padX = Math.max(itemPx * 0.56 + 6, (gw - cols * best.cellW) * 0.5 + best.cellW * 0.5);
+    var usableW = Math.max(1, gw - padX * 2);
+    var padY = Math.max(itemPx * 0.56 + 6, (gh - rows * best.cellH) * 0.5 + best.cellH * 0.5);
+    var usableH = Math.max(1, gh - padY * 2);
     var slots = [];
     for(var r = 0; r < rows; r++){
       for(var c = 0; c < cols; c++){
-        var x = 16 + (c + 0.5) * (68 / cols) + (Math.random() - 0.5) * (narrow ? 3 : 5);
-        var y = 16 + (r + 0.5) * (66 / rows) + (Math.random() - 0.5) * (narrow ? 3 : 6);
-        slots.push({ x: Math.max(15, Math.min(85, x)), y: Math.max(15, Math.min(80, y)) });
+        var px = cols === 1 ? gw * 0.5 : padX + (c / (cols - 1)) * usableW;
+        var py = rows === 1 ? gh * 0.5 : padY + (r / (rows - 1)) * usableH;
+        slots.push({ x: (px / gwFull) * 100, y: (py / ghFull) * 100, size: itemPx });
       }
     }
     return slots.sort(function(){ return Math.random() - 0.5; }).slice(0, total);
@@ -806,13 +1041,18 @@
     clearIdle();
     idleVoiceReminded = false;
     winOverlay.hidden = true;
+    stage.classList.remove("won-on");
     curTarget = TARGETS[roundIdx % TARGETS.length];
-    goalCount = (IS_RILEY && difficulty === "easy") ? 2 : 3;
+    var cfg = STAGE_CFG[STAGE] || STAGE_CFG[2];
+    goalCount = (difficulty === "easy") ? Math.min(cfg.goal, STAGE === 1 ? 2 : 3) : cfg.goal;
+    if(STAGE === 1) goalCount = 2;
     foundCount = 0;
 
     garden.querySelectorAll(".item-btn").forEach(function(el){ el.remove(); });
 
-    var distractorCount = difficulty === "easy" ? 3 : 7;
+    var distractorCount = (difficulty === "easy") ? Math.max(2, cfg.distractors) : cfg.distractors;
+    if(STAGE === 1) distractorCount = 2;
+    if(STAGE === 2 && difficulty === "easy") distractorCount = 3;
     var others = TARGETS.filter(function(t){ return t.id !== curTarget.id; })
                         .sort(function(){ return Math.random() - 0.5; });
     var items = [];
@@ -829,6 +1069,9 @@
       b.dataset.id = it.t.id;
       b.style.left = coords[idx].x + "%";
       b.style.top = coords[idx].y + "%";
+      b.style.width = coords[idx].size + "px";
+      b.style.height = coords[idx].size + "px";
+      b.style.fontSize = Math.round(coords[idx].size * 0.56) + "px";
       b.style.animationDelay = (-idx * 0.45) + "s";
       b.setAttribute("aria-label", it.t.id);
       b.textContent = it.t.emo;
@@ -864,11 +1107,21 @@
         var icons = [];
         for(var k = 0; k < goalCount; k++) icons.push(curTarget.emo);
         winIcons.textContent = icons.join(" ");
+        var winMsg = document.getElementById("winMessage");
+        if(winMsg) winMsg.textContent = "You found every " + curTarget.id + "!";
+        var ws = document.getElementById("winStars");
+        if(ws) ws.textContent = Array(Math.max(1, stars)).fill("⭐").join(" ");
         var winClip = resolveClip("hoot-fnd-win", PRAISE[roundIdx % PRAISE.length]);
         sayClips([numClip, winClip], true);
         var tok = ++roundTok;
+        winsAtStage++;
         afterVoice(function(){
-          if(!dead && tok === roundTok) winOverlay.hidden = false;
+          if(!dead && tok === roundTok){
+            stage.classList.add("won-on");
+            winOverlay.hidden = false;
+            var nextBtn = document.getElementById("nextStageBtn");
+            if(nextBtn) nextBtn.hidden = !(winsAtStage >= 3 && STAGE < 4);
+          }
         }, 900, 3200);
       } else {
         sayClips([numClip, PRAISE[(roundIdx + foundCount) % PRAISE.length]], true);
@@ -878,6 +1131,19 @@
       btn.classList.remove("wiggle"); void btn.offsetWidth; btn.classList.add("wiggle");
       playTone(175, 0.16);
       sayClips(["hoot-look-closely.mp3"], true);
+      if(glowTimer) clearTimeout(glowTimer);
+      glowTimer = setTimeout(function(){
+        var next = garden.querySelector('.item-btn[data-match="1"]:not(.found)');
+        if(next){
+          next.classList.add("goal-glow");
+          if(!next.querySelector(".hand-cue")){
+            var h = document.createElement("span");
+            h.className = "hand-cue";
+            h.textContent = "👆";
+            next.appendChild(h);
+          }
+        }
+      }, 900);
       armIdle();
     }
   }
@@ -928,25 +1194,12 @@
   magGlass.addEventListener("pointerup", stopDrag);
   magGlass.addEventListener("pointercancel", stopDrag);
 
-  function syncModeButtons(){
-    var isEasy = difficulty === "easy";
-    modeEasyBtn.classList.toggle("active", isEasy);
-    modeEasyBtn.setAttribute("aria-pressed", String(isEasy));
-    modeTreasureBtn.classList.toggle("active", !isEasy);
-    modeTreasureBtn.setAttribute("aria-pressed", String(!isEasy));
-  }
-
   modeTreasureBtn.addEventListener("click", function(){
     unlockAudioOnce();
-    difficulty = "normal";
-    syncModeButtons();
-    startRound(false);
-  });
-  modeEasyBtn.addEventListener("click", function(){
-    unlockAudioOnce();
-    difficulty = "easy";
-    syncModeButtons();
-    startRound(false);
+    playMode = "find";
+    difficulty = (STAGE <= 2) ? "easy" : "normal";
+    setPlayMode("find");
+    if(started) startRound(false);
   });
   soundBtn.addEventListener("click", function(){
     muted = !muted;
@@ -962,8 +1215,65 @@
   });
   againBtn.addEventListener("click", function(){
     unlockAudioOnce();
+    stars = 0;
+    starCountEl.textContent = "0";
+    peekTok++;
+    winOverlay.hidden = true;
     roundIdx++;
-    startRound(false);
+    startCurrent(false);
+  });
+  function goHomeNow(){
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({hootGameNav:"homeschooling-app-mockup"}, "*");
+        return;
+      }
+    }catch(e){}
+    location.href = "index.html";
+  }
+  document.getElementById("playHomeBtn").addEventListener("click", function(){
+    unlockAudioOnce();
+    goHomeNow();
+  });
+  document.getElementById("winHomeBtn").addEventListener("click", function(){
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({hootGameNav:"homeschooling-app-mockup"}, "*");
+        return;
+      }
+    }catch(e){}
+    location.href = "index.html";
+  });
+  document.getElementById("nextStageBtn").addEventListener("click", function(){
+    if(STAGE < 4) STAGE++;
+    winsAtStage = 0;
+    difficulty = STAGE <= 2 ? "easy" : "normal";
+    syncModeButtons();
+    stars = 0;
+    starCountEl.textContent = "0";
+    startCurrent(false);
+  });
+  function syncStageButtons(){
+    document.querySelectorAll(".stage-btn").forEach(function(b){
+      b.classList.toggle("on", Number(b.getAttribute("data-stage")) === STAGE);
+    });
+  }
+  document.querySelectorAll(".stage-btn").forEach(function(b){
+    b.addEventListener("click", function(){
+      STAGE = Number(b.getAttribute("data-stage")) || 2;
+      difficulty = STAGE <= 2 ? "easy" : "normal";
+      winsAtStage = 0;
+      syncStageButtons();
+      syncModeButtons();
+      playTone(520, 0.12);
+    });
+  });
+  document.getElementById("playBtn").addEventListener("click", function(){
+    unlockAudioOnce();
+    started = true;
+    document.getElementById("startOverlay").hidden = true;
+    playTone(640, 0.16);
+    startCurrent(true);
   });
 
   window.addEventListener("pagehide", function(){
@@ -975,20 +1285,331 @@
     if(document.hidden) clearVoice();
   });
 
-  syncModeButtons();
-  startRound(true);
+  /* ===== Peek-a-boo modes: sunny forest, night flashlight, surprise toy box ===== */
+  function wrapSvg(inner){ return '<svg viewBox="0 0 120 120" aria-hidden="true">' + inner + '</svg>'; }
+  var FRIENDS = [
+    { id:"bear", name:"Bear", fx:"🍯", color:"#a06a3b",
+      svg: wrapSvg('<circle cx="32" cy="34" r="14" fill="#8a5a2b" stroke="#17324f" stroke-width="3.5"/><circle cx="88" cy="34" r="14" fill="#8a5a2b" stroke="#17324f" stroke-width="3.5"/><circle cx="32" cy="34" r="6" fill="#e5b173"/><circle cx="88" cy="34" r="6" fill="#e5b173"/><circle cx="60" cy="66" r="37" fill="#a06a3b" stroke="#17324f" stroke-width="4"/><ellipse cx="60" cy="77" rx="18" ry="14" fill="#f7deb0" stroke="#17324f" stroke-width="2.5"/><circle cx="46" cy="58" r="5" fill="#17324f"/><circle cx="74" cy="58" r="5" fill="#17324f"/><circle cx="48" cy="56" r="1.8" fill="#fff"/><circle cx="76" cy="56" r="1.8" fill="#fff"/><ellipse cx="60" cy="71" rx="7.5" ry="5.5" fill="#3a200d"/><path d="M60 76 q0 6 -7 6 M60 76 q0 6 7 6" stroke="#3a200d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="72" r="5.5" fill="#ff9ebb" opacity=".75"/><circle cx="86" cy="72" r="5.5" fill="#ff9ebb" opacity=".75"/>') },
+    { id:"bunny", name:"Bunny", fx:"🥕", color:"#ff8fab",
+      svg: wrapSvg('<ellipse cx="42" cy="25" rx="10" ry="23" fill="#fffdf8" stroke="#17324f" stroke-width="3.5"/><ellipse cx="42" cy="27" rx="4.6" ry="14" fill="#ff9ebb"/><ellipse cx="78" cy="25" rx="10" ry="23" fill="#fffdf8" stroke="#17324f" stroke-width="3.5"/><ellipse cx="78" cy="27" rx="4.6" ry="14" fill="#ff9ebb"/><circle cx="60" cy="76" r="34" fill="#fffdf8" stroke="#17324f" stroke-width="4"/><circle cx="47" cy="70" r="4.8" fill="#17324f"/><circle cx="73" cy="70" r="4.8" fill="#17324f"/><ellipse cx="60" cy="80" rx="5.5" ry="4.2" fill="#ff5d8f"/><path d="M60 84 q0 5 -5 5 M60 84 q0 5 5 5" stroke="#17324f" stroke-width="2.8" fill="none" stroke-linecap="round"/><rect x="55" y="90" width="10" height="8" rx="2" fill="#fff" stroke="#17324f" stroke-width="2"/><circle cx="36" cy="82" r="6" fill="#ffb3c6"/><circle cx="84" cy="82" r="6" fill="#ffb3c6"/>') },
+    { id:"fox", name:"Fox", fx:"✨", color:"#f97316",
+      svg: wrapSvg('<path d="M26 52 L18 14 L50 32 Z" fill="#f97316" stroke="#17324f" stroke-width="3.8" stroke-linejoin="round"/><path d="M94 52 L102 14 L70 32 Z" fill="#f97316" stroke="#17324f" stroke-width="3.8" stroke-linejoin="round"/><path d="M29 44 L26 26 L42 36 Z" fill="#fed7aa"/><path d="M91 44 L94 26 L78 36 Z" fill="#fed7aa"/><circle cx="60" cy="66" r="36" fill="#fb923c" stroke="#17324f" stroke-width="4"/><path d="M34 80 q26 26 52 0 q-6 22 -26 22 q-20 0 -26 -22 Z" fill="#fffdf8"/><circle cx="46" cy="60" r="4.8" fill="#17324f"/><circle cx="74" cy="60" r="4.8" fill="#17324f"/><ellipse cx="60" cy="78" rx="7" ry="5.5" fill="#17324f"/>') },
+    { id:"frog", name:"Frog", fx:"💦", color:"#4ade80",
+      svg: wrapSvg('<circle cx="38" cy="36" r="14" fill="#4cc95a" stroke="#17324f" stroke-width="3.5"/><circle cx="82" cy="36" r="14" fill="#4cc95a" stroke="#17324f" stroke-width="3.5"/><circle cx="38" cy="36" r="8.5" fill="#fff" stroke="#17324f" stroke-width="2.5"/><circle cx="82" cy="36" r="8.5" fill="#fff" stroke="#17324f" stroke-width="2.5"/><circle cx="38" cy="36" r="4.5" fill="#17324f"/><circle cx="82" cy="36" r="4.5" fill="#17324f"/><ellipse cx="60" cy="76" rx="39" ry="31" fill="#57cc62" stroke="#17324f" stroke-width="4"/><ellipse cx="60" cy="88" rx="22" ry="15" fill="#dcfce7"/><path d="M38 72 q22 16 44 0" stroke="#17324f" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="31" cy="79" r="6" fill="#ff8fab"/><circle cx="89" cy="79" r="6" fill="#ff8fab"/>') },
+    { id:"hedgehog", name:"Hedgehog", fx:"🍓", color:"#b07b42",
+      svg: wrapSvg('<path d="M16 74 L10 52 L28 46 L26 26 L46 32 L60 16 L74 32 L94 26 L92 46 L110 52 L104 74 Z" fill="#7c4f2b" stroke="#17324f" stroke-width="3.8" stroke-linejoin="round"/><ellipse cx="60" cy="74" rx="34" ry="27" fill="#f3d5a5" stroke="#17324f" stroke-width="4"/><circle cx="47" cy="68" r="4.8" fill="#17324f"/><circle cx="73" cy="68" r="4.8" fill="#17324f"/><circle cx="49" cy="66" r="1.6" fill="#fff"/><circle cx="75" cy="66" r="1.6" fill="#fff"/><ellipse cx="60" cy="78" rx="6.5" ry="5" fill="#17324f"/><circle cx="35" cy="78" r="5.5" fill="#ff9ebb" opacity=".8"/><circle cx="85" cy="78" r="5.5" fill="#ff9ebb" opacity=".8"/>') },
+    { id:"squirrel", name:"Squirrel", fx:"🌰", color:"#ec9042",
+      svg: wrapSvg('<path d="M84 96 q32 -6 28 -38 q-2 -24 -26 -30 q10 16 2 28 q10 22 -4 40 Z" fill="#c96a2b" stroke="#17324f" stroke-width="3.8"/><path d="M36 38 L28 12 L52 24 Z" fill="#e08238" stroke="#17324f" stroke-width="3.5"/><path d="M78 38 L86 12 L62 24 Z" fill="#e08238" stroke="#17324f" stroke-width="3.5"/><circle cx="57" cy="63" r="31" fill="#ec9042" stroke="#17324f" stroke-width="4"/><ellipse cx="57" cy="77" rx="17" ry="18" fill="#fef0d5"/><circle cx="46" cy="56" r="4.6" fill="#17324f"/><circle cx="68" cy="56" r="4.6" fill="#17324f"/><ellipse cx="57" cy="65" rx="5.5" ry="4" fill="#6b3410"/><ellipse cx="57" cy="95" rx="10" ry="12" fill="#8b5a2b" stroke="#17324f" stroke-width="3"/>') }
+  ];
+  var ALL_PROPS = [
+    { id:"bush", name:"Berry Bush", x:20, y:30, mx:26, my:24,
+      svg: wrapSvg('<circle cx="34" cy="76" r="24" fill="#3ec456" stroke="#17324f" stroke-width="4"/><circle cx="86" cy="76" r="24" fill="#2ea043" stroke="#17324f" stroke-width="4"/><circle cx="60" cy="64" r="32" fill="#55cf64" stroke="#17324f" stroke-width="4"/><circle cx="38" cy="68" r="6" fill="#ff5d52" stroke="#17324f" stroke-width="2.5"/><circle cx="78" cy="74" r="6" fill="#ff5d52" stroke="#17324f" stroke-width="2.5"/><circle cx="60" cy="48" r="6" fill="#ffc93c" stroke="#17324f" stroke-width="2.5"/>') },
+    { id:"tent", name:"Cozy Tent", x:50, y:30, mx:74, my:24,
+      svg: wrapSvg('<path d="M10 102 L60 18 L110 102 Z" fill="#ffd23f" stroke="#17324f" stroke-width="4" stroke-linejoin="round"/><path d="M60 18 L84 102 L110 102 Z" fill="#ff7aa2" stroke="#17324f" stroke-width="4" stroke-linejoin="round"/><path d="M44 102 L60 56 L76 102 Z" fill="#24324a" stroke="#17324f" stroke-width="4" stroke-linejoin="round"/><path d="M60 10 v12 M60 10 l18 6 -18 6 Z" fill="#4ade80" stroke="#17324f" stroke-width="2.8" stroke-linejoin="round"/>') },
+    { id:"mushroom", name:"Toadstool House", x:80, y:30, mx:26, my:48,
+      svg: wrapSvg('<path d="M42 64 L78 64 L82 102 Q60 108 38 102 Z" fill="#fff4d8" stroke="#17324f" stroke-width="4"/><path d="M10 66 C12 24 42 16 60 16 C78 16 108 24 110 66 Z" fill="#ff5d52" stroke="#17324f" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="40" r="9.5" fill="#fffdf8"/><circle cx="78" cy="36" r="8.5" fill="#fffdf8"/><circle cx="60" cy="54" r="6" fill="#fffdf8"/><path d="M51 102 V80 A9 9 0 0 1 69 80 V102 Z" fill="#8b5a2b" stroke="#17324f" stroke-width="3.2"/>') },
+    { id:"log", name:"Hollow Log", x:20, y:62, mx:74, my:48,
+      svg: wrapSvg('<rect x="12" y="50" width="94" height="44" rx="20" fill="#a06a3b" stroke="#17324f" stroke-width="4"/><ellipse cx="28" cy="72" rx="16" ry="22" fill="#4a2e12" stroke="#17324f" stroke-width="4"/><ellipse cx="28" cy="72" rx="9" ry="13" fill="#231407"/><path d="M52 64 h38 M58 78 h28" stroke="#784b22" stroke-width="4" stroke-linecap="round"/><path d="M72 50 q4 -17 15 -17 q11 0 15 17 Z" fill="#ff5d52" stroke="#17324f" stroke-width="3"/><circle cx="83" cy="42" r="3" fill="#fff"/>') },
+    { id:"flowers", name:"Flower Mound", x:50, y:62, mx:26, my:72,
+      svg: wrapSvg('<path d="M12 102 Q60 66 108 102 Z" fill="#4ade80" stroke="#17324f" stroke-width="4"/><path d="M34 88 V54 M60 86 V42 M86 88 V56" stroke="#15803d" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="48" r="14" fill="#ff7aa2" stroke="#17324f" stroke-width="3.2"/><circle cx="34" cy="48" r="6" fill="#ffd23f"/><circle cx="60" cy="34" r="16" fill="#c084fc" stroke="#17324f" stroke-width="3.2"/><circle cx="60" cy="34" r="7" fill="#ffd23f"/><circle cx="86" cy="50" r="14" fill="#38bdf8" stroke="#17324f" stroke-width="3.2"/><circle cx="86" cy="50" r="6" fill="#ffd23f"/>') },
+    { id:"trunk", name:"Hollow Oak", x:80, y:62, mx:74, my:72,
+      svg: wrapSvg('<path d="M34 108 L40 36 Q42 16 60 14 Q78 16 80 36 L86 108 Z" fill="#8b5a2b" stroke="#17324f" stroke-width="4"/><circle cx="32" cy="28" r="18" fill="#3ec456" stroke="#17324f" stroke-width="3.8"/><circle cx="88" cy="24" r="19" fill="#2ea043" stroke="#17324f" stroke-width="3.8"/><circle cx="60" cy="18" r="18" fill="#55cf64" stroke="#17324f" stroke-width="3.8"/><ellipse cx="60" cy="70" rx="16" ry="20" fill="#2b1908" stroke="#17324f" stroke-width="3.5"/>') }
+  ];
+  var playMode = "find";
+  try {
+    var modeQ = (new URLSearchParams(location.search || "")).get("mode") || "";
+    if(modeQ === "peek" || modeQ === "hide") playMode = "peek";
+    else if(modeQ === "night") playMode = "night";
+    else if(modeQ === "surprise" || modeQ === "toybox") playMode = "surprise";
+  } catch(e) {}
+  var peekGoal = 3, peekProps = ALL_PROPS.slice(0, 3);
+  var peekQueue = [], peekTarget = null, peekFound = [], peekMap = {}, peekLock = false, peekTok = 0;
+  var peekWorld = document.getElementById("peekWorld");
+  var peekClearing = document.getElementById("peekClearing");
+  var grassBlanket = document.getElementById("grassBlanket");
+  var wantedIcon = document.getElementById("wantedIcon");
+  function isPeekMode(){ return playMode === "peek" || playMode === "night" || playMode === "surprise"; }
+  function applyPeekStage(){
+    if(STAGE === 1){ peekGoal = 3; peekProps = ALL_PROPS.slice(0, 3); }
+    else if(STAGE === 2){ peekGoal = 4; peekProps = ALL_PROPS.slice(0, 5); }
+    else if(STAGE === 3){ peekGoal = 5; peekProps = ALL_PROPS.slice(0, 5); }
+    else { peekGoal = 6; peekProps = ALL_PROPS.slice(0, 6); }
+  }
+  function shufflePeek(a){
+    a = a.slice();
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function syncModeButtons(){
+    var map = { find: modeTreasureBtn, peek: document.getElementById("modePeekBtn"), night: document.getElementById("modeNightBtn"), surprise: document.getElementById("modeToyBtn") };
+    Object.keys(map).forEach(function(k){
+      if(!map[k]) return;
+      var on = (k === "find") ? playMode === "find" : k === playMode;
+      map[k].classList.toggle("active", on);
+      map[k].setAttribute("aria-pressed", String(on));
+    });
+  }
+  function setPlayMode(next){
+    playMode = next;
+    stage.classList.toggle("peek-on", isPeekMode());
+    stage.classList.toggle("night-mode", playMode === "night");
+    peekWorld.hidden = !isPeekMode();
+    document.getElementById("targetPill").hidden = isPeekMode();
+    syncModeButtons();
+  }
+  function layoutPeekProps(){
+    var portrait = window.innerHeight > window.innerWidth;
+    peekClearing.querySelectorAll(".forest-prop").forEach(function(btn){
+      var pr = peekProps.filter(function(p){ return p.id === btn.getAttribute("data-prop"); })[0];
+      if(!pr) return;
+      btn.style.left = (portrait ? pr.mx : pr.x) + "%";
+      btn.style.top = (portrait ? pr.my : pr.y) + "%";
+    });
+  }
+  function renderBlanket(){
+    grassBlanket.hidden = false;
+    grassBlanket.innerHTML = "";
+    for(var i=0;i<peekGoal;i++){
+      var slot = document.createElement("div");
+      var f = peekFound[i];
+      slot.className = "blanket-guest" + (f ? " seated" : "");
+      if(f) slot.innerHTML = f.svg;
+      grassBlanket.appendChild(slot);
+    }
+  }
+  function targetPropBtn(){
+    var btns = peekClearing.querySelectorAll(".forest-prop");
+    for(var i=0;i<btns.length;i++){
+      var f = peekMap[btns[i].getAttribute("data-prop")];
+      if(f && peekTarget && f.id === peekTarget.id) return btns[i];
+    }
+    return null;
+  }
+  function speakPeek(isFirst){
+    if(playMode === "surprise"){
+      sayClips([resolveClip("hoot-peek-surprise", "hoot-ready-go")], true);
+      return;
+    }
+    if(!peekTarget) return;
+    var where = "peek-where-" + peekTarget.id + ".mp3";
+    var firstOfSession = (peekFound.length === 0);
+    if(playMode === "night" && firstOfSession && hasHootClip("hoot-peek-night")){
+      /* Night mode opens with the flashlight line so the spoken help matches the dark screen. */
+      sayClips(["hoot-peek-night.mp3", where], true);
+    } else if(isFirst && playMode === "peek"){
+      var intro = resolveClip("hoot-peek-intro", null);
+      sayClips(intro ? [intro, where] : [where], true);
+    } else {
+      sayClips([where], true);
+    }
+  }
+  var peekIdleTimer = null;
+  function clearPeekIdle(){
+    if(peekIdleTimer){ clearTimeout(peekIdleTimer); peekIdleTimer = null; }
+    peekClearing.querySelectorAll(".nudge-glow").forEach(function(b){ b.classList.remove("nudge-glow"); });
+    peekClearing.querySelectorAll(".nudge-hand").forEach(function(h){ h.remove(); });
+  }
+  function armPeekIdle(){
+    clearPeekIdle();
+    if(dead || peekWon) return;
+    var tok = peekTok;
+    peekIdleTimer = setTimeout(function(){
+      if(dead || peekWon || tok !== peekTok) return;
+      var btn = null;
+      if(playMode === "surprise"){
+        peekClearing.querySelectorAll(".forest-prop").forEach(function(b){ if(!btn && b.dataset.found !== "1") btn = b; });
+      } else {
+        btn = targetPropBtn();
+      }
+      if(btn){
+        btn.classList.add("nudge-glow");
+        if(!btn.querySelector(".nudge-hand")){
+          var h = document.createElement("span");
+          h.className = "nudge-hand"; h.textContent = "\ud83d\udc46"; btn.appendChild(h);
+        }
+      }
+      if(!vPlaying && !vQueue.length && hasHootClip("hoot-peek-idle")) sayClips(["hoot-peek-idle.mp3"], true);
+    }, 9500);
+  }
+  function buildPeekRound(isFirst){
+    applyPeekStage();
+    peekLock = false;
+    peekTok++;
+    winOverlay.hidden = true;
+    setPlayMode(playMode);
+    var map = {};
+    if(playMode === "surprise"){
+      var sh = shufflePeek(FRIENDS);
+      peekProps.forEach(function(pr, idx){ map[pr.id] = sh[idx % sh.length]; });
+      grassBlanket.hidden = false;
+      peekTarget = null;
+      wantedIcon.innerHTML = '<span style="font-size:32px">🎉</span>';
+    } else {
+      var rem = peekQueue.filter(function(f){ return peekFound.indexOf(f) < 0; });
+      peekTarget = rem[0] || FRIENDS[0];
+      var hide = peekProps[Math.floor(Math.random() * peekProps.length)];
+      peekProps.forEach(function(pr){ map[pr.id] = pr.id === hide.id ? peekTarget : null; });
+      wantedIcon.innerHTML = peekTarget.svg;
+      targetIcon.innerHTML = peekTarget.svg;
+    }
+    peekMap = map;
+    peekClearing.innerHTML = "";
+    peekProps.forEach(function(pr){
+      var hider = map[pr.id] || null;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "forest-prop" + (hider ? " has-hider" : "");
+      btn.setAttribute("data-prop", pr.id);
+      btn.setAttribute("aria-label", pr.name);
+      btn.dataset.found = "";
+      btn.innerHTML = '<div class="prop-shadow"></div><div class="prop-hider">' + (hider ? hider.svg : "") + '</div><div class="prop-front">' + pr.svg + '</div><div class="night-eyes" aria-hidden="true"><span></span><span></span></div>';
+      btn.addEventListener("click", function(){ onPeekTap(btn, pr); });
+      peekClearing.appendChild(btn);
+    });
+    layoutPeekProps();
+    renderBlanket();
+    speakPeek(isFirst);
+    armPeekIdle();
+    if(playMode !== "surprise"){
+      setTimeout(function(){
+        var tb = targetPropBtn();
+        if(tb){ tb.classList.add("peeking-tease"); }
+      }, STAGE === 1 ? 900 : 1200);
+    }
+  }
+  var peekWon = false;
+  function showPeekWin(){
+    if(peekWon) return;
+    peekWon = true;
+    peekLock = true;
+    showerConfetti();
+    winIcons.innerHTML = peekFound.map(function(f){ return f.svg; }).join("");
+    var peekMsg = document.getElementById("winMessage");
+    if(peekMsg) peekMsg.textContent = playMode === "surprise" ? "You found the toy-box surprises!" : "You found every hiding friend!";
+    var ws = document.getElementById("winStars");
+    if(ws) ws.textContent = Array(Math.max(1, stars)).fill("⭐").join(" ");
+    stage.classList.add("won-on");
+    winOverlay.hidden = false;
+    winsAtStage++;
+    var nextBtn = document.getElementById("nextStageBtn");
+    if(nextBtn) nextBtn.hidden = !(winsAtStage >= 3 && STAGE < 4);
+    /* Toybox ending shows surprises, so Hoot cheers with the generic win line (the picnic line is for the forest modes). */
+    sayClips([playMode === "surprise" ? "hoot-win-yay.mp3" : resolveClip("hoot-peek-win", "hoot-win-yay")], true);
+  }
+  function onPeekTap(btn, pr){
+    if(peekLock || peekWon || winOverlay.hidden === false) return;
+    unlockAudioOnce();
+    playTone(420, 0.1);
+    clearPeekIdle();
+    var hider = peekMap[pr.id];
+    btn.classList.remove("rustling"); void btn.offsetWidth; btn.classList.add("rustling");
+    if(playMode === "surprise"){
+      if(!hider) return;
+      btn.classList.add("revealed");
+      if(btn.dataset.found !== "1"){
+        btn.dataset.found = "1";
+        peekFound.push(hider);
+        addStar(1);
+        renderBlanket();
+        sayClips([hasHootClip("hoot-peek-" + hider.id) ? ("hoot-peek-" + hider.id + ".mp3") : ("word-" + hider.id + ".mp3")], true);
+        armPeekIdle();
+      }
+      setTimeout(function(){ btn.classList.remove("revealed"); }, 1400);
+      if(peekFound.length >= Math.min(peekGoal, peekProps.length)){
+        peekLock = true;
+        var winTok = peekTok;
+        afterVoice(function(){ if(winTok === peekTok) showPeekWin(); }, 800, 3200);
+      }
+      return;
+    }
+    if(!hider || !peekTarget || hider.id !== peekTarget.id){
+      peekLock = true;
+      playTone(180, 0.14);
+      sayClips([resolveClip("hoot-peek-empty", "hoot-look-closely")], true);
+      setTimeout(function(){
+        peekLock = false;
+        var tb = targetPropBtn();
+        if(tb){
+          tb.classList.add("nudge-glow");
+          if(!tb.querySelector(".nudge-hand")){
+            var h = document.createElement("span");
+            h.className = "nudge-hand"; h.textContent = "👆"; tb.appendChild(h);
+          }
+        }
+      }, 900);
+      return;
+    }
+    peekLock = true;
+    clearPeekIdle();
+    btn.classList.add("revealed");
+    addStar(1);
+    cheerHoot();
+    peekFound.push(peekTarget);
+    renderBlanket();
+    sayClips([hasHootClip("hoot-peek-" + peekTarget.id) ? ("hoot-peek-" + peekTarget.id + ".mp3") : "hoot-amazing.mp3"], true);
+    var tok = peekTok;
+    afterVoice(function(){
+      if(tok !== peekTok) return;
+      peekLock = false;
+      if(peekFound.length >= peekGoal) showPeekWin();
+      else buildPeekRound(false);
+    }, 1000, 3400);
+  }
+  function startPeekSession(isFirst){
+    applyPeekStage();
+    peekFound = [];
+    peekWon = false;
+    peekLock = false;
+    stage.classList.remove("won-on");
+    peekQueue = shufflePeek(FRIENDS).slice(0, peekGoal);
+    stars = 0;
+    starCountEl.textContent = "0";
+    buildPeekRound(isFirst);
+  }
+  function startCurrent(isFirst){
+    if(isPeekMode()) startPeekSession(isFirst);
+    else startRound(isFirst);
+  }
+  document.getElementById("modePeekBtn").addEventListener("click", function(){
+    unlockAudioOnce(); playMode = "peek"; if(started) startPeekSession(false);
+    else setPlayMode("peek");
+  });
+  document.getElementById("modeNightBtn").addEventListener("click", function(){
+    unlockAudioOnce(); playMode = "night"; if(started) startPeekSession(false);
+    else setPlayMode("night");
+  });
+  document.getElementById("modeToyBtn").addEventListener("click", function(){
+    unlockAudioOnce(); playMode = "surprise"; if(started) startPeekSession(false);
+    else setPlayMode("surprise");
+  });
+  document.getElementById("repeatBtn").addEventListener("click", function(){ unlockAudioOnce(); speakPeek(false); });
+  stage.addEventListener("pointermove", function(e){
+    if(playMode !== "night") return;
+    stage.style.setProperty("--fx", e.clientX + "px");
+    stage.style.setProperty("--fy", e.clientY + "px");
+  });
+  window.addEventListener("resize", layoutPeekProps);
+
+  setPlayMode(playMode);
+  syncStageButtons();
 
   window.__findGame = {
     snapshot: function(){
       return {
         difficulty: difficulty,
         isRiley: IS_RILEY,
+        stage: STAGE,
+        started: started,
         targetId: curTarget.id,
         goalCount: goalCount,
         foundCount: foundCount,
         stars: stars,
         itemCount: garden.querySelectorAll(".item-btn").length,
-        winShown: !winOverlay.hidden
+        winShown: !winOverlay.hidden,
+        playMode: playMode,
+        peekFound: peekFound.length,
+        peekGoal: peekGoal,
+        peekTarget: peekTarget ? peekTarget.id : null
       };
     }
   };

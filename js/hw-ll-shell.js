@@ -4446,7 +4446,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       game("paint", "Quiet drawing — no timers, no rushing");
       game("splash", "Gentle colours at your own pace");
       game("memory", "Slow looking and remembering");
-      game("peek", "A soft, gentle hide-and-seek");
+      game("find", "A soft, gentle hide-and-seek in Find It");
       lessonsMatching(/sort|colour|color|pattern|feelings|shape/i, "Quiet and focused", 2);
       actsWhere(function (g) { return g.place !== "outdoor"; }, "A calm hands-on activity", 2);
       pad("A gentle pick from the path");
@@ -4455,8 +4455,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       var shortPool = isTeenBand(band) ? pool.filter(function (l) { return l.path === "creator"; }).concat(pool.filter(function (l) { return l.path !== "creator"; })) : pool;
       var freshShort = shortPool.filter(function (l) { return !lessonDone(l.title); });
       (freshShort.length ? freshShort : shortPool).slice(0, 2).forEach(function (l) { lesson(l, isTeenBand(band) ? "A short lesson — just a few minutes" : "One short lesson — just a few minutes"); });
-      game("find", "One quick looking round");
-      game("peek", "A quick round of hide-and-seek");
+      game("find", "One quick looking round, including Peekaboo");
       game("feed", "A quick, silly round");
       game("piano", "One quick tune");
       game("band", "One quick rhythm round");

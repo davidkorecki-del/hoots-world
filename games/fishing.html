@@ -12,6 +12,7 @@ window.__HOOT_SELF_COACH__=true;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <title>Letter Fishing</title>
+<link rel="icon" href="assets/icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -108,13 +109,10 @@ window.__HOOT_SELF_COACH__=true;
     to{ opacity:.6; transform:scale(1.18); }
   }
 
-  /* Living sky props */
+  /* Living sky props (decorative ambiance — never block or overlap HUD/fish) */
   .decor{
     position:absolute;
-    border:none;
-    background:none;
-    padding:0;
-    cursor:pointer;
+    pointer-events:none;
     z-index:3;
   }
   #sunBtn{
@@ -126,8 +124,6 @@ window.__HOOT_SELF_COACH__=true;
   #sunBtn svg{ width:100%; height:100%; display:block; filter:drop-shadow(0 6px 12px rgba(245,176,0,.4)); }
   #sunBtn .rays{ transform-box:fill-box; transform-origin:center; animation:sunSpin 44s linear infinite; }
   @keyframes sunSpin{ to{ transform:rotate(360deg); } }
-  #sunBtn.zing .rays{ animation:sunSpin 1s cubic-bezier(.34,1.5,.5,1) 1; }
-  #sunBtn:active{ transform:scale(.92); }
 
   .cloud-btn{
     width:clamp(84px, 13vw, 128px);
@@ -138,8 +134,8 @@ window.__HOOT_SELF_COACH__=true;
   .cloud-btn svg{ width:100%; height:100%; display:block; transition:transform .24s cubic-bezier(.34,1.8,.5,1); }
   .cloud-btn.puff svg{ transform:scale(1.24,1.34); }
   @keyframes cloudFloat{
-    from{ transform:translateX(-140px); }
-    to{ transform:translateX(112vw); }
+    from{ transform:translateX(8px); }
+    to{ transform:translateX(calc(100vw - 140px)); }
   }
 
   /* ================= TOP HUD (ZERO TEXT CLUTTER, >=64px) ================= */
@@ -219,31 +215,23 @@ window.__HOOT_SELF_COACH__=true;
     overflow:hidden;
   }
 
-  /* Shoreline cattails & pond critters */
+  /* Shoreline cattails & pond critters (decorative ambiance so they never clip or overlap fish targets) */
   .reed-btn{
     position:absolute;
     bottom:0;
-    width:64px;
-    height:126px;
-    border:none;
-    background:none;
-    padding:0;
-    cursor:pointer;
-    z-index:8;
+    width:56px;
+    height:112px;
+    pointer-events:none;
+    z-index:4;
     transform-origin:50% 100%;
     animation:reedSway 3.8s ease-in-out infinite alternate;
   }
-  @keyframes reedSway{ from{ transform:rotate(-3deg); } to{ transform:rotate(3.5deg); } }
-  .reed-btn.swish{ animation:reedSwish .45s ease-in-out 2; }
-  @keyframes reedSwish{ 0%,100%{transform:rotate(0)} 35%{transform:rotate(-10deg)} 70%{transform:rotate(9deg)} }
+  @keyframes reedSway{ from{ transform:rotate(-2deg); } to{ transform:rotate(2deg); } }
 
   .pond-critter{
     position:absolute;
-    border:none;
-    background:none;
-    padding:0;
-    cursor:pointer;
-    z-index:7;
+    pointer-events:none;
+    z-index:4;
   }
   #frogBtn{
     right:clamp(14px, 4vw, 48px);
@@ -290,12 +278,12 @@ window.__HOOT_SELF_COACH__=true;
     position:absolute;
     border:none;
     background:none;
-    padding:4px;
+    padding:2px;
     cursor:pointer;
     pointer-events:auto;
-    width:clamp(124px, 19vw, 194px);
-    min-width:116px;
-    min-height:84px;
+    width:clamp(116px, 17vw, 178px);
+    min-width:96px;
+    min-height:66px;
     transform:translate(-50%,-50%);
     transition:left .42s cubic-bezier(.3,1.25,.5,1), top .42s cubic-bezier(.3,1.25,.5,1);
     will-change:transform, left, top;
@@ -303,11 +291,11 @@ window.__HOOT_SELF_COACH__=true;
   .fish-btn .swim-body{
     display:block;
     width:100%;
-    animation:fishBob 2.3s ease-in-out infinite alternate;
+    animation:fishBob 2.6s ease-in-out infinite alternate;
   }
   @keyframes fishBob{
-    from{ transform:translate(-10px,-5px) rotate(-3deg); }
-    to{ transform:translate(10px,6px) rotate(3deg); }
+    from{ transform:translate(-4px,-3px) rotate(-2deg); }
+    to{ transform:translate(4px,3px) rotate(2deg); }
   }
   .fish-btn svg{
     width:100%;
@@ -438,16 +426,16 @@ window.__HOOT_SELF_COACH__=true;
   /* Wooden Bucket button right beside/in front of boat bow */
   #bucketBtn{
     position:relative;
-    width:clamp(88px, 13vw, 126px);
-    min-width:78px;
-    min-height:78px;
+    width:clamp(84px, 12vw, 120px);
+    min-width:74px;
+    min-height:74px;
     border:none;
     background:none;
     padding:0;
     cursor:pointer;
     pointer-events:auto;
     margin-bottom:8px;
-    margin-left:-24px;
+    margin-left:6px;
     filter:drop-shadow(0 8px 12px rgba(9,45,78,.3));
     transition:transform .16s cubic-bezier(.34,1.6,.5,1);
   }
@@ -491,7 +479,7 @@ window.__HOOT_SELF_COACH__=true;
   #wantedBuoy{
     position:absolute;
     left:10px;
-    top:-86px;
+    top:-96px;
     z-index:15;
     display:flex;
     align-items:center;
@@ -765,13 +753,14 @@ window.__HOOT_SELF_COACH__=true;
   }
   .catch-act:active{ transform:translateY(3px) scale(.94); }
   #catchHearBtn{
-    background:linear-gradient(180deg,#ffe473,#ffb703);
+    background:linear-gradient(180deg,#ffe473,#ffc93c);
+    color:var(--ink);
     box-shadow:0 6px 0 #c98600;
   }
   #catchNextBtn{
-    background:linear-gradient(180deg,#6ce078,#40b84f);
+    background:linear-gradient(180deg,#1b8a3e,#146c30);
     color:#fff;
-    box-shadow:0 6px 0 #268432;
+    box-shadow:0 6px 0 #0f5224;
     min-width:118px;
   }
 
@@ -833,20 +822,54 @@ window.__HOOT_SELF_COACH__=true;
   }
   #againBtn, .win-btn{
     min-width:168px;
-    min-height:74px;
-    padding:0 24px;
+    min-height:68px;
+    padding:8px 24px;
     border-radius:999px;
     border:4px solid #fff;
-    background:linear-gradient(180deg,#6ce078,#40b84f);
+    background:linear-gradient(180deg,#1b8a3e,#146c30);
     color:#fff;
     font-family:"Fredoka",sans-serif;
-    font-size:28px;
+    font-size:26px;
     font-weight:700;
     cursor:pointer;
-    box-shadow:0 7px 0 #268432, 0 14px 28px rgba(38,132,50,.35);
+    box-shadow:0 7px 0 #0f5224, 0 14px 28px rgba(15,82,36,.35);
     transition:transform .12s;
   }
   #againBtn:active, .win-btn:active{ transform:translateY(4px) scale(.96); }
+  .win-message{ margin:6px 8px 8px; font-size:26px; font-weight:800; color:var(--ink); }
+  #winHomeBtn{
+    min-width:150px; min-height:68px; padding:8px 22px; border-radius:999px; border:4px solid #fff;
+    background:linear-gradient(180deg,#1d5ed6,#1544a8); color:#fff;
+    font-family:"Fredoka",sans-serif; font-size:24px; font-weight:800; cursor:pointer;
+    box-shadow:0 7px 0 #14368a;
+  }
+  .hud-lab{ display:none; }
+  .hud-pill{ height:64px; min-height:64px; }
+  #stage.won-on #pond{ visibility:hidden; pointer-events:none; }
+  #startOverlay{
+    position:absolute; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
+    background:rgba(8,40,70,.46); padding:16px;
+  }
+  #startOverlay[hidden]{ display:none !important; }
+  #startCard{
+    width:min(92vw,460px); background:var(--cream); border:6px solid #fff; border-radius:36px;
+    padding:20px 16px 18px; text-align:center; box-shadow:0 14px 0 rgba(16,64,104,.24);
+  }
+  #playBtn{
+    min-width:230px; min-height:84px; margin-top:8px; border-radius:999px; border:4px solid #fff;
+    background:linear-gradient(180deg,#1b8a3e,#146c30); color:#fff;
+    font-family:"Fredoka",sans-serif; font-size:30px; font-weight:800; cursor:pointer;
+    box-shadow:0 7px 0 #0f5224;
+  }
+  .stage-row{ display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:10px 0 4px; }
+  .stage-btn{
+    min-width:74px; min-height:74px; border-radius:20px; border:4px solid #fff; background:#fff7d6;
+    font-family:"Fredoka",sans-serif; font-size:13px; font-weight:800; color:var(--ink); cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .stage-btn.on{ background:linear-gradient(180deg,#ffe473,#ffc93c); }
+  .reed-btn{ left:6px !important; }
+  .reed-btn[style*="right"]{ right:6px !important; left:auto !important; }
 
   /* ================= PARTICLES, RIPPLES, FLYING FISH ================= */
   .ripple{
@@ -894,30 +917,45 @@ window.__HOOT_SELF_COACH__=true;
     .hud-round{ width:64px; height:64px; min-width:64px; min-height:64px; }
     #starBank{ min-height:64px; padding:0 12px 0 8px; font-size:22px; }
     #boatStage{ left:6px; bottom:max(6px, env(safe-area-inset-bottom)); }
-    #boatWrap{ width:min(52vw, 212px); }
-    #wantedBuoy{ top:-94px; left:6px; padding:6px 10px 6px 8px; min-height:64px; gap:6px; }
+    #boatWrap{ width:min(52vw, 206px); }
+    #wantedBuoy{ top:-88px; left:6px; padding:6px 10px 6px 8px; min-height:64px; gap:6px; }
     #targetLetter{ width:48px; height:48px; font-size:32px; }
     #targetEmoji{ font-size:24px; }
     #buoySpeak{ width:40px; height:40px; font-size:18px; }
-    #bucketBtn{ width:80px; margin-left:-16px; }
+    #bucketBtn{ width:76px; margin-left:4px; }
     #bucketChips{ width:112px; top:-14px; }
     .b-chip{ width:26px; height:26px; font-size:14px; }
-    .fish-btn{ width:clamp(120px, 34vw, 150px); }
-    #frogBtn{ right:8px; top:25%; width:72px; height:64px; }
-    #duckBtn{ left:8px; top:24%; width:78px; height:64px; }
+    .fish-btn{ width:112px; min-width:104px; min-height:74px; }
+    #frogBtn{ right:8px; top:20%; width:64px; height:52px; }
+    #duckBtn{ left:8px; top:20%; width:68px; height:50px; }
     #reelPad{ right:12px; bottom:max(14px, env(safe-area-inset-bottom)); }
     #reelWheel{ width:104px; height:104px; }
   }
   @media (max-height:520px){
-    #boatWrap{ width:clamp(176px, 34vh, 220px); }
+    #boatWrap{ width:clamp(160px, 30vh, 198px); }
     #wantedBuoy{ top:-70px; min-height:60px; padding:5px 10px 5px 7px; }
     #targetLetter{ width:46px; height:46px; font-size:32px; }
-    .fish-btn{ width:clamp(108px, 26vh, 142px); }
+    .fish-btn{ width:96px; min-width:92px; min-height:64px; }
     #reelWheel{ width:94px; height:94px; }
+    #winOverlay{ padding:8px; }
+    #winCard{ padding:12px 18px 12px; width:min(92vw, 520px); max-height:calc(100dvh - 16px); border-radius:26px; }
+    #winStars{ font-size:28px; letter-spacing:4px; }
+    #winTrophy{ font-size:34px; margin:2px 0; }
+    .win-message{ font-size:20px; margin:2px 6px 4px; }
+    #winChips{ margin:8px 0 10px; gap:8px; }
+    #winChips .b-chip{ width:40px; height:40px; font-size:22px; }
+    #againBtn, #winHomeBtn{ min-height:64px; font-size:22px; padding:6px 18px; }
+    #catchCard{ padding:12px 18px; }
+    #catchFishBox{ width:98px; }
+    #catchLetterBig{ font-size:48px; }
+    #catchEmojiBig{ font-size:38px; }
+    .catch-act{ min-height:64px; font-size:24px; }
   }
   @media (prefers-reduced-motion:reduce){
     .cloud-btn, #boatWrap, .fish-btn .swim-body, .fish-btn .tail-fin, .reed-btn, #duckBtn, .dfly-btn{ animation:none !important; }
   }
+  /* Shared tail CSS shrinks the ending Home button to 52px/16px; keep it a full 68px toddler target */
+  html:not(.hw-paint-v2) body #winHomeBtn{ min-height:68px !important; font-size:22px !important; opacity:1 !important; }
 </style>
 </head>
 <body>
@@ -949,8 +987,8 @@ window.__HOOT_SELF_COACH__=true;
     <circle cx="68" cy="21" r="4.2" fill="#ffd94a"/>
   </svg>
 
-  <!-- Living sky props -->
-  <button class="decor" id="sunBtn" type="button" aria-label="Smiling Sun">
+  <!-- Living sky props (decorative) -->
+  <div class="decor" id="sunBtn" aria-hidden="true">
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <g class="rays" stroke="#ffbe0b" stroke-width="6.5" stroke-linecap="round">
         <path d="M50 3v13M50 84v13M3 50h13M84 50h13M16 16l9 9M75 75l9 9M84 16l-9 9M25 75l-9 9"/>
@@ -962,13 +1000,13 @@ window.__HOOT_SELF_COACH__=true;
       <circle cx="34" cy="55" r="4.5" fill="#ff9e8a" opacity=".8"/>
       <circle cx="66" cy="55" r="4.5" fill="#ff9e8a" opacity=".8"/>
     </svg>
-  </button>
-  <button class="decor cloud-btn" type="button" style="top:6%;animation-duration:72s;animation-delay:-22s" aria-label="Fluffy Cloud">
+  </div>
+  <div class="decor cloud-btn" style="top:6%;animation-duration:72s;animation-delay:-22s" aria-hidden="true">
     <svg viewBox="0 0 120 56" aria-hidden="true"><ellipse cx="38" cy="39" rx="30" ry="14" fill="#fff"/><ellipse cx="66" cy="28" rx="28" ry="20" fill="#fff"/><ellipse cx="92" cy="40" rx="23" ry="13" fill="#fff"/></svg>
-  </button>
-  <button class="decor cloud-btn" type="button" style="top:13%;animation-duration:96s;animation-delay:-64s;width:90px" aria-label="Fluffy Cloud">
+  </div>
+  <div class="decor cloud-btn" style="top:13%;animation-duration:96s;animation-delay:-64s;width:90px" aria-hidden="true">
     <svg viewBox="0 0 120 56" aria-hidden="true"><ellipse cx="38" cy="39" rx="30" ry="14" fill="#fff"/><ellipse cx="66" cy="28" rx="28" ry="20" fill="#fff"/><ellipse cx="92" cy="40" rx="23" ry="13" fill="#fff"/></svg>
-  </button>
+  </div>
 
   <!-- Shimmering water layer -->
   <div class="water-shimmer" aria-hidden="true">
@@ -986,6 +1024,7 @@ window.__HOOT_SELF_COACH__=true;
       <button class="hud-pill mode-btn active" id="modeQuestBtn" type="button" aria-label="Letter Quest Mode" aria-pressed="true">🎣</button>
       <button class="hud-pill mode-btn" id="modeFreeBtn" type="button" aria-label="Free Fishing Mode" aria-pressed="false">🐠</button>
       <button class="hud-pill hud-round" id="soundBtn" type="button" aria-label="Toggle Sound">🔊</button>
+      <button class="hud-pill hud-round" id="playHomeBtn" type="button" aria-label="Home">🏠</button>
     </div>
     <div id="starBank" aria-label="Stars collected">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l3 6 6.6.9-4.8 4.6 1.1 6.6L12 17.4l-5.9 3.1 1.1-6.6-4.8-4.6 6.6-.9z" fill="#ffc93c" stroke="#d99400" stroke-width="1.5" stroke-linejoin="round"/></svg>
@@ -995,8 +1034,8 @@ window.__HOOT_SELF_COACH__=true;
 
   <!-- Interactive Pond -->
   <div id="pond">
-    <!-- Pond friends -->
-    <button class="pond-critter" id="frogBtn" type="button" aria-label="Freddy the Frog">
+    <!-- Pond friends (decorative shoreline ambiance) -->
+    <div class="pond-critter" id="frogBtn" aria-hidden="true">
       <svg viewBox="0 0 92 74" aria-hidden="true">
         <ellipse cx="46" cy="58" rx="40" ry="14" fill="#35a644"/>
         <ellipse cx="46" cy="46" rx="28" ry="17" fill="#5fd15f" stroke="#226b2a" stroke-width="3"/>
@@ -1008,9 +1047,9 @@ window.__HOOT_SELF_COACH__=true;
         <circle cx="22" cy="43" r="4.5" fill="#ff9e8a" opacity=".85"/>
         <circle cx="70" cy="43" r="4.5" fill="#ff9e8a" opacity=".85"/>
       </svg>
-    </button>
+    </div>
 
-    <button class="pond-critter" id="duckBtn" type="button" aria-label="Daisy the Duck">
+    <div class="pond-critter" id="duckBtn" aria-hidden="true">
       <svg viewBox="0 0 100 68" aria-hidden="true">
         <path d="M8 58 Q28 51 48 58 T88 58" stroke="#c8f2ff" stroke-width="4" fill="none" stroke-linecap="round"/>
         <ellipse cx="44" cy="40" rx="31" ry="18" fill="#fffdf7" stroke="#264b6e" stroke-width="3"/>
@@ -1020,9 +1059,9 @@ window.__HOOT_SELF_COACH__=true;
         <circle cx="75" cy="20" r="2.8" fill="#17324f"/>
         <path d="M31 36 Q46 28 59 36 Q46 43 31 36 Z" fill="#ffe066" stroke="#d99400" stroke-width="2"/>
       </svg>
-    </button>
+    </div>
 
-    <button class="pond-critter dfly-btn" id="dfly1" type="button" style="left:42%;top:22%" aria-label="Blue Dragonfly">
+    <div class="pond-critter dfly-btn" id="dfly1" style="left:42%;top:18%" aria-hidden="true">
       <svg viewBox="0 0 64 48" aria-hidden="true">
         <ellipse cx="18" cy="14" rx="14" ry="5.5" fill="#d3f4ff" stroke="#14919b" stroke-width="1.8" transform="rotate(-22 18 14)"/>
         <ellipse cx="46" cy="14" rx="14" ry="5.5" fill="#d3f4ff" stroke="#14919b" stroke-width="1.8" transform="rotate(22 46 14)"/>
@@ -1030,9 +1069,9 @@ window.__HOOT_SELF_COACH__=true;
         <circle cx="32" cy="11" r="5.5" fill="#0e9594" stroke="#0d6e66" stroke-width="1.8"/>
         <circle cx="29.5" cy="10" r="1.8" fill="#fff"/><circle cx="34.5" cy="10" r="1.8" fill="#fff"/>
       </svg>
-    </button>
+    </div>
 
-    <button class="pond-critter dfly-btn" id="dfly2" type="button" style="right:28%;top:25%;animation-delay:-3s" aria-label="Pink Dragonfly">
+    <div class="pond-critter dfly-btn" id="dfly2" style="right:28%;top:19%;animation-delay:-3s" aria-hidden="true">
       <svg viewBox="0 0 64 48" aria-hidden="true">
         <ellipse cx="18" cy="14" rx="14" ry="5.5" fill="#ffe4f2" stroke="#d64579" stroke-width="1.8" transform="rotate(-22 18 14)"/>
         <ellipse cx="46" cy="14" rx="14" ry="5.5" fill="#ffe4f2" stroke="#d64579" stroke-width="1.8" transform="rotate(22 46 14)"/>
@@ -1040,23 +1079,23 @@ window.__HOOT_SELF_COACH__=true;
         <circle cx="32" cy="11" r="5.5" fill="#e85284" stroke="#b83260" stroke-width="1.8"/>
         <circle cx="29.5" cy="10" r="1.8" fill="#fff"/><circle cx="34.5" cy="10" r="1.8" fill="#fff"/>
       </svg>
-    </button>
+    </div>
 
-    <!-- Shoreline reeds -->
-    <button class="reed-btn" type="button" style="left:-6px" aria-label="Cattails">
+    <!-- Shoreline reeds (decorative) -->
+    <div class="reed-btn" style="left:6px" aria-hidden="true">
       <svg viewBox="0 0 64 126" aria-hidden="true">
         <path d="M18 126 Q14 70 12 28 M32 126 Q32 58 35 14 M46 126 Q50 74 53 36" stroke="#2f9e44" stroke-width="5" fill="none" stroke-linecap="round"/>
         <rect x="6" y="10" width="11" height="28" rx="5.5" fill="#7c4a21" stroke="#4a290f" stroke-width="2"/>
         <rect x="29" y="2" width="11" height="30" rx="5.5" fill="#9a5f2c" stroke="#4a290f" stroke-width="2"/>
       </svg>
-    </button>
-    <button class="reed-btn" type="button" style="right:-6px;animation-delay:-1.9s" aria-label="Cattails">
+    </div>
+    <div class="reed-btn" style="right:6px;animation-delay:-1.9s" aria-hidden="true">
       <svg viewBox="0 0 64 126" aria-hidden="true">
         <path d="M18 126 Q14 70 12 34 M32 126 Q32 58 30 14 M48 126 Q50 74 52 28" stroke="#2f9e44" stroke-width="5" fill="none" stroke-linecap="round"/>
         <rect x="24" y="2" width="11" height="30" rx="5.5" fill="#7c4a21" stroke="#4a290f" stroke-width="2"/>
         <rect x="46" y="10" width="11" height="28" rx="5.5" fill="#9a5f2c" stroke="#4a290f" stroke-width="2"/>
       </svg>
-    </button>
+    </div>
 
     <!-- Swimming Letter Fish -->
     <div id="fishLayer"></div>
@@ -1204,8 +1243,8 @@ window.__HOOT_SELF_COACH__=true;
         </div>
       </div>
       <div id="catchBtns">
-        <button class="catch-act" id="catchHearBtn" type="button" aria-label="Hear letter again">🔊</button>
-        <button class="catch-act" id="catchNextBtn" type="button" aria-label="Next fish">▶</button>
+        <button class="catch-act" id="catchHearBtn" type="button" aria-label="Hear letter again">🔊 Hear</button>
+        <button class="catch-act" id="catchNextBtn" type="button" aria-label="Next fish">▶ Next</button>
       </div>
     </div>
   </div>
@@ -1215,10 +1254,19 @@ window.__HOOT_SELF_COACH__=true;
     <div id="winCard" role="dialog" aria-modal="true" aria-label="You caught all 5 letter fish!">
       <div id="winStars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
       <div id="winTrophy" aria-hidden="true">🎣🌟</div>
+      <p id="winMessage" class="win-message">You caught every letter fish!</p>
       <div id="winChips"></div>
       <div class="win-btns">
-        <button id="againBtn" type="button" aria-label="Play Again">↻ ▶</button>
+        <button id="againBtn" type="button" aria-label="Play Again">▶ Play Again</button>
+        <button id="winHomeBtn" type="button" aria-label="Home">🏠 Home</button>
       </div>
+    </div>
+  </div>
+
+  <div id="startOverlay">
+    <div id="startCard">
+      <div style="font-size:64px;line-height:1">🦉</div>
+      <button id="playBtn" type="button">▶ Tap to Play</button>
     </div>
   </div>
 </div>
@@ -1226,6 +1274,14 @@ window.__HOOT_SELF_COACH__=true;
 <script>
 (function(){
   "use strict";
+  /* Register verified studio Hoot voice clips present in assets/voice/ so standalone & iframe both speak full lines */
+  window.HOOT_HAVE = window.HOOT_HAVE || {};
+  "abcdefghijklmnopqrstuvwxyz".split("").forEach(function(ch){
+    window.HOOT_HAVE["hoot-fish-find-"+ch]=1;
+    window.HOOT_HAVE["hoot-fish-says-"+ch]=1;
+    window.HOOT_HAVE["name-letter-"+ch]=1;
+  });
+  ["hoot-fish-free","hoot-fish-reel","hoot-fish-win","hoot-great-job","hoot-amazing","hoot-star","hoot-great-thinking","hoot-yay-2","hoot-super","hoot-try-again","hoot-look-closely","hoot-almost","hoot-win-yay","hoot-win-star","hoot-welcome","hoot-tap-big-btn"].forEach(function(k){ window.HOOT_HAVE[k]=1; });
 
   /* ================= LETTER PHONICS DATA ================= */
   var DATA = {
@@ -1274,10 +1330,10 @@ window.__HOOT_SELF_COACH__=true;
         .filter(function(x){return x!==W && all.indexOf(x)>-1;})).slice(0,2);
       var rest=shuffle(all.filter(function(x){return x!==W && ln.indexOf(x)<0;}));
       var out=(all.indexOf(W)>-1?[W]:[]).concat(ln);
-      while(out.length<5) out.push(rest.shift());
+      while(out.length<Math.max(5, GOAL)) out.push(rest.shift());
       return out;
     }catch(e){
-      return shuffle(all.slice()).slice(0,5);
+      return shuffle(all.slice()).slice(0, Math.max(5, GOAL));
     }
   }
 
@@ -1290,15 +1346,32 @@ window.__HOOT_SELF_COACH__=true;
       return !!(window.parent && window.parent.__llNameKey && window.parent.__llNameKey()==="kidb");
     }catch(e){ return urlKid==="kidb"; }
   }
-  var RILEY_MODE=isKidB();
-  var GOAL=RILEY_MODE?3:5;
-  var REEL_CLICKS=RILEY_MODE?2:3;
+  var STAGE=2;
+  try{
+    var stageQ=parseInt(new URLSearchParams(window.location.search).get("stage")||"",10);
+    if(stageQ>=1 && stageQ<=4) STAGE=stageQ;
+    else if(isKidB()) STAGE=1;
+    else STAGE=2;
+  }catch(e){ if(isKidB()) STAGE=1; }
+  var RILEY_MODE=STAGE===1 || isKidB();
+  function applyFishStage(){
+    RILEY_MODE = STAGE===1;
+    GOAL = STAGE===1 ? 3 : (STAGE===2 ? 4 : (STAGE===3 ? 5 : 6));
+    REEL_CLICKS = STAGE===1 ? 1 : (STAGE===2 ? 2 : 3);
+  }
+  var GOAL=4;
+  var REEL_CLICKS=2;
+  applyFishStage();
+  var started=false;
+  var winsAtStage=0;
+  var freeGoal=5;
   var PRAISE_CLIPS=["hoot-great-job.mp3","hoot-amazing.mp3","hoot-star.mp3","hoot-great-thinking.mp3","hoot-yay-2.mp3","hoot-super.mp3"];
   var WRONG_CLIPS=["hoot-try-again.mp3","hoot-look-closely.mp3","hoot-almost.mp3"];
 
   /* ================= STATE ================= */
   var state="aim"; /* aim | casting | hooked | teach | won */
   var mode="quest"; /* quest | free */
+  try{ if((new URLSearchParams(window.location.search).get("mode")||"").toLowerCase()==="free") mode="free"; }catch(e){}
   var lettersSet=[], targets=[], tIdx=0, targetLetter="B";
   var caught=[], presentLetters=[];
   var stars=0, bonusStars=0, praiseIdx=0, wrongIdx=0;
@@ -1502,6 +1575,10 @@ window.__HOOT_SELF_COACH__=true;
   function speakCatchPhonics(L,golden){
     var low=L.toLowerCase();
     var teachFile=pickClip("hoot-fish-says-"+low, ("ABCDE".indexOf(L)>-1?"fish-teach-"+low+".mp3":"call-letter-"+low+".mp3"));
+    if(STAGE>=3){
+      var soundClip="phonics-"+low;
+      if(hasClip(soundClip)) teachFile=soundClip+".mp3";
+    }
     var praiseFile=golden?"hoot-amazing.mp3":PRAISE_CLIPS[praiseIdx%PRAISE_CLIPS.length];
     praiseIdx++;
     if(!hasClip(praiseFile.replace(".mp3",""))) praiseFile="hoot-great-job.mp3";
@@ -1615,20 +1692,45 @@ window.__HOOT_SELF_COACH__=true;
   /* ================= FISH SPAWNING & LANES ================= */
   function getSwimSlots(){
     var portrait=window.innerWidth<620;
+    var short=window.innerHeight<500;
+    if(short){
+      return [
+        {x:36, y:30, flip:false},
+        {x:60, y:30, flip:true},
+        {x:84, y:32, flip:false},
+        {x:52, y:58, flip:true},
+        {x:78, y:58, flip:false}
+      ];
+    }
     if(portrait){
       return [
-        {x:26, y:36, flip:false},
-        {x:74, y:38, flip:true},
-        {x:52, y:52, flip:false},
-        {x:76, y:64, flip:true}
+        {x:25, y:30, flip:false},
+        {x:75, y:30, flip:true},
+        {x:50, y:43, flip:false},
+        {x:25, y:56, flip:true},
+        {x:75, y:56, flip:false}
       ];
     }
     return [
-      {x:32, y:37, flip:false},
-      {x:64, y:35, flip:true},
-      {x:49, y:56, flip:false},
-      {x:79, y:53, flip:true}
+      {x:28, y:32, flip:false},
+      {x:55, y:32, flip:true},
+      {x:80, y:34, flip:false},
+      {x:42, y:54, flip:true},
+      {x:74, y:54, flip:false}
     ];
+  }
+  function slotTaken(slot){
+    var fish=fishLayer.querySelectorAll(".fish-btn");
+    for(var i=0;i<fish.length;i++){
+      var x=parseFloat(fish[i].style.left), y=parseFloat(fish[i].style.top);
+      if(Math.hypot(x-slot.x, y-slot.y)<16) return true;
+    }
+    return false;
+  }
+  function freeSlot(){
+    var slots=shuffle(getSwimSlots().slice());
+    for(var i=0;i<slots.length;i++){ if(!slotTaken(slots[i])) return slots[i]; }
+    return slots[0];
   }
 
   function createFishBtn(L,golden,slot){
@@ -1834,7 +1936,7 @@ window.__HOOT_SELF_COACH__=true;
       pool=pool.concat(extra);
     }
     shuffle(pool);
-    var distractCount=RILEY_MODE?1:2;
+    var distractCount=STAGE===1?1:(STAGE>=4?3:2);
     var wave=shuffle([targetLetter].concat(pool.slice(0,distractCount)));
     var goldenLetter=(Math.random()<0.34) ? targetLetter : null;
     renderFishWave(wave, goldenLetter);
@@ -1850,7 +1952,7 @@ window.__HOOT_SELF_COACH__=true;
     targetEmoji.textContent="✨";
     wantedBuoy.style.display="none";
     var pool=shuffle(Object.keys(DATA));
-    var wave=pool.slice(0, RILEY_MODE?3:4);
+    var wave=pool.slice(0, STAGE===1?2:(STAGE>=4?5:3));
     var goldenLetter=Math.random()<0.35 ? wave[0] : null;
     renderFishWave(wave, goldenLetter);
     updateHUD();
@@ -1870,6 +1972,7 @@ window.__HOOT_SELF_COACH__=true;
     reelPad.classList.remove("show");
     catchModal.hidden=true;
     winOverlay.hidden=true;
+    stage.classList.remove("won-on");
     state="aim";
     lettersSet=pickLetterSet();
     try{ window.__hwFishSet=lettersSet.slice(); }catch(e){}
@@ -1924,8 +2027,7 @@ window.__HOOT_SELF_COACH__=true;
         if(!pool.length) return;
         var nextL=pool[Math.floor(Math.random()*pool.length)];
         presentLetters.push(nextL);
-        var slots=getSwimSlots();
-        var pick=slots[Math.floor(Math.random()*slots.length)];
+        var pick=freeSlot();
         fishLayer.appendChild(createFishBtn(nextL,false,pick));
       }, 540);
       armIdle();
@@ -1972,7 +2074,8 @@ window.__HOOT_SELF_COACH__=true;
       reelPad.classList.add("show");
       inputLock=false;
       idleVoiceReminded=false;
-      speakReelGuide();
+      /* Say "reel it in" once per round (and again only if the child goes quiet) so it never nags every catch. */
+      if(caught.length===0) speakReelGuide();
       armIdle();
     }, 360);
   }
@@ -2042,8 +2145,8 @@ window.__HOOT_SELF_COACH__=true;
     drawRestingLine();
 
     boatWrap.classList.remove("celebrate"); void boatWrap.offsetWidth; boatWrap.classList.add("celebrate");
-    if(golden){ bonusStars++; stars++; goldenSfx(); spawnConfetti(20); }
-    stars++;
+    if(golden){ bonusStars++; goldenSfx(); spawnConfetti(20); }
+    stars=caught.length+1;
     caught.push(L);
     bumpStars();
     updateHUD();
@@ -2088,6 +2191,10 @@ window.__HOOT_SELF_COACH__=true;
     teachGen++;
     catchModal.hidden=true;
     if(mode==="free"){
+      if(caught.length>=freeGoal){
+        showWin();
+        return;
+      }
       state="aim";
       presentFreeWave();
       return;
@@ -2133,14 +2240,21 @@ window.__HOOT_SELF_COACH__=true;
       c.textContent=L;
       winChips.appendChild(c);
     });
-    var st=winStars.children;
-    for(var i=0;i<st.length;i++){
-      st[i].classList.remove("lit");
-      (function(el,ms){ setTimeout(function(){ el.classList.add("lit"); },ms); })(st[i], 180+i*150);
+    winStars.innerHTML="";
+    var nStars=Math.max(1, stars || caught.length);
+    for(var i=0;i<nStars;i++){
+      var sp=document.createElement("span");
+      sp.className="lit";
+      sp.textContent="★";
+      winStars.appendChild(sp);
     }
+    var fishMsg=document.getElementById("winMessage");
+    if(fishMsg) fishMsg.textContent = mode==="free" ? "You filled the bucket with 5 fish!" : "You caught every letter fish!";
     clearVoice(true);
     enqueue(pickClip("hoot-fish-win", "hoot-win-yay.mp3"),"win","",null);
+    stage.classList.add("won-on");
     winOverlay.hidden=false;
+    winsAtStage++;
     spawnConfetti(42);
     goldenSfx();
   }
@@ -2218,6 +2332,51 @@ window.__HOOT_SELF_COACH__=true;
     audio(); starSfx();
     startNewRound(false);
   });
+  $("playHomeBtn").addEventListener("click",function(){
+    try{
+      if(window.parent && window.parent!==window){
+        window.parent.postMessage({hootGameNav:"homeschooling-app-mockup"}, "*");
+        return;
+      }
+    }catch(e){}
+    location.href="index.html";
+  });
+  $("winHomeBtn").addEventListener("click",function(){
+    try{
+      if(window.parent && window.parent!==window){
+        window.parent.postMessage({hootGameNav:"homeschooling-app-mockup"}, "*");
+        return;
+      }
+    }catch(e){}
+    location.href="index.html";
+  });
+  function syncStageButtons(){
+    document.querySelectorAll(".stage-btn").forEach(function(b){
+      b.classList.toggle("on", Number(b.getAttribute("data-stage"))===STAGE);
+    });
+  }
+  document.querySelectorAll(".stage-btn").forEach(function(b){
+    b.addEventListener("click",function(){
+      STAGE=Number(b.getAttribute("data-stage"))||2;
+      applyFishStage();
+      progressDotsEl.innerHTML=Array(GOAL+1).join("<i></i>");
+      dots=progressDotsEl.children;
+      reelStepsEl.innerHTML=Array(REEL_CLICKS+1).join("<i></i>");
+      reelDots=reelStepsEl.children;
+      modeQuestBtn.classList.toggle("active", mode==="quest");
+  modeQuestBtn.setAttribute("aria-pressed", String(mode==="quest"));
+  modeFreeBtn.classList.toggle("active", mode==="free");
+  modeFreeBtn.setAttribute("aria-pressed", String(mode==="free"));
+  syncStageButtons();
+      plipSfx();
+    });
+  });
+  $("playBtn").addEventListener("click",function(){
+    unlockAudioOnce(); audio(); plipSfx();
+    started=true;
+    $("startOverlay").hidden=true;
+    startNewRound(false, true);
+  });
 
   /* Living pond critters */
   $("sunBtn").addEventListener("click",function(){
@@ -2262,15 +2421,21 @@ window.__HOOT_SELF_COACH__=true;
   window.addEventListener("pagehide",function(){ dead=true; clearIdle(); clearVoice(true); });
   document.addEventListener("visibilitychange",function(){ if(document.hidden) clearVoice(false); });
 
-  /* ================= BOOT RIGHT INTO THE POND ================= */
-  startNewRound(false, true);
+  modeQuestBtn.classList.toggle("active", mode==="quest");
+  modeQuestBtn.setAttribute("aria-pressed", String(mode==="quest"));
+  modeFreeBtn.classList.toggle("active", mode==="free");
+  modeFreeBtn.setAttribute("aria-pressed", String(mode==="free"));
+  syncStageButtons();
 
   /* Snapshot API for automated verification */
   window.__fishingGame={
     snapshot:function(){
+      var pos=[].map.call(fishLayer.querySelectorAll(".fish-btn"), function(b){
+        return {letter:b.dataset.letter, x:parseFloat(b.style.left), y:parseFloat(b.style.top)};
+      });
       return {
-        state:state, mode:mode, target:targetLetter, stars:stars, bonus:bonusStars,
-        caught:caught.slice(), presented:presentLetters.slice(), reelStep:reelStep,
+        state:state, mode:mode, target:targetLetter, stars:stars, bonus:bonusStars, stage:STAGE, started:started,
+        caught:caught.slice(), presented:presentLetters.slice(), reelStep:reelStep, fish:pos,
         winShown:!winOverlay.hidden, catchShown:!catchModal.hidden,
         voicePlaying:vPlaying, voiceQueue:vQueue.map(function(q){ return q.file; })
       };
