@@ -287,7 +287,7 @@
 
   lesson({ id: "m7-circles", title: "Circles: circumference & area", std: "7.G.4", emo: "⭕", topic: /circle|circumference|radius|diameter|pi/,
     learn: ["Circumference (distance around) = 2 × π × r.  Area (space inside) = π × r × r.", "Use π ≈ 3.14 and round to the nearest tenth. The radius is half the diameter."],
-    vocab: "radius r = centre to edge; diameter = 2r",
+    vocab: "radius r = center to edge; diameter = 2r",
     gen: function () {
       var r = ri(2, 12), useD = Math.random() < 0.35, area = Math.random() < 0.5, v = area ? r1(3.14 * r * r) : r1(2 * 3.14 * r);
       var given = useD ? "diameter " + (2 * r) + " cm" : "radius " + r + " cm";
@@ -453,7 +453,18 @@
   }
   function stdSay(files, append) {
     if (!append) stdStop();
-    (files || []).forEach(function (f) { if (f) stdQueue.push(f); });
+    var hh = window.HOOT_HAVE || {};
+    (files || []).forEach(function (f) {
+      if (!f) return;
+      if (/^hoot-/i.test(f) || f === "kidc-greet.mp3" || f === "kidc-praise.mp3" || f === "owl-hello.mp3") return;
+      /* Unrecorded pc-* clips stay silent (no 404) until Muse records & registers them in HOOT_HAVE. */
+      if (/^pc-/.test(f)) {
+        var base = f.replace(/\.mp3$/i, "");
+        if (!hh[base]) return;
+      }
+      try { (window.__pcVoiceLog = window.__pcVoiceLog || []).push(f); } catch (e) {}
+      stdQueue.push(f);
+    });
     stdNext();
   }
   function stdStop() {
@@ -587,14 +598,23 @@
         bar() + inner + "</div>";
       body.scrollTop = 0;
     }
-    var STD_PENDING = { "m7-rationals": 1, "m7-prism-volume": 1, "m7-compound-prob": 1, "m7-data-stats": 1, "e7-cer-coach": 1 };
+    var STD_PENDING = {};
     function learn() {
       S.step = 0;
+      var tutor = window.HootTutorC;
+      var teach = tutor && tutor.teachFor ? tutor.teachFor(lesson) : (lesson.teach || []);
+      var teachHtml = teach.length
+        ? '<div class="hs-teach"><p class="hs-sec-kicker"><span>TUTOR NOTES</span></p>' + teach.map(function (p) { return '<p class="hs-learn-p">' + esc(p) + "</p>"; }).join("") +
+          '<button type="button" class="hs-btn sm" data-hs-hear="teach" data-lesson-id="' + esc(lesson.id || "") + '">Hear the lesson explanation</button></div>'
+        : "";
       shell('<section class="hs-card hs-learn-card">' +
-        '<div class="hs-sec-kicker"><span>💡 CONCEPT BRIEF</span></div>' +
+        '<div class="hs-sec-kicker"><span>💡 YOUR TUTOR EXPLAINS</span></div>' +
         visHtml(lesson, null, false) +
         '<div class="hs-learn-body">' + lesson.learn.map(function (p) { return '<p class="hs-learn-p">' + esc(p) + "</p>"; }).join("") + "</div>" +
+        teachHtml +
         '<div class="hs-vocab"><span class="hs-vocab-lbl">✨ KEY IDEA</span><p>' + esc(lesson.vocab) + '</p></div>' +
+        '<div class="hs-check" id="hs-check"><p class="hs-learn-p"><b>Check yourself.</b> Try one short question before the worked example. A miss just means we look again.</p>' +
+        '<button type="button" class="hs-btn" data-hs="check">Start the check ▶</button><div class="hs-check-body"></div></div>' +
         '<div class="hs-cta-row"><button type="button" class="hs-btn pri hs-btn-lg" data-hs="next">Watch a worked example ▶</button></div></section>');
       var hh = window.HOOT_HAVE || {};
       var lClips = ["std-" + lesson.id + "-learn1", "std-" + lesson.id + "-learn2", "std-" + lesson.id + "-vocab"];
@@ -635,7 +655,7 @@
       return '<section class="hs-card hs-q-card"><div class="hs-q-head"><p class="hs-count">' + esc(label) + "</p>" + dots + "</div>" +
         qHtml(p) + visHtml(lesson, p, false) + interactiveInputHtml(p) +
         '<p class="hs-fb" aria-live="polite"></p>' +
-        (mode === "together" ? '<div class="hs-hints"><button type="button" class="hs-btn sm" data-hs-hint="0">💡 Hint</button><button type="button" class="hs-btn sm" data-hs-hint="1">🔄 Another way</button><button type="button" class="hs-btn sm" data-hs-hint="2">👣 First step</button></div><p class="hs-hint"></p>' : '<p class="hs-hint"></p>') +
+        ((mode === "together" || mode === "quiz") ? '<div class="hs-hints"><button type="button" class="hs-btn sm" data-hs-hint="0">💡 Hint</button><button type="button" class="hs-btn sm" data-hs-hint="1">🔄 Another way</button><button type="button" class="hs-btn sm" data-hs-hint="2">👣 First step</button></div><p class="hs-hint"></p>' : '<p class="hs-hint"></p>') +
         '<div class="hs-after"></div></section>';
     }
     function run(list, mode, done) {
@@ -715,6 +735,7 @@
             S.wrongFirst++;
             S.misses.push(p);
             if (opts.modeTag !== "vault") addToVault(p._lesson || lesson, p);
+            if (window.HootTutorC && window.HootTutorC.noteStruggle) window.HootTutorC.noteStruggle(p._lesson || lesson, diagMsg || p.q);
           }
         } else {
           S.locked = true;
@@ -786,13 +807,47 @@
           ? (vaultLeft === 0 ? "🎉 Mistake Vault completely cleared! Awesome mastery!" : "Nice work! " + vaultLeft + " item" + (vaultLeft === 1 ? "" : "s") + " left in your Mistake Vault.")
           : opts.modeTag === "test"
             ? (learned ? "🏆 NY Grade 7 Practice Test ready! Strong mastery across standards." : "Good practice run — missed items were saved to your Mistake Vault so you can drill them next.")
-            : (learned ? "✓ Mastered! Hoot will schedule a quick spaced review later so it sticks." : "Almost there — missed questions were saved to your Mistake Vault so you can nail them.")) + "</p>" +
+            : (learned ? "✓ Mastered! Your tutor will bring this back for a quick review so it sticks." : "Almost there — missed questions were saved to your Mistake Vault so you can nail them.")) + "</p>" +
         stdTable +
         (S.misses.length ? '<h4 class="hs-miss-h">🔍 Review missed questions</h4>' + S.misses.map(function (p) { return '<div class="hs-miss">' + qHtml(p) + solStepsHtml(p.steps) + "</div>"; }).join("") : "") +
         '<div class="hs-end"><button type="button" class="hs-btn" data-hs="again">↻ Practice again (' + esc(lesson.again || "new numbers") + ')</button>' +
-        (opts.modeTag === "lesson" && nextOf(lesson) ? '<button type="button" class="hs-btn pri hs-btn-lg" data-hs="nextlesson">Next lesson ▶</button>' : "") + "</div></section>");
+        (S.modeTag === "lesson" && nextOf(lesson) ? '<button type="button" class="hs-btn pri hs-btn-lg" data-hs="nextlesson">Next lesson ▶</button>' : "") + "</div></section>");
     }
     S.go = function (what) {
+      if (what === "check") {
+        var box = body.querySelector(".hs-check-body");
+        if (!box || !lesson.gen) return;
+        var cp = lesson.gen();
+        S.checkP = cp; S.checkTries = 0; S.p = cp; S.locked = false;
+        box.innerHTML = qHtml(cp) + interactiveInputHtml(cp) + '<p class="hs-fb" aria-live="polite"></p><p class="hs-hint"></p>';
+        stdSay(["pc-check.mp3"]);
+        S.answer = function (val) {
+          if (S.locked || !S.checkP) return;
+          var fb = box.querySelector(".hs-fb"), hint = box.querySelector(".hs-hint");
+          var ok = correct(S.checkP, val);
+          if (ok === null) { fb.textContent = "Type a number (fractions like 3/8 are fine)."; fb.className = "hs-fb warn"; return; }
+          S.checkTries++;
+          if (ok) {
+            S.locked = true;
+            fb.textContent = "✓ Yes. You are ready for the worked example.";
+            fb.className = "hs-fb ok";
+            stdSay(["std-correct.mp3"]);
+          } else if (S.checkTries === 1) {
+            fb.textContent = "Not yet. Read the hint, then try once more.";
+            fb.className = "hs-fb no";
+            if (hint && S.checkP.hints) hint.textContent = "💡 " + (S.checkP.hints[0] || "");
+            stdSay(["std-notyet.mp3"]);
+            if (window.HootTutorC) window.HootTutorC.noteStruggle(lesson, S.checkP.q);
+          } else {
+            S.locked = true;
+            fb.textContent = "Here is the step-by-step solution. Then watch the worked example.";
+            fb.className = "hs-fb no";
+            box.insertAdjacentHTML("beforeend", solStepsHtml(S.checkP.steps));
+            stdSay(["std-heres-how.mp3"]);
+          }
+        };
+        return;
+      }
       if (what === "next") { if (S.step === 0) watch(); else if (S.step === 1) run(together, "together", function () { run(quiz, "quiz", recap); }); }
       else if (what === "more") S.more();
       else if (what === "item") S.nextItem();
@@ -947,11 +1002,17 @@
       return;
     }
 
+    var hear = e.target.closest("[data-hs-hear]");
+    if (hear && hear.closest("#ll-obody .hs")) {
+      var id = hear.getAttribute("data-lesson-id") || (cur && cur.lesson && cur.lesson.id) || "";
+      if (id) stdSay(["pc-teach-" + id + ".mp3", "std-" + id + "-learn1.mp3", "std-" + id + "-learn2.mp3", "std-" + id + "-vocab.mp3"]);
+      return;
+    }
     var t = e.target.closest("[data-hs],[data-hs-pick],[data-hs-hint]");
     if (!t || !t.closest("#ll-obody .hs")) return;
     if (t.hasAttribute("data-hs")) cur.go(t.getAttribute("data-hs"));
-    else if (t.hasAttribute("data-hs-pick")) cur.answer(t.getAttribute("data-hs-pick"));
-    else cur.hint(+t.getAttribute("data-hs-hint"));
+    else if (t.hasAttribute("data-hs-pick") && cur.answer) cur.answer(t.getAttribute("data-hs-pick"));
+    else if (cur.hint) cur.hint(+t.getAttribute("data-hs-hint"));
   });
 
   document.addEventListener("keydown", function (e) {
@@ -1006,7 +1067,7 @@
     playVault: playVault,
     getVault: getVault,
     isDark: isDarkPref, setDark: setDarkPref, syncDark: syncDarkForProfile,
-    current: function () { return cur && cur.p ? { type: cur.p.type, ans: cur.p.ans, choices: cur.p.choices } : null; }
+    current: function () { return cur && cur.p ? { type: cur.p.type, ans: cur.p.ans, choices: cur.p.choices, orderItems: cur.p.orderItems || null, q: cur.p.q || "" } : null; }
   };
   window.HootStudy = api;
 

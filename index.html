@@ -5975,6 +5975,8 @@
         try {
           if (document.body && document.body.classList.contains("ll-teen") && window.__hwTutHave) {
             out = out.map(function(c){ return window.__hwTutHave[c] ? "tut-" + c : c; });
+            /* Profile C tutor speech stays in Lily's voice. Drop any leftover Hoot clip. */
+            out = out.filter(function(c){ return !/^hoot-/.test(c) && c !== "owl-hello" && c !== "kidc-greet"; });
           }
         } catch (e) {}
         return out;
@@ -6033,6 +6035,7 @@
           if (document.body && document.body.classList.contains("ll-teen") && window.__hwTutHave) {
             var base = file.replace(/\.mp3$/, "");
             if (window.__hwTutHave[base]) file = "tut-" + file;
+            else if (/^hoot-/.test(base) || base === "owl-hello") return false;
           }
         } catch (e) {}
         if(!chained) hootClipQueue.length = 0;
@@ -11950,18 +11953,21 @@
           id: "avocado_v2:Lily",
           prefix: "kidc-",
           clips: {
-            greet:   "kidc-greet.mp3",
-            praise:  "kidc-praise.mp3",
+            greet:   "tut-owl-hello.mp3",
+            praise:  "std-correct-first.mp3",
             reteach: "kidc-reteach.mp3",
             recap:   "kidc-recap.mp3"
           },
           play: function(kind){
             var file = this.clips[kind];
+            if(kind === "greet" && window.HOOT_HAVE && window.HOOT_HAVE["pc-greet"]) file = "pc-greet.mp3";
             if(!file) return false;
             return this.playFile(file);
           },
           playFile: function(file){
             if(!file) return false;
+            if(file === "kidc-greet.mp3" || /^hoot-/.test(file) || file === "owl-hello.mp3") return false;
+            try{ (window.__pcVoiceLog = window.__pcVoiceLog || []).push(file); }catch(e){}
             if(kidcQuiet()) return false;
             if(kidcClipBusy){ kidcClipQueue.push(file); return true; }
             kidcClipBusy = true;
@@ -13752,13 +13758,14 @@
   <script src="js/hoot-study-labs.js?v=llprev3e123"></script>
   <script src="js/hoot-study-exam.js?v=llprev3e122"></script>
   <script src="js/hoot-teen-arcade.js?v=llprev3e125"></script>
-  <script src="js/hoot-study.js?v=llprev3e160"></script>
+  <script src="js/hoot-study.js?v=llprev3e166"></script>
   <script src="js/hoot-ela7.js?v=llprev3e119"></script>
   <script src="js/hoot-sci7.js?v=llprev3e119"></script>
   <script src="js/hoot-ss7.js?v=llprev3e119"></script>
+  <script src="js/hoot-tutor-c.js?v=llprev3e170"></script>
   <script src="js/hoot-games.js?v=llprev3e118"></script>
   <script src="js/hw-activities.js?v=llprev3e66"></script>
-  <script src="js/hw-ll-shell.js?v=llprev3e160"></script>
+  <script src="js/hw-ll-shell.js?v=llprev3e170"></script>
   <script src="js/hw-learn-fx.js?v=llprev3e118"></script>
   <script src="js/hw-monti-works.js?v=llprev3e66"></script>
   <script>
@@ -13777,7 +13784,7 @@
     }
     if(!window.fetch || !/^https?:/.test(location.protocol || '')) return;
     var PAGE_VER = 'llprev3e160';
-    var SHELL_URL = 'js/hw-ll-shell.js?v=llprev3e160';
+    var SHELL_URL = 'js/hw-ll-shell.js?v=llprev3e170';
     var SIG_KEY = 'hw.pwa.sig.v1', VER_KEY = 'hw.pwa.ver.v1', RELOAD_KEY = 'hw.pwa.reloadAt.v1';
     var baseSig = null, lastChk = 0, pendingReload = false;
     function safeToReload(){

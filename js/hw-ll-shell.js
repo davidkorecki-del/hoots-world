@@ -313,7 +313,7 @@ var HW_THUMBS = {
   /* LESSONS entries for engine paths, so Today / Practice / Reading see them */
   function hlLessons(pathId) {
     var h = HL(); if (!h || !h.paths[pathId]) return [];
-    return h.paths[pathId].lessons.map(function (id) { var l = h.byId[id]; return { title: l.title, emo: l.emo, tags: [pathId === "letters" ? "Letters" : pathId === "world" ? "My world" : pathId === "math7" ? "Math " + (l.std || "") : pathId === "ela7" ? "English " + (l.std || "") : pathId === "sci7" ? "Science " + (l.std || "") : pathId === "ss7" ? "Social studies " + (l.std || "") : "Basics"], color: l.color, hl: true, reading: pathId === "letters" }; });
+    return h.paths[pathId].lessons.map(function (id) { var l = h.byId[id]; return { id: l.id, std: l.std, title: l.title, emo: l.emo, tags: [pathId === "letters" ? "Letters" : pathId === "world" ? "My world" : pathId === "math7" ? "Math " + (l.std || "") : pathId === "ela7" ? "English " + (l.std || "") : pathId === "sci7" ? "Science " + (l.std || "") : pathId === "ss7" ? "Social studies " + (l.std || "") : "Basics"], color: l.color, hl: true, reading: pathId === "letters" }; });
   }
   /* 3e23: letter of the WEEK — the same letter all week (little ones learn by
      repetition); the stone counts as done once it's been played today. A new
@@ -1380,8 +1380,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       var dn = ls.filter(function (l) { return lessonDone(l.title); }).length, w = Math.round(dn / ls.length * 100);
       return '<button type="button" class="tc-course" data-path="' + esc(c.id) + '"><span class="tc-cemo" aria-hidden="true">' + esc(c.emo || "📘") + '</span><span class="tc-cname">' + esc(c.title) + '</span><span class="tc-bar" aria-hidden="true"><i style="width:' + w + '%"></i></span><span class="tc-cnum">' + dn + " of " + ls.length + "</span></button>";
     }).join("");
-    var hr = new Date().getHours();
-    var greetWord = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+    var greetWord = window.HootTutorC && window.HootTutorC.greetWord ? window.HootTutorC.greetWord() : "Hello";
     var allDoneC = 0, allTotC = 0;
     ["math7", "ela7", "sci7", "ss7"].forEach(function (cid) {
       var ls = hlLessons(cid); allTotC += ls.length;
@@ -1390,33 +1389,20 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     var mapDoneN = window.HootStudyLabs && window.HootStudyLabs.getMapDone ? Object.keys(window.HootStudyLabs.getMapDone()).length : 0;
     var cerN = window.HootStudyPro && window.HootStudyPro.getCerEntries ? window.HootStudyPro.getCerEntries(p.id).length : 0;
     return '<div class="ll-kidbar" id="ll-kidbar">' + kidbarHtml() + "</div>" +
+      (window.HootTutorC ? window.HootTutorC.homeworkHtml() + window.HootTutorC.struggleHtml() : "") +
       (function () {
         var arc = window.HootTeenArcade;
         var vb = arc && arc.getVibe ? arc.getVibe(p.id) : { xp: 0, gems: 50, avatar: "muse", mood: "Locked in 🎧" };
         var rk = arc && arc.rankFor ? arc.rankFor(vb.xp) : { lv: 1, title: "Rising Scholar", pct: 0, cur: 0, span: 100 };
         var av = arc && arc.avatarObj ? arc.avatarObj(vb.avatar) : { ico: "🎧", name: "Lo-Fi Muse" };
-        var actSnd = arc && arc.activeSound ? arc.activeSound() : null;
-        var sndBtns = [
-          { id: "lofi", lbl: "🎹 Lo-Fi" },
-          { id: "rain", lbl: "🌧 Rain" },
-          { id: "fire", lbl: "🔥 Fire" },
-          { id: "waves", lbl: "🌊 Waves" }
-        ].map(function (s) {
-          return '<button type="button" class="tc-lofi-btn' + (actSnd === s.id ? " on" : "") + '" data-lofi-snd="' + s.id + '">' + s.lbl + "</button>";
-        }).join("");
         return '<section class="tc-head tc-hero-pro tc-hero-art">' +
           '<img class="tc-hero-bg" src="assets/teen/hero-sanctuary.jpg" alt="" aria-hidden="true">' +
           '<div class="tc-hero-scrim" aria-hidden="true"></div>' +
           '<div class="tc-hero-inner">' +
             '<div class="tc-hero-top">' +
-              '<button type="button" class="tc-av-btn" data-teen-act="vibe" title="Customize My Vibe &amp; Avatar" aria-label="Customize My Vibe">' +
-                '<span class="tc-av-ico">' + av.ico + '</span><span class="tc-av-edit" aria-hidden="true">✨</span>' +
-              "</button>" +
               '<div class="tc-htxt">' +
-                '<div class="tc-meta-row"><span class="tc-eyebrow">LV ' + rk.lv + ' · ' + esc(rk.title.toUpperCase()) + '</span>' +
-                '<button type="button" class="tc-mood-pill" data-teen-act="vibe">' + esc(vb.mood) + '</button>' +
-                '<button type="button" class="tc-gem-pill" data-teen-act="vibe">💎 ' + vb.gems + "</button></div>" +
-                '<h2>' + greetWord + ", " + esc(p.label) + "</h2>" +
+                '<div class="tc-meta-row"><span class="tc-eyebrow">Grade 7 · New York</span></div>' +
+                '<h2>' + greetWord + ". Ready to learn?</h2>" +
                 '<p>' + esc(when) + " · " + (doneN === plan.length && plan.length ? "All of today's plan complete ✓" : doneN + " of " + plan.length + " today's steps done") + "</p>" +
                 '<div class="tc-xp-wrap"><div class="tc-xp-bar"><i style="width:' + rk.pct + '%"></i></div><small>' + vb.xp + " XP" + (rk.toNext ? " · " + rk.toNext + " to Lv " + (rk.lv + 1) : " · MAX") + "</small></div>" +
               "</div>" +
@@ -1424,26 +1410,24 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
             "</div>" +
             '<div class="tc-hero-foot">' +
               '<div class="tc-hero-pills"><span>📚 ' + allDoneC + "/" + allTotC + " mastered</span><span>🗺️ " + mapDoneN + "/6 NY map</span><span>✍️ " + cerN + " CER</span></div>" +
-              '<div class="tc-lofi-row"><span class="tc-lofi-lbl" aria-hidden="true">🎧</span>' + sndBtns +
-              '<button type="button" class="tc-vibe-cta" data-teen-act="vibe">✨ Vibe</button></div>' +
             "</div>" +
-          "</div></section>" +
-          (function () {
-            var sc = arc && arc.getScores ? arc.getScores() : {};
-            return '<section class="arc-strip" aria-label="Grade 7 Brain Arcade">' +
-              '<div class="arc-strip-head"><div><b>🎮 Brain Arcade</b><small>Play to earn XP &amp; 💎 Gems while leveling up Grade 7 skills</small></div>' +
-              '<button type="button" class="ll-btn sm" data-teen-act="vibe">✨ Shop (' + vb.gems + " 💎)</button></div>" +
-              '<div class="arc-strip-grid">' +
-                '<button type="button" class="arc-tile" data-arc-tone="hootle" data-teen-act="arc-hootle"><span class="arc-ic">🟩</span><b>Daily HOOTLE</b><small>5-letter NY Wordle · +35 XP</small></button>' +
-                '<button type="button" class="arc-tile" data-arc-tone="dash" data-teen-act="arc-dash"><span class="arc-ic">🧮</span><b>Equation Dash</b><small>' + (sc.dash ? "🏆 Best: " + sc.dash + " pts" : "45s 5× Fever Math") + "</small></button>" +
-                '<button type="button" class="arc-tile" data-arc-tone="blitz" data-teen-act="arc-blitz"><span class="arc-ic">⚡</span><b>Word Blitz</b><small>' + (sc.blitz ? "🏆 Best: " + sc.blitz + " pts" : "45s Vocab &amp; Roots") + "</small></button>" +
-                '<button type="button" class="arc-tile" data-arc-tone="timeline" data-teen-act="arc-timeline"><span class="arc-ic">🗺️</span><b>Timeline Rush</b><small>' + (sc.timeline ? "🏆 Best: " + sc.timeline + " streak" : "NY History Duel") + "</small></button>" +
-              "</div></section>";
-          })();
+          "</div></section>";
       })() +
       teenStudyHubHtml() +
       tutExpTodayHtml() + /* Fix pass 10: Today's 15 minutes sits at the TOP of her Today, not the bottom */
       '<ol class="tc-list" aria-label="Today\'s checklist">' + rows + "</ol>" +
+      (function () {
+        var arc = window.HootTeenArcade;
+        var sc = arc && arc.getScores ? arc.getScores() : {};
+        return '<section class="arc-strip" aria-label="Grade 7 skill practice">' +
+          '<div class="arc-strip-head"><div><b>Grade 7 skill practice</b><small>Short practice for words, equations, vocabulary, and history</small></div></div>' +
+          '<div class="arc-strip-grid">' +
+            '<button type="button" class="arc-tile" data-arc-tone="hootle" data-teen-act="arc-hootle"><span class="arc-ic">🟩</span><b>Word of the day</b><small>Five-letter vocabulary practice</small></button>' +
+            '<button type="button" class="arc-tile" data-arc-tone="dash" data-teen-act="arc-dash"><span class="arc-ic">🧮</span><b>Equation practice</b><small>' + (sc.dash ? "Best: " + sc.dash : "Solve equations") + "</small></button>" +
+            '<button type="button" class="arc-tile" data-arc-tone="blitz" data-teen-act="arc-blitz"><span class="arc-ic">⚡</span><b>Vocabulary practice</b><small>' + (sc.blitz ? "Best: " + sc.blitz : "Word roots and meanings") + "</small></button>" +
+            '<button type="button" class="arc-tile" data-arc-tone="timeline" data-teen-act="arc-timeline"><span class="arc-ic">🗺️</span><b>History order</b><small>' + (sc.timeline ? "Best: " + sc.timeline : "Put events in order") + "</small></button>" +
+          "</div></section>";
+      })() +
       '<p class="tc-tools"><button type="button" class="ni-top" id="ll-newideas">Shuffle plan</button><span>' + esc(cfgNow.mode === "school" ? "Practice what you're covering in class." : "Stuck? Open the lesson and your tutor explains it another way.") + "</span></p>" +
       (courses ? '<h3 class="tc-h">Courses</h3><div class="tc-courses">' + courses + "</div>" : "") +
       classBoxHtml();
@@ -1691,13 +1675,16 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     var paths = pathsFor(state.profile.id);
     /* engine paths (Letters, Basics) are opened from their path card */
     var lessons = [];
-    paths.forEach(function (p) { (LESSONS[p.id] || (/^(math7|ela7|sci7|ss7)$/.test(p.id) ? hlLessons(p.id) : [])).forEach(function (l) { lessons.push(Object.assign({ path: p.title, pathId: p.id, kind: "lesson" }, l)); }); });
+    paths.forEach(function (p) { (LESSONS[p.id] || (/^(math7|ela7|sci7|ss7)$/.test(p.id) ? hlLessons(p.id) : [])).forEach(function (l) {
+      if (isTeen() && p.id === "ny" && window.HootTutorC && window.HootTutorC.isNyDuplicate(l.title)) return;
+      lessons.push(Object.assign({ path: p.title, pathId: p.id, kind: "lesson" }, l));
+    }); });
     var TEEN_COVERS = {
-      ny: { img: "assets/teen/hero-sanctuary.jpg", tag: "NY CORE · ALL SUBJECTS" },
-      math7: { img: "assets/teen/cover-math7.jpg", tag: "7.RP · 7.NS · 7.EE · 7.G" },
-      ela7: { img: "assets/teen/cover-ela7.jpg", tag: "7R · 7W · CER · VOCAB" },
-      sci7: { img: "assets/teen/cover-sci7.jpg", tag: "MS-LS · MS-PS · MS-ESS" },
-      ss7: { img: "assets/teen/cover-ss7.jpg", tag: "NY 7.1 – 7.8 HISTORY" }
+      ny: { img: "assets/teen/hero-sanctuary.jpg", tag: "All Grade 7 subjects" },
+      math7: { img: "assets/teen/cover-math7.jpg", tag: "Rates, numbers, equations, and shapes" },
+      ela7: { img: "assets/teen/cover-ela7.jpg", tag: "Reading, writing, and vocabulary" },
+      sci7: { img: "assets/teen/cover-sci7.jpg", tag: "Life science, matter, Earth, and space" },
+      ss7: { img: "assets/teen/cover-ss7.jpg", tag: "New York and United States history" }
     };
     var pathHtml = paths.map(function (p) {
       var cov = isTeen() ? TEEN_COVERS[p.id] : null;
@@ -1712,7 +1699,14 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       return '<button type="button" class="ll-pathcard" data-path="' + esc(p.id) + '"><span class="emo" aria-hidden="true">' + p.emo + '</span><b>' + esc(p.title) + "</b><small>" + p.count + " lessons · " + (isTeen() ? "Open" : "Play") + "</small></button>";
     }).join("");
     var cards = lessons.map(function (l) {
-      var raw = actCard({ kind: "lesson", title: l.title, emo: l.emo, tags: (l.tags || []).concat([l.path]), color: l.color, blurb: l.blurb || (isTeen() ? "Your tutor explains it, shows a worked example, you practise, then a short quiz." : "Open this lesson with the owl tutor.") });
+      var tags = (l.tags || []).concat([l.path]);
+      if (isTeen() && window.HootTutorC) tags = tags.map(window.HootTutorC.displayTag);
+      var blurb = l.blurb;
+      if (isTeen() && window.HootTutorC) {
+        var hl = HL() && HL().byTitle ? HL().byTitle(l.title) : null;
+        blurb = window.HootTutorC.blurbFor(hl || l, l.blurb || ((l.std ? l.std + " · " : "") + "Your tutor explains the idea, shows a worked example, then checks what you understood."));
+      }
+      var raw = actCard({ kind: "lesson", title: l.title, emo: l.emo, tags: tags, color: l.color, blurb: blurb || (isTeen() ? "Your tutor explains the idea, shows a worked example, then checks what you understood." : "Open this lesson with the owl tutor.") });
       if (!isTeen()) return raw;
       return raw.replace("<article ", '<article data-lsubj="' + esc(l.pathId || "") + '" data-lq="' + esc((l.title + " " + (l.tags || []).join(" ") + " " + (l.path || "")).toLowerCase()) + '" ');
     }).join("");
@@ -1725,12 +1719,14 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
             '<button type="button" class="ln-pill" data-learn-f="ela7">📚 English</button>' +
             '<button type="button" class="ln-pill" data-learn-f="sci7">🔬 Science</button>' +
             '<button type="button" class="ln-pill" data-learn-f="ss7">🗽 History</button>' +
+            '<button type="button" class="ln-pill" data-learn-f="ny">🗽 NY voice lessons</button>' +
+            '<button type="button" class="ln-pill" data-learn-f="creator">✨ Creator</button>' +
             '<button type="button" class="ln-pill" data-learn-f="todo">✨ Not done yet</button>' +
           "</div></div>"
       : "";
     return '<div class="ll-kidbar">' + kidbarHtml() + "</div>" +
       (isTeen()
-        ? '<section class="ll-card ll-hero"><div class="htxt"><h2>Your courses</h2><p class="hoot-line">' + esc(bandLabel(curBand())) + " · " + esc(childCfg(state.profile.id).state) + '. Each lesson: explanation, live visuals, guided practice, and mastery quiz.</p></div></section>'
+        ? (window.HootTutorC ? window.HootTutorC.homeworkHtml() : "") + '<section class="ll-card ll-hero"><div class="htxt"><h2>Your Grade 7 tutor</h2><p class="hoot-line">' + esc(bandLabel(curBand())) + " · " + esc(childCfg(state.profile.id).state) + '. Your tutor explains each idea, shows a worked example, checks your understanding, and remembers what to review. Voice lessons for core NY topics stay in the NY course. Repeated titles are listed once below.</p></div></section>'
         : '<section class="ll-card ll-hero" style="--k:#0A7E57"><div class="big" aria-hidden="true">🌱</div><div class="htxt"><h2>Learn</h2><p class="hoot-line">Pick a path — Hoot teaches out loud, then you try.</p></div></section>') +
       '<div id="learnGrid">' + pathHtml + "</div>" +
       filterBar +
@@ -1778,7 +1774,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     }).join("");
     body = '<section class="ll-card ll-progress"><h2 class="cb-h">Your progress</h2>' + prog + (isTeen() ? "" : '<p class="wc-progmap"><button type="button" class="ll-btn sm" data-wc-map="1">🗺️ See it on the world map</button> <button type="button" class="ll-btn sm" data-we2-garden="1">🌸 Oops Garden</button></p>') + "</section>" + body;
     return '<div class="ll-kidbar">' + kidbarHtml() + '</div>' +
-      '<section class="ll-card ll-hero"><div class="htxt"><h2>Practice</h2><p class="hoot-line">Built from your own lessons: tricky topics first, then quick reviews so it sticks.</p></div></section>' + teenStudyHubHtml() + body + (isTeen() ? "" : wc2MissionsEntryHtml() + we2CarEntryHtml()); /* Wave E2: car mode entry */
+      '<section class="ll-card ll-hero"><div class="htxt"><h2>Practice</h2><p class="hoot-line">Built from your own lessons: tricky topics first, then quick reviews so it sticks.</p></div></section>' + (isTeen() && window.HootTutorC ? window.HootTutorC.struggleHtml() + window.HootTutorC.homeworkHtml() : "") + teenStudyHubHtml() + body + (isTeen() ? "" : wc2MissionsEntryHtml() + we2CarEntryHtml()); /* Wave E2: car mode entry */
   }
 
   function renderReading() {
@@ -1794,7 +1790,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     }).join("");
     if (isTeen()) {
       var lab = window.HootStudyPro && window.HootStudyPro.readingLabHtml ? window.HootStudyPro.readingLabHtml() : "";
-      return '<div class="ll-kidbar">' + kidbarHtml() + "</div>" + lab +
+      return '<div class="ll-kidbar">' + kidbarHtml() + "</div>" + lab + libSectionHtml() +
         '<div class="todoh-row"><h2 class="todoh">Grade 7 ELA Reading &amp; Writing Lessons</h2></div><div class="ll-grid">' + cards + "</div>";
     }
     return '<div class="ll-kidbar">' + kidbarHtml() + '</div>' + libSectionHtml() + '<section class="ll-card ll-hero" style="--k:' + state.profile.color + '"><div class="big">📚</div><div class="htxt"><h2>Reading</h2><p class="hoot-line">Letter sounds and listening — Hoot says every word out loud.</p></div></section><div class="ll-grid">' + cards + "</div>";
@@ -2416,8 +2412,11 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-cs]"); if (!t) return;
     var box = t.closest("[data-cs-title]"); if (box) setDayDone(box.getAttribute("data-cs-title"), true);
-    closeOverlay(); if (state.tab === "today") render();
+    closeOverlay();     if (state.tab === "today") render();
   });
+  function bindTutorC() {
+    if (window.HootTutorC && window.HootTutorC.bindHomework) window.HootTutorC.bindHomework(document);
+  }
   document.addEventListener("change", function (e) {
     var t = e.target;
     if (t && t.getAttribute && t.getAttribute("data-pl-lotw") === "1" && state.profile) { setLetterOfWeek(state.profile.id, t.value); render(); return; }
@@ -2783,6 +2782,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     bumpStars();
     if (state.tab === "games") initGameCarousel(app);
     afterRender();
+    if (isTeen()) bindTutorC();
   }
 
   var _watching = false;
@@ -2799,7 +2799,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     if (!teen && window.HootStudyPro && window.HootStudyPro.stopAmbient) window.HootStudyPro.stopAmbient();
     if (!teen && window.HootTeenArcade && window.HootTeenArcade.stopSound) window.HootTeenArcade.stopSound();
     var h1 = $(".ll-shell-header h1");
-    if (h1) h1.textContent = teen ? "Hoot · Study" : "🌈 Hoot's World";
+    if (h1) h1.textContent = teen ? "Grade 7 tutor" : "🌈 Hoot's World";
     $$("#ll-tabs button").forEach(function (b) {
       var id = b.getAttribute("data-tab");
       var t = TABS.filter(function (x) { return x.id === id; })[0];
@@ -2836,6 +2836,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
   }
 
   function setTab(id) {
+    if (window.HootTutorC && window.HootTutorC.stopIdleChime) window.HootTutorC.stopIdleChime();
     closeOverlay();
     if ((id === "games" || id === "learn") && !playUnlocked()) id = "today"; /* 3e38: path first */
     state.tab = id;
@@ -2887,6 +2888,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
 
   function setProfile(id, opts) {
     stopAllVoices(opts && opts.keepGreet ? { keepGreet: true } : undefined);
+    if (window.HootTutorC && window.HootTutorC.stopIdleChime) window.HootTutorC.stopIdleChime();
     var p = PROFILES.filter(function (x) { return x.id === id; })[0];
     if (!p) return;
     state.profile = p;
@@ -3184,6 +3186,16 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       wc2PrintBtnInsert(focus.getAttribute ? focus.getAttribute("data-lsn-id") : null, title); /* Wave C2: Print card */
     } else {
       try { if (body) body.scrollTop = 0; } catch (e) {}
+      if (isTeen() && host.id === "ny-creator-wrap") {
+        var firstIntro = host.querySelector(".ny-lsn .ny-hoot[data-kidc-say]");
+        var introFile = firstIntro && firstIntro.getAttribute("data-kidc-say");
+        if (introFile && window.__hootKidcVoice && window.__hootKidcVoice.playFile) {
+          window.__hootKidcVoice.playFile(introFile);
+        } else if (window.HootTutorC && window.HootTutorC.playTransitionChime) {
+          window.HootTutorC.playTransitionChime("step");
+        }
+        if (window.HootTutorC && window.HootTutorC.armIdleChime) window.HootTutorC.armIdleChime(3500, true);
+      }
     }
     return true;
   }
@@ -3561,11 +3573,11 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     if (!(opts && opts.keepGreet)) {
       try { if (window.__govStopAll) window.__govStopAll(); } catch (e) {}
       try { if (window.__hwStop) window.__hwStop(); } catch (e) {}
+      try { if (window.__hootKidcVoice) window.__hootKidcVoice.stop(); } catch (e) {}
     }
     try { if (window.__hwStopIntro) window.__hwStopIntro(); } catch (e) {}
     try { if (window.__hwStopLittleTutor) window.__hwStopLittleTutor(); } catch (e) {}
     try { if (window.__hwStopOlderTutor) window.__hwStopOlderTutor(); } catch (e) {}
-    try { if (window.__hootKidcVoice) window.__hootKidcVoice.stop(); } catch (e) {}
     try { if (window.HootStudy) window.HootStudy.stop(); } catch (e) {}
     try { if (HL()) HL().stop(); } catch (e) {}
     try { if (window.HootGames) window.HootGames.stop(); } catch (e) {}
@@ -3581,6 +3593,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
   }
   window.__llStopAllVoices = stopAllVoices;
   function closeOverlay() {
+    if (window.HootTutorC && window.HootTutorC.stopIdleChime) window.HootTutorC.stopIdleChime();
     /* Wave B: a full exit clears the back stack (a restore in flight keeps it). */
     if (!navRestoring) { viewStack.length = 0; curView = null; nextView = null; libState = null; libFind = null; window.__hwFromTodayPath = false; }
     stopAllVoices();
@@ -3874,7 +3887,10 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       return;
     }
     var pathId = t.getAttribute("data-path");
-    if (pathId) { openPath(pathId); return; }
+    if (pathId) {
+      openPath(pathId);
+      return;
+    }
     if (t.classList.contains("pg-songbtn") && window.HootGames) { window.HootGames.sing(t.getAttribute("data-song"), t); return; }
     var pgame = t.getAttribute("data-pgame");
     if (pgame) { openPartyGame(pgame); return; }
@@ -4077,7 +4093,9 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       document.body.appendChild(nav);
       nav.addEventListener("click", function (e) {
         var b = e.target.closest("[data-tab]");
-        if (b) setTab(b.getAttribute("data-tab"));
+        if (b) {
+          setTab(b.getAttribute("data-tab"));
+        }
       });
     }
     if (!$("#ll-overlay")) {
@@ -6400,12 +6418,12 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
         bedtimeCase = libCaseHtml("🌙 Bedtime Stories", bed, read);
       }
     }
-    /* Author shelf (Kaitlyn): her published books on their own case, plus
-       the Writing Studio entry card on her profile (kidc) only. The case is
+    /* Author shelf: published stories on their own case, plus
+       the Writing Studio entry card on Profile C (kidc) only. The case is
        band-gated by libCatalog, so little profiles never see it. */
     var kaitlynCase = "", studioCard = "", echoCard = "";
     if (libBand() === "teen") {
-      kaitlynCase = libCaseHtml("✍️ By Kaitlyn", libCatalog("kaitlyn"), read);
+      kaitlynCase = libCaseHtml("✍️ My Published Stories", libCatalog("kaitlyn"), read);
       if (p.id === "kidc") {
         var wsList = wsMineDrafts();
         var wsNOpen = wsList.filter(function (d) { return d.status === "draft"; }).length;
@@ -6916,7 +6934,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
   var WS_ENC = [
     "I love where this is going. Keep building, one page at a time.",
     "That is a strong page. You are thinking like a real author now.",
-    "You are building something real here, Kaitlyn. Your reader is going to feel this story."
+    "You are building something real here. Your reader is going to feel this story."
   ];
   var WS_HELP = [
     { id: "beginning", title: "The beginning", moves: ["Start in the middle of a moment — your character already doing something.", "Let the reader catch up; explain the rest as you go.", "Give us one detail that makes us ask: what happens next?"] },
@@ -6998,13 +7016,25 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
         '<small>' + d.pages.length + (d.pages.length === 1 ? " page" : " pages") + " · " + d.pages.reduce(function (a, p) { return a + wsWords(p); }, 0) + " words</small></div>" +
         chip + '<div class="ws-draftbtns">' + btns + "</div></div>";
     }).join("");
+    var sparkPreview = WS_SEEDS.slice(0, 3).map(function (s) {
+      return '<div class="ws-seed ws-spark-mini"><b>' + esc(s.title) + '</b><p>' + esc(s.hook) + '</p>' +
+        '<p class="ws-seedfirst">“' + esc(s.first) + '”</p>' +
+        '<button type="button" class="ll-btn sm pri" data-ws-act="useseed" data-seed="' + s.id + '">Start from this spark</button></div>';
+    }).join("");
     return '<section class="ws-wrap">' +
       (wsState.banner ? '<p class="ws-banner">' + esc(wsState.banner) + "</p>" : "") +
-      '<p class="ws-intro">This is your studio, Kaitlyn. Write your own stories, one page at a time — your tutor is here with sparks, tips and help whenever you want them.</p>' +
+      '<div class="ws-panel"><p class="tc-kicker">Writing Studio</p>' +
+      '<p class="ws-intro">This is your studio. Write your own stories, one page at a time — your tutor is here with sparks, tips, and help whenever you want them.</p>' +
       '<div class="ws-topbtns"><button type="button" class="ll-btn pri" data-ws-act="new">✨ Start a new story — guided</button>' +
       '<button type="button" class="ll-btn" data-ws-act="example">📖 Tutor\'s example book</button>' +
       '<button type="button" class="ll-btn" data-ws-act="seeds">🌱 Story sparks</button></div>' +
-      (rows ? '<div class="ws-list">' + rows + "</div>" : '<p class="ws-none">No stories yet. Tap “Start a new story”, or pick a spark and let it pull you in.</p>') +
+      (rows ? '<div class="ws-list">' + rows + "</div>" : '<p class="ws-none">No stories yet. Tap “Start a new story”, or pick a spark below to jump straight into page one.</p>') +
+      '</div>' +
+      '<div class="ws-panel ws-sparks-home"><p class="tc-kicker">Quick story sparks</p>' +
+      '<div class="ws-spark-grid">' + sparkPreview + '</div></div>' +
+      '<div class="ws-panel ws-coach-card"><p class="tc-kicker">Author craft note</p>' +
+      '<p class="ws-coach-tip">' + esc(WS_TIPS[0]) + '</p>' +
+      '<p class="ws-coach-sub">Every story has three beats: meet your hero, hit the trouble, and show how things change.</p></div>' +
       '<div class="ws-foot"><button type="button" class="ll-btn" data-ws-act="done">✓ Done for now</button></div></section>';
   }
   function wsSeedsHtml() {
@@ -7345,6 +7375,12 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     h += '<div class="ec-btnrow ec-nav">' + nav +
       '<button type="button" class="ll-btn" data-ec-act="sets">↩ All practice sets</button>' +
       '<button type="button" class="ll-btn" data-ec-act="done">✓ Done for now</button></div>' +
+      '<div class="ec-guide-card"><p class="tc-kicker">How Echo Practice works</p>' +
+      '<ol class="ec-steps"><li><b>Listen first:</b> tap “Hear your tutor” as many times as you like.</li>' +
+      '<li><b>Break it down:</b> tap “Piece by piece” for shorter chunks at a steady pace.</li>' +
+      '<li><b>Echo back:</b> record yourself and listen back — no scores, no timer, completely private.</li></ol>' +
+      '<p class="ec-upnext"><b>Set progress:</b> ' + (ecState.line + 1) + ' of ' + set.lines.length +
+      (ecState.line < set.lines.length - 1 ? ' · Up next: “' + esc(set.lines[ecState.line + 1].t) + '”' : ' · Last item in this set!') + '</p></div>' +
       '<p class="ec-privacy">Your recordings stay on this device and are never saved or sent anywhere.</p></section>';
     return h;
   }
@@ -7604,7 +7640,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
         ws2OwnHtml("trouble", "tut-ws2-trouble-own", "Your trouble", "e.g. The bridge washes away", "What goes wrong?", "e.g. Now nobody can cross the river");
     } else {
       var h = plan.hero || {}, p = plan.place || {}, t = plan.trouble || {};
-      body = '<p class="ws-intro">Look at that, Kaitlyn. You have a story map. This is your whole book in three pieces:</p>' +
+      body = '<p class="ws-intro">Look at that — you have a story map. This is your whole book in three pieces:</p>' +
         '<div class="ws2-map">' +
         '<button type="button" class="ws2-mapcard" data-ws-act="mapchip" data-part="beginning"><b>🌅 Beginning</b><span>We meet <b>' + esc(h.name || "your hero") + '</b> in <b>' + esc(p.name || "your place") + '</b>, doing something they love.</span><small>🔊 Hear your tutor explain</small></button>' +
         '<button type="button" class="ws2-mapcard" data-ws-act="mapchip" data-part="middle"><b>⛈️ Middle</b><span>The trouble: <b>' + esc(t.name || "something goes wrong") + '</b>. Your hero tries to fix it, maybe more than once.</span><small>🔊 Hear your tutor explain</small></button>' +
