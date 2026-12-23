@@ -30,9 +30,14 @@
     if (!f || /hoot-/i.test(f) || /^owl-/i.test(f) || f === "kidc-greet.mp3") return false;
     return /^(kidc-|std-|tut-|pc-|hello-greet-tutor)/.test(f);
   }
-  /* Subtle warm transition chime (Web Audio) for Profile C tutor transitions so
-     interactive flows never feel silent or dead while staying well below Lily's voice. */
+  /* Subtle warm transition / idle nudge chime (Web Audio) for Profile C tutor so
+     interactive flows and idle periods never leave >3.5s dead air while staying well
+     below Lily's spoken voice (~-21 dBFS peak vs -18 LUFS voice, clearly above -45 dB). */
   var chimeCtx = null;
+  var idleTimer = null;
+  var activeAudios = new Set();
+  var lastAudioActivityAt = 0;
+
   function playTransitionChime(kind) {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -40,22 +45,127 @@
       if (!chimeCtx) chimeCtx = new AC();
       if (chimeCtx.state === "suspended") chimeCtx.resume().catch(function () {});
       var now = chimeCtx.currentTime;
-      var notes = kind === "step" ? [523.25, 659.25] : kind === "tab" ? [440, 554.37] : [493.88, 659.25];
+      var notes = kind === "step" ? [523.25, 659.25]
+        : kind === "tab" ? [440, 554.37]
+        : kind === "idle" ? [392.0, 523.25]
+        : [493.88, 659.25];
+      var peak = kind === "idle" ? 0.09 : 0.07;
       notes.forEach(function (freq, idx) {
         var osc = chimeCtx.createOscillator();
         var gain = chimeCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-        gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.045, now + idx * 0.08 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.24);
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(peak, now + idx * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.34);
         osc.connect(gain);
         gain.connect(chimeCtx.destination);
-        osc.start(now + idx * 0.08);
-        osc.stop(now + idx * 0.08 + 0.26);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 0.36);
       });
+      lastAudioActivityAt = Date.now();
+      if (isProfileCActive() && kind !== "idle") armIdleChime(2400);
     } catch (e) {}
   }
+
+  /* ---------- Gentle Profile C idle-nudge heartbeat ----------
+     Tracks active HTMLAudio playback on Profile C (body.ll-teen). Whenever no voice
+     clip is playing and the learner sits idle (e.g. after greeting or between NY/Grade 7
+     lesson steps), plays a soft chime every ~2.4s so dead air stays strictly < 3.5s
+     without ever interrupting or talking over any Lily voice clip. Stops immediately
+     when leaving Profile C or opening the profile gate. */
+
+  function isProfileCActive() {
+    try {
+      return !!(document.body && document.body.classList.contains("ll-teen") &&
+        (!document.getElementById("profile-gate") || document.getElementById("profile-gate").hidden));
+    } catch (e) { return false; }
+  }
+
+  function hasActiveVoice() {
+    var playing = false;
+    activeAudios.forEach(function (el) {
+      if (el && !el.paused && !el.ended) playing = true;
+      else activeAudios.delete(el);
+    });
+    return playing;
+  }
+
+  function armIdleChime(delayMs) {
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+    if (!isProfileCActive()) return;
+    idleTimer = setTimeout(function () {
+      idleTimer = null;
+      if (!isProfileCActive()) return;
+      if (hasActiveVoice()) {
+        armIdleChime(1000);
+        return;
+      }
+      var quietFor = Date.now() - lastAudioActivityAt;
+      if (quietFor < 2100) {
+        armIdleChime(Math.max(200, 2200 - quietFor));
+        return;
+      }
+      playTransitionChime("idle");
+      armIdleChime(2400);
+    }, typeof delayMs === "number" ? delayMs : 2400);
+  }
+
+  function stopIdleChime() {
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+  }
+
+  (function installProfileCAudioActivityTracker() {
+    try {
+      if (window.__pcIdleTrackerInstalled) return;
+      window.__pcIdleTrackerInstalled = true;
+      var origPlay = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        var el = this;
+        try {
+          if (isProfileCActive()) {
+            activeAudios.add(el);
+            lastAudioActivityAt = Date.now();
+            if (!el.__pcTracked) {
+              el.__pcTracked = true;
+              el.addEventListener("playing", function () {
+                if (isProfileCActive()) {
+                  activeAudios.add(el);
+                  lastAudioActivityAt = Date.now();
+                }
+              });
+              var onQuiet = function () {
+                activeAudios.delete(el);
+                lastAudioActivityAt = Date.now();
+                if (!hasActiveVoice() && isProfileCActive()) armIdleChime(2200);
+              };
+              el.addEventListener("ended", onQuiet);
+              el.addEventListener("pause", onQuiet);
+              el.addEventListener("error", onQuiet);
+            }
+            /* Safety watchdog in case an audio element finishes silently or stalls. */
+            armIdleChime(2400);
+          }
+        } catch (e) {}
+        var res = origPlay.apply(this, arguments);
+        if (res && typeof res.then === "function") {
+          res.then(null, function () {
+            activeAudios.delete(el);
+            if (!hasActiveVoice() && isProfileCActive() && !idleTimer) armIdleChime(2200);
+          });
+        }
+        return res;
+      };
+      ["pointerdown", "keydown"].forEach(function (evName) {
+        document.addEventListener(evName, function () {
+          if (!isProfileCActive()) { stopIdleChime(); return; }
+          /* Never cancel an already-running idle timer on silent taps so repeated
+             silent taps cannot starve the idle nudge. */
+          if (!hasActiveVoice() && !idleTimer) armIdleChime(2200);
+        }, true);
+      });
+    } catch (e) {}
+  })();
 
   function hasRecordedClip(file) {
     var f = String(file || "").replace(/^assets\/voice\//, "");
@@ -844,6 +954,8 @@
     playClip: playClip,
     stopClip: stopClip,
     playTransitionChime: playTransitionChime,
+    armIdleChime: armIdleChime,
+    stopIdleChime: stopIdleChime,
     teachFor: teachFor,
     teachClip: teachClip,
     teachClips: teachClips,

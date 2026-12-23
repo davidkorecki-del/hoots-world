@@ -2889,6 +2889,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
 
   function setProfile(id, opts) {
     stopAllVoices(opts && opts.keepGreet ? { keepGreet: true } : undefined);
+    if (window.HootTutorC && window.HootTutorC.stopIdleChime) window.HootTutorC.stopIdleChime();
     var p = PROFILES.filter(function (x) { return x.id === id; })[0];
     if (!p) return;
     state.profile = p;
@@ -2904,6 +2905,9 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     $("#ll-tabs").hidden = false;
     state.tab = "today";
     render();
+    if (id === "kidc" && window.HootTutorC && window.HootTutorC.armIdleChime) {
+      window.HootTutorC.armIdleChime(2800);
+    }
   }
 
   function stopReadAudio() {
@@ -3183,6 +3187,16 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       wc2PrintBtnInsert(focus.getAttribute ? focus.getAttribute("data-lsn-id") : null, title); /* Wave C2: Print card */
     } else {
       try { if (body) body.scrollTop = 0; } catch (e) {}
+      if (isTeen() && host.id === "ny-creator-wrap") {
+        var firstIntro = host.querySelector(".ny-lsn .ny-hoot[data-kidc-say]");
+        var introFile = firstIntro && firstIntro.getAttribute("data-kidc-say");
+        if (introFile && window.__hootKidcVoice && window.__hootKidcVoice.playFile) {
+          window.__hootKidcVoice.playFile(introFile);
+        } else if (window.HootTutorC && window.HootTutorC.playTransitionChime) {
+          window.HootTutorC.playTransitionChime("step");
+        }
+        if (window.HootTutorC && window.HootTutorC.armIdleChime) window.HootTutorC.armIdleChime(2800);
+      }
     }
     return true;
   }
@@ -3874,7 +3888,11 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
       return;
     }
     var pathId = t.getAttribute("data-path");
-    if (pathId) { openPath(pathId); return; }
+    if (pathId) {
+      if (isTeen() && window.HootTutorC && window.HootTutorC.playTransitionChime) window.HootTutorC.playTransitionChime("step");
+      openPath(pathId);
+      return;
+    }
     if (t.classList.contains("pg-songbtn") && window.HootGames) { window.HootGames.sing(t.getAttribute("data-song"), t); return; }
     var pgame = t.getAttribute("data-pgame");
     if (pgame) { openPartyGame(pgame); return; }
