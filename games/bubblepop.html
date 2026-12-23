@@ -8,6 +8,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
 <title>Bubble Number Pop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -672,10 +673,10 @@
   #againBtn{
     min-width:172px;
     min-height:74px;
-    background:linear-gradient(180deg, #5ce171, #2eb648);
+    background:linear-gradient(180deg, #259442, #176c2d);
     color:#ffffff;
     font-size:32px;
-    box-shadow:0 7px 0 #1f7d31;
+    box-shadow:0 7px 0 #0f4c1f;
   }
   #againBtn:active{ transform:translateY(3px) scale(.96); }
 
@@ -684,9 +685,12 @@
     #hud{
       top:max(8px, env(safe-area-inset-top));
       left:8px; right:8px;
-      gap:5px;
+      gap:6px;
+      flex-wrap:wrap;
+      row-gap:6px;
     }
-    .hud-group{ gap:5px; }
+    .hud-group{ gap:6px; }
+    #hud .hud-group:last-child{ margin-left:auto; }
     .hud-pill{
       min-width:64px;
       min-height:64px;
@@ -699,9 +703,9 @@
     #starBank{
       min-height:64px;
       height:64px;
-      padding:0 10px 0 8px;
-      font-size:20px;
-      gap:4px;
+      padding:0 12px 0 9px;
+      font-size:21px;
+      gap:5px;
       border-width:3.5px;
     }
     #starBank svg{ width:22px; height:22px; }
@@ -758,7 +762,7 @@
     /* Reef Friends Positioned Cleanly Above Bottom Dock */
     #clamBtn{ left:10px; bottom:114px; width:74px; height:64px; }
     #octoBtn{ right:10px; bottom:112px; width:72px; height:68px; }
-    #turtleBtn{ top:82px; width:82px; height:64px; }
+    #turtleBtn{ top:152px; width:82px; height:64px; }
 
     .bub{
       width:clamp(80px, 22vw, 96px);
@@ -813,8 +817,8 @@
   }
   #homeBtn{
     border:5px solid #fff; border-radius:999px; cursor:pointer;
-    background:linear-gradient(180deg,#4dabf7,#1c7ed6); color:#fff;
-    box-shadow:0 7px 0 #145ea0;
+    background:linear-gradient(180deg,#1c7ed6,#13599a); color:#fff;
+    box-shadow:0 7px 0 #0d3e6d;
   }
   .hw-hand{
     position:absolute; pointer-events:none; font-size:42px; z-index:50;
@@ -838,6 +842,14 @@
     #hud{ padding-top:4px; }
     .bub{ width:84px; height:84px; }
     #leftDock{ transform:scale(.86); transform-origin:bottom left; }
+    #winOverlay{ padding:6px; }
+    #winCard{ padding:10px 18px 12px; width:min(92vw, 480px); border-radius:26px; }
+    #winStars, #winStars span{ font-size:28px; width:32px; letter-spacing:2px; }
+    #winTitle{ font-size:22px; margin:2px 0; }
+    #winTrophy{ font-size:32px; margin:2px 0; }
+    #winChips{ margin:6px 0 10px; gap:6px; }
+    .win-pearl{ width:36px; height:36px; font-size:18px; }
+    #againBtn, #homeBtn, .win-btn{ min-height:54px !important; font-size:20px !important; padding:6px 16px; }
   }
 </style>
 </head>
@@ -848,7 +860,7 @@
       <svg class="tap-hoot" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="72" rx="34" ry="32" fill="#a06a3b"/><ellipse cx="60" cy="80" rx="22" ry="20" fill="#fdeed3"/><path d="M28 28 Q22 8 40 16 Q46 20 44 34 Z" fill="#8a5a33"/><path d="M92 28 Q98 8 80 16 Q74 20 76 34 Z" fill="#8a5a33"/><circle cx="60" cy="48" r="30" fill="#a06a3b"/><ellipse cx="48" cy="48" rx="13" ry="14" fill="#fdeed3"/><ellipse cx="72" cy="48" rx="13" ry="14" fill="#fdeed3"/><circle cx="48" cy="48" r="6" fill="#17324f"/><circle cx="72" cy="48" r="6" fill="#17324f"/><circle cx="50" cy="46" r="2" fill="#fff"/><circle cx="74" cy="46" r="2" fill="#fff"/><path d="M54 58 Q60 55 66 58 Q63 66 60 67 Q57 66 54 58 Z" fill="#ff9f1c"/></svg>
       <span>Tap to Play</span>
     </button>
-    <button id="grownBtn" type="button" aria-label="Grown-ups stage">Grown-ups</button>
+    <button id="grownBtn" type="button" aria-label="Grown-ups stage">⚙️ Grown-ups</button>
     <div id="stagePickNote" hidden>Grown-ups: pick a stage</div>
     <div id="stagePick" role="group" aria-label="Growth stage" hidden>
       <button type="button" data-stage="1" aria-label="Stage 1, ages 2 to 3">1</button>
@@ -1002,16 +1014,18 @@
 
   <!-- Top HUD -->
   <div id="hud">
-    <div class="hud-group">
+    <div class="hud-group" role="group" aria-label="Bubble modes">
       <button class="hud-pill mode-btn active" id="mode5Btn" type="button" aria-label="Count the bubbles" aria-pressed="true"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="22" cy="34" r="12" fill="#7dd3fc" stroke="#0b3152" stroke-width="3"/><circle cx="42" cy="28" r="14" fill="#f9a8d4" stroke="#0b3152" stroke-width="3"/></svg></button>
       <button class="hud-pill mode-btn" id="mode10Btn" type="button" aria-label="Count more bubbles" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="18" cy="36" r="10" fill="#7dd3fc" stroke="#0b3152" stroke-width="3"/><circle cx="34" cy="26" r="12" fill="#fde68a" stroke="#0b3152" stroke-width="3"/><circle cx="48" cy="38" r="11" fill="#f9a8d4" stroke="#0b3152" stroke-width="3"/><circle cx="28" cy="46" r="8" fill="#bbf7d0" stroke="#0b3152" stroke-width="2.5"/><circle cx="46" cy="18" r="7" fill="#ddd6fe" stroke="#0b3152" stroke-width="2.5"/></svg></button>
       <button class="hud-pill mode-btn" id="modeFreeBtn" type="button" aria-label="Free Bubble Pop" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="16" fill="#a5f3fc" stroke="#0b3152" stroke-width="3"/><path d="M32 16 v-6 M46 22 l5-5 M50 34 h6" stroke="#0b3152" stroke-width="3" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="hud-group">
       <button class="hud-pill round" id="soundBtn" type="button" aria-label="Toggle Sound">🔊</button>
       <button class="hud-pill round" id="playHomeBtn" type="button" aria-label="Home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 30 L32 12 L54 30 V52 H10 Z" fill="#ffb703" stroke="#0b3152" stroke-width="3"/><rect x="27" y="36" width="10" height="16" fill="#0b3152"/></svg></button>
-    </div>
-    <div id="starBank" aria-label="Stars collected">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l3 6 6.6.9-4.8 4.6 1.1 6.6L12 17.4l-5.9 3.1 1.1-6.6-4.8-4.6 6.6-.9z" fill="#ffc93c" stroke="#d98c00" stroke-width="1.6" stroke-linejoin="round"/></svg>
-      <span id="starCount">0</span>
+      <div id="starBank" aria-label="Stars collected">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l3 6 6.6.9-4.8 4.6 1.1 6.6L12 17.4l-5.9 3.1 1.1-6.6-4.8-4.6 6.6-.9z" fill="#ffc93c" stroke="#d98c00" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span id="starCount">0</span>
+      </div>
     </div>
   </div>
 
@@ -1224,6 +1238,8 @@
   var animId = null;
   var lastFrame = 0;
   var idleTimer = null;
+  var idleSpoken = false;
+  var roundToken = 0;
   var winTimer = null;
   var gradCounter = 0;
 
@@ -1504,6 +1520,7 @@
   }
   function clearIdle(){
     if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
+    idleSpoken = false;
   }
   function armIdle(){
     clearIdle();
@@ -1512,8 +1529,8 @@
       if(dead || state !== "play" || mode !== "count") return;
       highlightTargetBubble();
       hwPlaceHand(document.querySelector('.bub[data-num="'+target+'"]'));
-      if(!vPlaying && !vQueue.length && !idleTimer._said){
-        idleTimer._said = true;
+      if(!vPlaying && !vQueue.length && !idleSpoken){
+        idleSpoken = true;
         callTarget(target, false);
       }
     }, hwStage === 1 ? 5000 : 8000);
@@ -1677,7 +1694,8 @@
   function lagoonBounds(){
     var w = window.innerWidth, h = window.innerHeight;
     var portrait = w <= 640;
-    var bubSize = hwStage === 1 ? (portrait ? 108 : 128) : hwStage === 2 ? (portrait ? 96 : 118) : (portrait ? 88 : 108);
+    var shortLandscape = !portrait && h <= 430;
+    var bubSize = shortLandscape ? 84 : (hwStage === 1 ? (portrait ? 102 : 128) : hwStage === 2 ? (portrait ? 92 : 118) : (portrait ? 84 : 108));
     var leftMargin = portrait ? 10 : Math.min(w * 0.30, (mode === "count" && maxN === 10) ? 316 : 272);
     if(!portrait){
       var dockEl = $("leftDock");
@@ -1687,16 +1705,47 @@
       }
     }
     var rightMargin = portrait ? (bubSize + 10) : (bubSize + 24);
-    var topMargin = 82;
-    var bottomMargin = portrait ? (bubSize + 132) : (bubSize + 92);
+    var hudEl = $("hud");
+    var hudBottom = hudEl ? Math.ceil(hudEl.getBoundingClientRect().bottom) : 76;
+    var topMargin = Math.max(82, hudBottom + 10);
+    var bottomMargin = portrait ? (bubSize + 140) : (shortLandscape ? (bubSize + 26) : (bubSize + 92));
     return {
       minX: leftMargin,
       maxX: Math.max(leftMargin + 40, w - rightMargin),
       minY: topMargin,
-      maxY: Math.max(topMargin + 80, h - bottomMargin),
+      maxY: Math.max(topMargin + 40, h - bottomMargin),
       size: bubSize,
       h: h
     };
+  }
+
+  function findClearPos(bnd, prefX, prefY, minDist){
+    function ok(x, y){
+      for(var i = 0; i < bubbles.length; i++){
+        var o = bubbles[i];
+        if(o.dead) continue;
+        if(Math.hypot(x - o.x, y - o.y) < minDist) return false;
+      }
+      return true;
+    }
+    var cx = Math.max(bnd.minX, Math.min(bnd.maxX, prefX));
+    var cy = Math.max(bnd.minY, Math.min(bnd.maxY, prefY));
+    if(ok(cx, cy)) return { x: cx, y: cy };
+    var best = { x: cx, y: cy }, bestMinD = -1;
+    for(var tries = 0; tries < 48; tries++){
+      var tx = bnd.minX + Math.random() * Math.max(10, bnd.maxX - bnd.minX);
+      var ty = bnd.minY + Math.random() * Math.max(10, bnd.maxY - bnd.minY);
+      var dMin = 1e9;
+      for(var i = 0; i < bubbles.length; i++){
+        var o = bubbles[i];
+        if(o.dead) continue;
+        var d = Math.hypot(tx - o.x, ty - o.y);
+        if(d < dMin) dMin = d;
+      }
+      if(dMin >= minDist) return { x: tx, y: ty };
+      if(dMin > bestMinD){ bestMinD = dMin; best = { x: tx, y: ty }; }
+    }
+    return best;
   }
 
   function clearBubbles(){
@@ -1722,11 +1771,18 @@
     el.innerHTML = bubbleSVG(num);
 
     var spanX = Math.max(30, bnd.maxX - bnd.minX);
-    var laneX = bnd.minX + (totalSlots > 1 ? (spanX * (slotIdx / (totalSlots - 1))) : spanX * 0.5);
-    var startY = fromBottom
+    var spanY = Math.max(30, bnd.maxY - bnd.minY);
+    var cols = Math.min(totalSlots, window.innerWidth <= 640 ? 3 : 4);
+    var col = slotIdx % cols;
+    var row = Math.floor(slotIdx / cols);
+    var rows = Math.max(1, Math.ceil(totalSlots / cols));
+    var prefX = bnd.minX + (cols > 1 ? (spanX * (col / (cols - 1))) : spanX * 0.5);
+    var prefY = fromBottom
       ? bnd.maxY
-      : (bnd.minY + 18 + (slotIdx % 2) * 76 + Math.random() * Math.max(36, bnd.maxY - bnd.minY - 110));
-    startY = Math.max(bnd.minY, Math.min(bnd.maxY, startY));
+      : (bnd.minY + (rows > 1 ? (spanY * ((row + 0.15) / rows)) : spanY * (0.25 + (slotIdx % 2) * 0.35)));
+    var pos = findClearPos(bnd, prefX, prefY, bnd.size * 1.15);
+    var laneX = pos.x;
+    var startY = pos.y;
 
     var obj = {
       el: el,
@@ -1784,20 +1840,22 @@
     }
 
     /* Gentle separation so bubbles never pile on top of each other */
-    for(var i = 0; i < bubbles.length; i++){
-      var a = bubbles[i];
-      if(a.dead) continue;
-      for(var j = i + 1; j < bubbles.length; j++){
-        var c = bubbles[j];
-        if(c.dead) continue;
-        var dx = c.x - a.x;
-        var dy = c.y - a.y;
-        var dist = Math.sqrt(dx * dx + dy * dy) || 0.1;
-        if(dist < minSep){
-          var push = (minSep - dist) * 0.35 * dt * 8;
-          var nx = dx / dist, ny = dy / dist;
-          a.x -= nx * push; a.y -= ny * push * 0.5;
-          c.x += nx * push; c.y += ny * push * 0.5;
+    for(var pass = 0; pass < 2; pass++){
+      for(var i = 0; i < bubbles.length; i++){
+        var a = bubbles[i];
+        if(a.dead) continue;
+        for(var j = i + 1; j < bubbles.length; j++){
+          var c = bubbles[j];
+          if(c.dead) continue;
+          var dx = c.x - a.x;
+          var dy = c.y - a.y;
+          var dist = Math.sqrt(dx * dx + dy * dy) || 0.1;
+          if(dist < minSep){
+            var push = (minSep - dist) * 0.55;
+            var nx = dx / dist, ny = dy / dist;
+            a.x -= nx * push; a.y -= ny * push;
+            c.x += nx * push; c.y += ny * push;
+          }
         }
       }
     }
@@ -1888,6 +1946,8 @@
     if(winTimer){ clearTimeout(winTimer); winTimer = null; }
     try{ window.__hwWinSkipFn = null; }catch(e){}
     clearIdle();
+    hwClearHand();
+    roundToken++;
     clearVoice(true);
     clearBubbles();
     state = "play";
@@ -1942,7 +2002,13 @@
       b.el.classList.add("wobble");
       setTimeout(function(){ b.el.classList.remove("wobble"); }, 580);
       speakWrong(target);
-      setTimeout(function(){ highlightTargetBubble(); hwPlaceHand(document.querySelector('.bub[data-num="'+target+'"]')); }, 700);
+      var tok = roundToken;
+      var want = target;
+      setTimeout(function(){
+        if(dead || state !== "play" || tok !== roundToken || target !== want) return;
+        highlightTargetBubble();
+        hwPlaceHand(document.querySelector('.bub[data-num="'+want+'"]'));
+      }, 700);
       armIdle();
       return;
     }
@@ -1950,6 +2016,7 @@
     /* CORRECT POP (or Free Pop) */
     clearIdle();
     clearHalo();
+    hwClearHand();
     b.dead = true;
     b.el.remove();
     bubbles = bubbles.filter(function(x){ return x !== b; });
@@ -2029,14 +2096,18 @@
     clearIdle();
     clearBubbles();
     winChips.innerHTML = "";
-    for(var n = 1; n <= maxN; n++){
+    var chipNums = mode === "free" ? popped.slice(0, 10) : [];
+    if(mode !== "free"){
+      for(var n = 1; n <= maxN; n++) chipNums.push(n);
+    }
+    for(var ci = 0; ci < chipNums.length; ci++){
       var chip = document.createElement("span");
       chip.className = "win-pearl";
-      chip.textContent = String(n);
+      chip.textContent = String(chipNums[ci]);
       winChips.appendChild(chip);
     }
     winStars.innerHTML = "";
-    var earnedStars = mode === "free" ? 3 : Math.max(1, Math.min(5, maxN >= 10 ? 5 : maxN >= 5 ? 4 : 3));
+    var earnedStars = mode === "free" ? Math.max(1, Math.min(5, stars || 3)) : Math.max(1, Math.min(5, maxN >= 5 ? 5 : maxN));
     for(var i = 0; i < earnedStars; i++){
       var star = document.createElement("span");
       star.className = "lit";
@@ -2185,6 +2256,8 @@
     if(animId){ cancelAnimationFrame(animId); animId = null; }
     if(winTimer){ clearTimeout(winTimer); winTimer = null; }
     clearIdle();
+    hwClearHand();
+    roundToken++;
     clearVoice(true);
   });
   document.addEventListener("visibilitychange", function(){

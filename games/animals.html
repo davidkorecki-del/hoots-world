@@ -7,6 +7,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
 <title>Animal Friends</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -132,14 +133,15 @@
     transform:translateY(-2px) scale(1.04);
   }
 
-  #soundBtn{
+  #soundBtn, #playHomeBtn{
     min-width:64px; min-height:64px; width:64px; height:64px; border-radius:50%;
     border:4px solid #fff; background:rgba(255,253,247,.96);
     box-shadow:0 5px 0 rgba(23,50,79,.26), 0 8px 18px rgba(23,50,79,.18);
     display:grid; place-items:center; cursor:pointer;
   }
-  #soundBtn:active{ transform:translateY(3px) scale(.94); }
+  #soundBtn:active, #playHomeBtn:active{ transform:translateY(3px) scale(.94); }
   #soundBtn svg{ width:28px; height:28px; }
+  #playHomeBtn svg{ width:36px; height:36px; display:block; }
 
   #starPill{
     min-height:64px; height:64px; padding:0 16px 0 12px; border-radius:999px;
@@ -412,13 +414,14 @@
   #againBtn, .win-btn{
     min-width:168px; min-height:72px; padding:12px 24px; border-radius:999px;
     border:5px solid #17324f;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    background:linear-gradient(180deg, #259442 0%, #176c2d 100%);
     color:#fff; font-family:inherit; font-size:26px; font-weight:800; cursor:pointer;
-    box-shadow:0 7px 0 #14532d; text-shadow:0 2px 0 rgba(0,0,0,.3);
+    box-shadow:0 7px 0 #0f4c1f; text-shadow:0 2px 0 rgba(0,0,0,.3);
   }
-  #againBtn:active, .win-btn:active{ transform:translateY(4px); box-shadow:0 3px 0 #14532d; }
+  #againBtn:active, .win-btn:active{ transform:translateY(4px); box-shadow:0 3px 0 #0f4c1f; }
 
   @media (max-width:460px){
+    #sunBtn{ top:max(150px, calc(env(safe-area-inset-top) + 144px)); right:12px; width:64px; height:64px; }
     #hud{ padding:max(8px, env(safe-area-inset-top)) 6px 0; gap:4px; }
     .hud-group{ gap:4px; }
     .mode-pill{ min-width:64px; height:64px; padding:0 6px; font-size:21px; border-radius:18px; gap:1px; }
@@ -486,8 +489,8 @@
   }
   #homeBtn{
     border:5px solid #fff; border-radius:999px; cursor:pointer;
-    background:linear-gradient(180deg,#4dabf7,#1c7ed6); color:#fff;
-    box-shadow:0 7px 0 #145ea0;
+    background:linear-gradient(180deg,#1c7ed6,#13599a); color:#fff;
+    box-shadow:0 7px 0 #0d3e6d;
   }
   .hw-hand{
     position:absolute; pointer-events:none; font-size:42px; z-index:50;
@@ -518,6 +521,13 @@
     #centerStage{ margin-top:-6px; }
     #meadowDeck{ padding:2px 8px 4px; }
     #villageStrip{ display:none; }
+    #winOverlay{ padding:4px; }
+    #winCard{ padding:8px 14px 10px; width:min(94vw, 520px); border-radius:24px; }
+    #winStars, #winStars span{ font-size:24px; width:26px; letter-spacing:1px; }
+    #winTitle{ font-size:20px; margin:2px 0; }
+    #winFriends{ margin:4px 0 8px; gap:5px; }
+    .win-mini{ width:36px; height:36px; padding:3px; }
+    #againBtn, #homeBtn, .win-btn{ min-height:48px !important; font-size:19px !important; padding:5px 16px; }
   }
 </style>
 </head>
@@ -528,7 +538,7 @@
       <svg class="tap-hoot" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="72" rx="34" ry="32" fill="#a06a3b"/><ellipse cx="60" cy="80" rx="22" ry="20" fill="#fdeed3"/><path d="M28 28 Q22 8 40 16 Q46 20 44 34 Z" fill="#8a5a33"/><path d="M92 28 Q98 8 80 16 Q74 20 76 34 Z" fill="#8a5a33"/><circle cx="60" cy="48" r="30" fill="#a06a3b"/><ellipse cx="48" cy="48" rx="13" ry="14" fill="#fdeed3"/><ellipse cx="72" cy="48" rx="13" ry="14" fill="#fdeed3"/><circle cx="48" cy="48" r="6" fill="#17324f"/><circle cx="72" cy="48" r="6" fill="#17324f"/><circle cx="50" cy="46" r="2" fill="#fff"/><circle cx="74" cy="46" r="2" fill="#fff"/><path d="M54 58 Q60 55 66 58 Q63 66 60 67 Q57 66 54 58 Z" fill="#ff9f1c"/></svg>
       <span>Tap to Play</span>
     </button>
-    <button id="grownBtn" type="button" aria-label="Grown-ups stage">Grown-ups</button>
+    <button id="grownBtn" type="button" aria-label="Grown-ups stage">⚙️ Grown-ups</button>
     <div id="stagePickNote" hidden>Grown-ups: pick a stage</div>
     <div id="stagePick" role="group" aria-label="Growth stage" hidden>
       <button type="button" data-stage="1" aria-label="Stage 1, ages 2 to 3">1</button>
@@ -543,10 +553,10 @@
 
   <!-- Interactive Sky Toys -->
   <div id="scenery" aria-hidden="true">
-    <button class="decor cloud" type="button" style="top:10%;animation-duration:84s;animation-delay:-30s" tabindex="-1">
+    <button class="decor cloud" type="button" aria-hidden="true" style="top:10%;animation-duration:84s;animation-delay:-30s" tabindex="-1">
       <svg viewBox="0 0 124 56"><ellipse cx="40" cy="39" rx="31" ry="14" fill="#fff"/><ellipse cx="68" cy="28" rx="27" ry="19" fill="#fff"/><ellipse cx="92" cy="39" rx="24" ry="13" fill="#fff"/></svg>
     </button>
-    <button class="decor cloud" type="button" style="top:18%;animation-duration:108s;animation-delay:-72s;transform:scale(.86)" tabindex="-1">
+    <button class="decor cloud" type="button" aria-hidden="true" style="top:18%;animation-duration:108s;animation-delay:-72s;transform:scale(.86)" tabindex="-1">
       <svg viewBox="0 0 124 56"><ellipse cx="40" cy="39" rx="31" ry="14" fill="#fff"/><ellipse cx="68" cy="28" rx="27" ry="19" fill="#fff"/><ellipse cx="92" cy="39" rx="24" ry="13" fill="#fff"/></svg>
     </button>
 
@@ -591,6 +601,9 @@
       <button type="button" id="soundBtn" aria-label="Sound on or off">
         <svg id="sndOnSvg" viewBox="0 0 24 24" fill="none" stroke="#17324f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="#ffc93c"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.8a9 9 0 0 1 0 12.4"/></svg>
         <svg id="sndOffSvg" viewBox="0 0 24 24" fill="none" stroke="#17324f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5 6 9H3v6h3l5 4z" fill="#cbd5e1"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+      </button>
+      <button type="button" id="playHomeBtn" aria-label="Home">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 30 L32 12 L54 30 V52 H10 Z" fill="#ffb703" stroke="#17324f" stroke-width="3"/><rect x="27" y="36" width="10" height="16" fill="#17324f"/></svg>
       </button>
       <div id="starPill" aria-label="Stars earned">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l3 6 6.6 1-4.8 4.6 1.1 6.6L12 17.5 6.1 20.6l1.1-6.6L2.4 9.4l6.6-1z" fill="#ffc93c" stroke="#d98a00" stroke-width="1.5" stroke-linejoin="round"/></svg>
@@ -811,6 +824,8 @@
     }
     var home = document.getElementById("homeBtn");
     if(home) home.addEventListener("click", hwGoHome);
+    var playHome = document.getElementById("playHomeBtn");
+    if(playHome) playHome.addEventListener("click", hwGoHome);
   }
   function hwPlaceHand(el){
     var old = document.querySelectorAll(".hw-hand");
@@ -882,6 +897,17 @@
     else if(kind === "splash"){ tone(420, 180, 0.14, "sine", 0.11, 0); tone(580, 960, 0.16, "sine", 0.10, 0.12); }
     else if(kind === "slide"){ tone(880, 320, 0.28, "triangle", 0.11, 0); tone(320, 660, 0.14, "sine", 0.10, 0.28); }
     else if(kind === "hum"){ tone(140, 175, 0.26, "triangle", 0.12, 0); tone(175, 135, 0.24, "triangle", 0.10, 0.26); }
+    else if(kind === "ribbit"){
+      tone(190, 420, 0.12, "sawtooth", 0.08, 0);
+      tone(160, 340, 0.11, "triangle", 0.10, 0.04);
+      tone(210, 460, 0.14, "sawtooth", 0.08, 0.22);
+      tone(175, 360, 0.12, "triangle", 0.10, 0.26);
+    }
+    else if(kind === "hop"){
+      tone(320, 620, 0.09, "sine", 0.12, 0);
+      tone(380, 740, 0.09, "sine", 0.12, 0.16);
+      tone(520, 880, 0.08, "triangle", 0.09, 0.31);
+    }
     else { tone(360, 740, 0.16, "sine", 0.11, 0); tone(460, 920, 0.16, "sine", 0.10, 0.16); }
   }
 
@@ -1141,7 +1167,7 @@
     idleVisualTimer = setTimeout(function(){
       if(state !== "playing" || dead || inputLock) return;
       if(mode === "quiz" && quizTarget){
-        sayClips([quizTarget.sound], true);
+        playQuizPrompt(quizTarget, false);
         return;
       }
       if(!current) return;
@@ -1153,7 +1179,10 @@
         if(state !== "playing" || dead || inputLock) return;
         if(mode === "quiz" && quizTarget){
           idleVoiceReminded = true;
-          if(!vPlaying) sayClips([quizTarget.sound, quizTarget.ask], true);
+          cloudInner.innerHTML = '<span class="quiz-prompt-pic" aria-hidden="true">' + quizTarget.pic + '</span>';
+          var right = homesGrid.querySelector('.quiz-card[data-id="' + quizTarget.id + '"]');
+          if(right){ right.classList.add("hint", "hw-glow"); hwPlaceHand(right); }
+          if(!vPlaying) playQuizPrompt(quizTarget, true);
           return;
         }
         if(!current) return;
@@ -1351,6 +1380,7 @@
         setTimeout(function(){ homeBtn.classList.remove("celebrating"); }, 1400);
         if(!homeBtn.dataset.visited){
           homeBtn.dataset.visited = "1";
+          if(homed.indexOf(pickedPair) < 0) homed.push(pickedPair);
           awardStar();
         }
         var left = homesGrid.querySelectorAll('.home-btn:not([data-visited])').length;
@@ -1513,7 +1543,8 @@
     showerConfetti();
     winFriends.innerHTML = "";
     if(mode === "quiz"){
-      quizPool().slice(0, Math.min(4, quizPool().length)).forEach(function(f){
+      var shown = quizSolved.length ? quizSolved.slice() : quizPool().slice(0, Math.min(4, quizPool().length));
+      shown.forEach(function(f){
         var d = document.createElement("div");
         d.className = "win-mini";
         d.innerHTML = f.pic;
@@ -1527,7 +1558,7 @@
         winFriends.appendChild(d);
       });
     }
-    var earned = mode === "quiz" ? quizRound : (mode === "explore" ? Math.max(homed.length, 1) : homed.length);
+    var earned = mode === "quiz" ? Math.max(quizSolved.length, quizRound, 1) : Math.max(homed.length, 1);
     winStars.innerHTML = "";
     for(var i = 0; i < earned; i++){
       var star = document.createElement("span");
@@ -1551,8 +1582,11 @@
   }
   function beginSession(selectedMode, isBoot, withIntro){
     roundTok++;
+    hwClearHand();
     clearIdle();
     homed = [];
+    quizSolved = [];
+    quizDeck = [];
     stars = 0;
     if(starCountEl) starCountEl.textContent = "0";
     queue = shuffle(PAIRS).slice(0, GOAL);
@@ -1583,7 +1617,7 @@
   $("repeatBtn").addEventListener("click", function(){
     unlockAudioOnce();
     audio();
-    if(state === "playing" && mode === "quiz" && quizTarget) sayClips([quizTarget.sound, quizTarget.ask], true);
+    if(state === "playing" && mode === "quiz" && quizTarget) playQuizPrompt(quizTarget, true);
     else if(state === "playing") speakPrompt(false, false);
   });
   hootBtn.addEventListener("click", function(){
@@ -1594,7 +1628,7 @@
     hootBtn.classList.remove("happy-jump"); void hootBtn.offsetWidth; hootBtn.classList.add("happy-jump");
     setTimeout(function(){ hootBtn.classList.remove("happy-jump"); }, 900);
     sfxPop();
-    if(state === "playing" && mode === "quiz" && quizTarget) sayClips([quizTarget.sound, quizTarget.ask], true);
+    if(state === "playing" && mode === "quiz" && quizTarget) playQuizPrompt(quizTarget, true);
     else if(state === "playing") speakPrompt(false, false);
   });
 
@@ -1603,7 +1637,7 @@
     $("sndOnSvg").style.display = soundOn ? "block" : "none";
     $("sndOffSvg").style.display = soundOn ? "none" : "block";
     if(!soundOn) clearVoice();
-    else { unlockAudioOnce(); audio(); sfxPop(); if(state === "playing" && mode === "quiz" && quizTarget) sayClips([quizTarget.sound, quizTarget.ask], true); else if(state === "playing") speakPrompt(false, false); }
+    else { unlockAudioOnce(); audio(); sfxPop(); if(state === "playing" && mode === "quiz" && quizTarget) playQuizPrompt(quizTarget, true); else if(state === "playing") speakPrompt(false, false); }
   });
 
   $("sunBtn").addEventListener("click", function(){
@@ -1642,23 +1676,35 @@
     { id:"duck", name:"Duck", sound:"sound-quack.mp3", ask:"ask-who-says-quack.mp3", pic: quizSvg('<ellipse cx="58" cy="74" rx="34" ry="28" fill="#ffe066" stroke="#17324f" stroke-width="4"/><circle cx="70" cy="46" r="22" fill="#ffe066" stroke="#17324f" stroke-width="4"/><circle cx="76" cy="42" r="4" fill="#17324f"/><path d="M88 48 h22 l-8 10 h-16 Z" fill="#fb923c" stroke="#17324f" stroke-width="3" stroke-linejoin="round"/><ellipse cx="48" cy="78" rx="12" ry="8" fill="#fde68a"/>') },
     { id:"pig", name:"Pig", sound:"sound-oink.mp3", ask:"ask-who-says-oink.mp3", pic: quizSvg('<ellipse cx="30" cy="42" rx="12" ry="14" fill="#f9a8d4" stroke="#17324f" stroke-width="3"/><ellipse cx="90" cy="42" rx="12" ry="14" fill="#f9a8d4" stroke="#17324f" stroke-width="3"/><circle cx="60" cy="68" r="34" fill="#fbcfe8" stroke="#17324f" stroke-width="4"/><circle cx="48" cy="62" r="4.5" fill="#17324f"/><circle cx="72" cy="62" r="4.5" fill="#17324f"/><ellipse cx="60" cy="80" rx="16" ry="12" fill="#f472b6" stroke="#17324f" stroke-width="3"/><circle cx="54" cy="80" r="2.5" fill="#17324f"/><circle cx="66" cy="80" r="2.5" fill="#17324f"/>') },
     { id:"sheep", name:"Sheep", sound:"sound-baa.mp3", ask:"ask-who-says-baa.mp3", pic: quizSvg('<circle cx="36" cy="52" r="16" fill="#f8fafc" stroke="#17324f" stroke-width="3"/><circle cx="84" cy="52" r="16" fill="#f8fafc" stroke="#17324f" stroke-width="3"/><circle cx="60" cy="40" r="18" fill="#f8fafc" stroke="#17324f" stroke-width="3"/><circle cx="60" cy="72" r="28" fill="#fff" stroke="#17324f" stroke-width="4"/><circle cx="50" cy="70" r="4" fill="#17324f"/><circle cx="70" cy="70" r="4" fill="#17324f"/><ellipse cx="60" cy="84" rx="8" ry="6" fill="#e7c6a5" stroke="#17324f" stroke-width="2.5"/>') },
-    { id:"frog", name:"Frog", sound:"sound-ribbit.mp3", ask:"ask-who-says-ribbit.mp3", pic: quizSvg('<circle cx="38" cy="36" r="14" fill="#4cc95a" stroke="#17324f" stroke-width="3.5"/><circle cx="82" cy="36" r="14" fill="#4cc95a" stroke="#17324f" stroke-width="3.5"/><circle cx="38" cy="36" r="5" fill="#17324f"/><circle cx="82" cy="36" r="5" fill="#17324f"/><ellipse cx="60" cy="76" rx="36" ry="28" fill="#57cc62" stroke="#17324f" stroke-width="4"/><path d="M40 78 q20 14 40 0" stroke="#17324f" stroke-width="3.2" fill="none" stroke-linecap="round"/>') },
-    { id:"bunny", name:"Bunny", sound:"word-bunny.mp3", ask:"peek-where-bunny.mp3", pic: quizSvg('<ellipse cx="42" cy="28" rx="10" ry="22" fill="#fffdf8" stroke="#17324f" stroke-width="3.5"/><ellipse cx="78" cy="28" rx="10" ry="22" fill="#fffdf8" stroke="#17324f" stroke-width="3.5"/><circle cx="60" cy="74" r="32" fill="#fffdf8" stroke="#17324f" stroke-width="4"/><circle cx="48" cy="70" r="4.5" fill="#17324f"/><circle cx="72" cy="70" r="4.5" fill="#17324f"/><ellipse cx="60" cy="82" rx="6" ry="4.5" fill="#ff5d8f"/>') }
+    { id:"frog", name:"Frog", sound:"sound-ribbit.mp3", ask:"ask-who-says-ribbit.mp3", sfx:"ribbit", pic: quizSvg('<circle cx="38" cy="36" r="14" fill="#4cc95a" stroke="#17324f" stroke-width="3.5"/><circle cx="82" cy="36" r="14" fill="#4cc95a" stroke="#17324f" stroke-width="3.5"/><circle cx="38" cy="36" r="5" fill="#17324f"/><circle cx="82" cy="36" r="5" fill="#17324f"/><ellipse cx="60" cy="76" rx="36" ry="28" fill="#57cc62" stroke="#17324f" stroke-width="4"/><path d="M40 78 q20 14 40 0" stroke="#17324f" stroke-width="3.2" fill="none" stroke-linecap="round"/>') },
+    { id:"bunny", name:"Bunny", sound:null, ask:"find-friends-bunny.mp3", sfx:"hop", pic: quizSvg('<ellipse cx="42" cy="28" rx="10" ry="22" fill="#fffdf8" stroke="#17324f" stroke-width="3.5"/><ellipse cx="78" cy="28" rx="10" ry="22" fill="#fffdf8" stroke="#17324f" stroke-width="3.5"/><circle cx="60" cy="74" r="32" fill="#fffdf8" stroke="#17324f" stroke-width="4"/><circle cx="48" cy="70" r="4.5" fill="#17324f"/><circle cx="72" cy="70" r="4.5" fill="#17324f"/><ellipse cx="60" cy="82" rx="6" ry="4.5" fill="#ff5d8f"/>') }
   ];
-  var quizRound = 0, quizTarget = null, quizLocked = false;
+  var quizRound = 0, quizTarget = null, quizLocked = false, quizSolved = [], quizDeck = [];
+  function playQuizPrompt(friend, includeAsk){
+    if(!friend) return;
+    if(friend.sfx) sfxHabitat(friend.sfx);
+    var clips = [];
+    if(friend.sound) clips.push(friend.sound);
+    if(includeAsk && friend.ask) clips.push(friend.ask);
+    else if(!friend.sound && friend.ask) clips.push(friend.ask);
+    if(clips.length) sayClips(clips, true);
+  }
   function quizChoicesCount(){ return hwStage === 1 ? 2 : hwStage === 2 ? 3 : 4; }
   function quizGoalCount(){ return hwStage === 1 ? 3 : hwStage === 2 ? 4 : hwStage === 3 ? 5 : 8; }
   function quizPool(){
     return hwStage === 1 ? QUIZ_FRIENDS.slice(0, 4) : hwStage === 2 ? QUIZ_FRIENDS.slice(0, 6) : QUIZ_FRIENDS;
   }
   function startSoundQuiz(isBoot){
+    hwClearHand();
     state = "playing";
     inputLock = false;
     quizLocked = false;
     heroAnimalWrap.hidden = true;
-    var pool = shuffle(quizPool().slice());
-    var choices = pool.slice(0, quizChoicesCount());
-    quizTarget = choices[Math.floor(Math.random() * choices.length)];
+    var basePool = quizPool().slice();
+    if(!quizDeck.length) quizDeck = shuffle(basePool);
+    quizTarget = quizDeck.shift();
+    var others = shuffle(basePool.filter(function(x){ return x.id !== quizTarget.id; })).slice(0, quizChoicesCount() - 1);
+    var choices = shuffle([quizTarget].concat(others));
     homesGrid.innerHTML = "";
     homesGrid.classList.remove("explore-mode");
     choices.forEach(function(f){
@@ -1671,16 +1717,10 @@
       b.addEventListener("click", function(){ onQuizChoice(f, b); });
       homesGrid.appendChild(b);
     });
-    cloudInner.innerHTML = '<button type="button" class="quiz-sound-btn" aria-label="Hear the animal sound">🔊</button>';
-    var soundCue = cloudInner.querySelector(".quiz-sound-btn");
-    if(soundCue) soundCue.addEventListener("click", function(){
-      unlockAudioOnce();
-      if(quizTarget) sayClips([quizTarget.sound, quizTarget.ask], true);
-    });
+    cloudInner.innerHTML = '<span class="cloud-q" aria-hidden="true">🎵</span>';
     var strip = document.getElementById("villageStrip");
     if(strip) strip.hidden = true;
-    var clips = [quizTarget.sound, quizTarget.ask];
-    sayClips(clips, true);
+    playQuizPrompt(quizTarget, true);
     armIdle();
   }
   function onQuizChoice(f, btn){
@@ -1694,19 +1734,27 @@
       if(btn.animate){
         btn.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}], {duration:360});
       }
-      sayClips(["hoot-try-again.mp3", quizTarget.sound], true);
+      var clips = ["hoot-try-again.mp3"];
+      if(quizTarget.sound) clips.push(quizTarget.sound);
+      else if(quizTarget.ask) clips.push(quizTarget.ask);
+      if(quizTarget.sfx) sfxHabitat(quizTarget.sfx);
+      sayClips(clips, true);
+      var tok = roundTok, targetNow = quizTarget;
       setTimeout(function(){
-        cloudInner.innerHTML = '<span class="quiz-prompt-pic" aria-hidden="true">' + quizTarget.pic + '</span><span class="cloud-q">🔊</span>';
-        var right = homesGrid.querySelector('.quiz-card[data-id="' + quizTarget.id + '"]');
+        if(dead || state !== "playing" || tok !== roundTok || quizTarget !== targetNow || quizLocked) return;
+        cloudInner.innerHTML = '<span class="quiz-prompt-pic" aria-hidden="true">' + targetNow.pic + '</span>';
+        var right = homesGrid.querySelector('.quiz-card[data-id="' + targetNow.id + '"]');
         if(right){ right.classList.add("hint", "hw-glow"); hwPlaceHand(right); }
       }, 700);
       armIdle();
       return;
     }
+    hwClearHand();
     quizLocked = true;
+    quizSolved.push(f);
     awardStar();
-    sfxHabitat("chirp");
-    sayClips([f.sound, "hoot-great-job.mp3"], true);
+    sfxHabitat(f.sfx || "chirp");
+    sayClips(f.sound ? [f.sound, "hoot-great-job.mp3"] : ["hoot-great-job.mp3"], true);
     quizRound++;
     var tok = ++roundTok;
     afterVoice(function(){
@@ -1732,6 +1780,7 @@
         current: current ? current.id : null,
         homedCount: homed.length, goal: mode === "quiz" ? quizGoalCount() : GOAL,
         quizRound: quizRound, quizTarget: quizTarget ? quizTarget.id : null,
+        inputLock: inputLock, quizLocked: quizLocked,
         choiceCount: homesGrid.querySelectorAll(mode === "quiz" ? ".quiz-card" : ".home-btn").length,
         winShown: !winOverlay.hidden, voicePlaying: vPlaying
       };
