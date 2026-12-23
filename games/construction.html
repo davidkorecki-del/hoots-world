@@ -968,12 +968,12 @@ window.__HOOT_SELF_COACH__=true;
   /* Honk burst badge */
   #honkBurst{
     position:absolute;
-    top:12%;
+    top:24%;
     left:50%;
     transform:translateX(-50%) scale(.4);
     z-index:18;
     pointer-events:none;
-    font-size:48px;
+    font-size:38px;
     line-height:1;
     opacity:0;
     filter:drop-shadow(0 6px 12px rgba(255,140,0,.6));
@@ -1451,8 +1451,10 @@ window.__HOOT_SELF_COACH__=true;
     #roadZone{ height:84px; padding:6px 10px; }
     #roadTrack{ min-height:66px; }
     #steamrollerWrap{ width:108px; height:82px; bottom:24%; }
-    #finaleBanner{ top:8px; padding:4px 12px; }
-    #bottomDock{ height:calc(82px + env(safe-area-inset-bottom)); padding:4px 8px max(6px, env(safe-area-inset-bottom)); }
+    #finaleBanner{ top:4px; padding:2px 12px; gap:6px; border-width:3px; }
+    #finaleBanner .fb-trophy, #finaleBanner .fb-stars{ font-size:1.05rem; }
+    #honkBurst{ top:6px; left:86%; font-size:28px; }
+    #bottomDock{ height:calc(82px + env(safe-area-inset-bottom)); padding:4px 8px max(8px, env(safe-area-inset-bottom)); }
     .phase-pill, #soundBtn, #homeHud{ width:64px; height:64px; min-width:64px; min-height:64px; }
     .scoop-badge, .block-tile{ width:60px; height:60px; min-width:60px; min-height:60px; }
     .dock-cta, html:not(.hw-paint-v2) #againBtn{ min-height:56px !important; height:56px !important; padding:0 14px; font-size:1rem !important; }
@@ -1999,7 +2001,7 @@ window.__HOOT_SELF_COACH__=true;
           <!-- Grand Finale Celebration Banner -->
           <div id="finaleBanner" hidden aria-label="Bridge complete celebration">
             <span class="fb-trophy" aria-hidden="true">🏆</span>
-            <span class="fb-stars" aria-hidden="true">⭐⭐⭐⭐</span>
+            <span class="fb-stars" id="finaleStars" aria-hidden="true">⭐</span>
             <span class="fb-trophy" aria-hidden="true">🌈</span>
           </div>
 
@@ -3536,6 +3538,8 @@ window.__HOOT_SELF_COACH__=true;
     completedRuns++;
 
     stage.setAttribute("data-phase", "finale");
+    var fsEl = document.getElementById("finaleStars");
+    if(fsEl) fsEl.textContent = "⭐".repeat(Math.max(1, Math.min(5, stars)));
     phaseExcavator.hidden = true;
     phaseRoller.hidden = true;
     phaseCrane.hidden = false;
