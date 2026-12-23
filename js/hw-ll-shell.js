@@ -1792,7 +1792,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     }).join("");
     if (isTeen()) {
       var lab = window.HootStudyPro && window.HootStudyPro.readingLabHtml ? window.HootStudyPro.readingLabHtml() : "";
-      return '<div class="ll-kidbar">' + kidbarHtml() + "</div>" + lab +
+      return '<div class="ll-kidbar">' + kidbarHtml() + "</div>" + lab + libSectionHtml() +
         '<div class="todoh-row"><h2 class="todoh">Grade 7 ELA Reading &amp; Writing Lessons</h2></div><div class="ll-grid">' + cards + "</div>";
     }
     return '<div class="ll-kidbar">' + kidbarHtml() + '</div>' + libSectionHtml() + '<section class="ll-card ll-hero" style="--k:' + state.profile.color + '"><div class="big">📚</div><div class="htxt"><h2>Reading</h2><p class="hoot-line">Letter sounds and listening — Hoot says every word out loud.</p></div></section><div class="ll-grid">' + cards + "</div>";
