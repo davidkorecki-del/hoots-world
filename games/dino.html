@@ -1068,7 +1068,7 @@ window.__HOOT_SELF_COACH__=true;
     transform:scale(1.12);
   }
   #dragGhost svg{ width:100%; height:100%; display:block; }
-  .bone-tile.selected{ box-shadow:0 0 0 6px #fde047, 0 0 26px rgba(253,224,71,.95) !important; transform:scale(1.08); }
+  .bone-tile.selected{ box-shadow:0 0 0 6px #fde047, 0 0 26px rgba(253,224,71,.95) !important; transform:scale(1.02); }
   .bone-tile.wrong{ animation:tileWiggle .4s ease; }
   @keyframes tileWiggle{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
   #tapGate{
@@ -2922,6 +2922,7 @@ window.__HOOT_SELF_COACH__=true;
       var inner = boneSvg(dinoId, part).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
       var placed = !!placedMap[part];
       html += '<g class="skel-slot' + (placed ? ' placed' : '') + '" data-slot="' + part + '">'
+        + '<rect x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" fill="transparent" pointer-events="all"/>'
         + '<svg class="slot-ghost" x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" viewBox="0 0 180 150">'
         + '<g opacity=".85" filter="url(#slotGlowF)">' + inner + '</g>'
         + '</svg>'
@@ -3302,9 +3303,19 @@ window.__HOOT_SELF_COACH__=true;
   /* Allow tapping directly on a glowing silhouette slot on the skeleton too! */
   skeletonSvg.addEventListener("click", function(e){
     if(dead || phase !== "assemble") return;
+    var part = null;
     var g = e.target && e.target.closest ? e.target.closest(".skel-slot") : null;
-    if(!g) return;
-    var part = g.getAttribute("data-slot");
+    if(g) part = g.getAttribute("data-slot");
+    /* If user selected a bone in Stage 3+ and tapped inside that bone's bounding box (even if overlapping another slot), prefer the matching slot! */
+    if(STAGE >= 3 && selectedBonePart && !placedMap[selectedBonePart]){
+      var selEl = skeletonSvg.querySelector('[data-slot="' + selectedBonePart + '"]');
+      if(selEl){
+        var sr = selEl.getBoundingClientRect();
+        if(e.clientX >= sr.left - 8 && e.clientX <= sr.right + 8 && e.clientY >= sr.top - 8 && e.clientY <= sr.bottom + 8){
+          part = selectedBonePart;
+        }
+      }
+    }
     if(part && foundMap[part] && !placedMap[part]){
       getAudioCtx();
       if(STAGE >= 3 && selectedBonePart && selectedBonePart !== part){

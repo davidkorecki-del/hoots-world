@@ -925,7 +925,7 @@ window.__HOOT_SELF_COACH__=true;
   }
   #finaleBanner .fb-trophy{ font-size:1.75rem; line-height:1; }
   #finaleBanner .fb-stars{ font-size:1.45rem; letter-spacing:3px; line-height:1; }
-  .block-tile.selected{ box-shadow:0 0 0 6px #fde047, 0 0 26px rgba(253,224,71,.95) !important; transform:scale(1.08); }
+  .block-tile.selected{ box-shadow:0 0 0 6px #fde047, 0 0 26px rgba(253,224,71,.95) !important; transform:scale(1.02); }
   .block-tile.wrong{ animation:tileWiggle .4s ease; }
   @keyframes tileWiggle{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
   .parade-vehicle{
@@ -3418,20 +3418,25 @@ window.__HOOT_SELF_COACH__=true;
     });
   }
 
-  /* Tapping directly on any glowing silhouette slot on the bridge also lifts & snaps its matching block! */
-  craneSceneSvg.addEventListener("click", function(e){
-    if(dead || phase !== "crane" || craneBusy) return;
-    var g = e.target && e.target.closest ? e.target.closest(".bridge-slot") : null;
-    if(!g) return;
-    var id = g.getAttribute("data-slot-id");
-    var idx = Number(g.getAttribute("data-slot-idx"));
-    if(id && !blocksPlacedMap[id] && ACTIVE_BLOCKS[idx]){
+    /* Direct tap on glowing silhouette slot (pointerdown + click safe across mouse/touch) */
+    function handleBridgeSlotTap(e){
+      if(dead || phase !== "crane" || craneBusy) return;
+      var id = null, idx = -1;
+      var g = e.target && e.target.closest ? e.target.closest(".bridge-slot") : null;
+      if(g){
+        id = g.getAttribute("data-slot-id");
+        idx = Number(g.getAttribute("data-slot-idx"));
+      } else {
+        var hit = slotUnderPoint(e.clientX, e.clientY);
+        if(hit){ id = hit.id; idx = hit.idx; }
+      }
+      if(!id || blocksPlacedMap[id] || !ACTIVE_BLOCKS[idx]) return;
       unlockAudioOnce();
       if(STAGE >= 3 && selectedBlockId && selectedBlockId !== id){
         clickPopSfx(240);
         playConGuide("hoot-try-again", "hoot-look-closely", false);
         var rightSlot = bridgeSlotsLayer.querySelector('[data-slot-id="' + selectedBlockId + '"]');
-        if(rightSlot) later(function(){ rightSlot.classList.add("suggest"); }, 700);
+        if(rightSlot) later(function(){ rightSlot.classList.add("suggest"); }, 600);
         return;
       }
       var useIdx = idx;
@@ -3443,7 +3448,7 @@ window.__HOOT_SELF_COACH__=true;
       selectedBlockId = null;
       dockCrane.querySelectorAll(".block-tile").forEach(function(t){ t.classList.remove("selected"); });
     }
-  });
+    craneSceneSvg.addEventListener("click", handleBridgeSlotTap);
 
   function setCranePosition(x, cableY){
     craneTrolleyGroup.setAttribute("transform", "translate(" + x + ", 0)");
