@@ -328,16 +328,16 @@
       o.frequency.setValueAtTime(freqA || 523.25, t);
       o.frequency.exponentialRampToValueAtTime(freqB || 659.25, t + 0.14);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.07, t + 0.025);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+      g.gain.exponentialRampToValueAtTime(0.085, t + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.27);
       o.connect(g); g.connect(chimeCtx.destination);
-      o.start(t); o.stop(t + 0.26);
+      o.start(t); o.stop(t + 0.29);
     } catch (e) {}
   }
-  function stopAudio() { gen++; if (cur) { cur.__govWait = false; cur.__govNext = null; cur.onended = cur.onerror = null; try { cur.pause(); } catch (e) {} cur = null; } }
+  function stopAudio() { gen++; if (cur) { cur.__govWait = false; cur.__govNext = null; cur.onended = cur.onerror = cur.onloadedmetadata = null; try { cur.pause(); } catch (e) {} cur = null; } }
   function say(keys, done) {
     var my = ++gen, i = 0;
-    if (cur) { cur.__govWait = false; cur.__govNext = null; cur.onended = cur.onerror = null; try { cur.pause(); } catch (e) {} }
+    if (cur) { cur.__govWait = false; cur.__govNext = null; cur.onended = cur.onerror = cur.onloadedmetadata = null; try { cur.pause(); } catch (e) {} }
     keys = (keys || []).filter(Boolean);
     (function next() {
       if (my !== gen) return;
@@ -346,7 +346,7 @@
       lastSaid[k] = Date.now();
       if (!voiceEl) voiceEl = new Audio();
       var a = voiceEl;
-      a.__govWait = false; a.__govNext = null; a.onended = a.onerror = null;
+      a.__govWait = false; a.__govNext = null; a.onended = a.onerror = a.onloadedmetadata = null;
       try { a.pause(); } catch (e) {}
       a.src = VOICE + k + ".mp3";
       cur = a;
@@ -355,13 +355,23 @@
         if (settled) return;
         settled = true;
         if (safetyT) { clearTimeout(safetyT); safetyT = null; }
-        a.onended = a.onerror = null;
+        a.onended = a.onerror = a.onloadedmetadata = null;
         if (my === gen) setTimeout(next, 140);
+      };
+      var armSafety = function (ms) {
+        if (safetyT) clearTimeout(safetyT);
+        safetyT = setTimeout(fin, ms);
+      };
+      a.onloadedmetadata = function () {
+        if (settled || my !== gen) return;
+        if (isFinite(a.duration) && a.duration > 0) {
+          armSafety(Math.max(8000, Math.ceil(a.duration * 1000) + 1500));
+        }
       };
       a.onended = fin; a.onerror = fin;
       var p = a.play();
       if (p && p.catch) p.catch(function () { setTimeout(fin, 700); });
-      safetyT = setTimeout(fin, 3400);
+      armSafety(8000);
     })();
   }
   /* rotate praise/nudge so no line repeats within 15 s */
@@ -495,6 +505,7 @@
   function clearRunTimers(r) {
     if (!r) return;
     if (r.idleT) { r.idleT.forEach(function (t) { clearTimeout(t); }); r.idleT = []; }
+    if (r.idleI) { clearInterval(r.idleI); r.idleI = null; }
     if (r.autoT) { clearTimeout(r.autoT); r.autoT = null; }
     if (r.ceilT) { clearTimeout(r.ceilT); r.ceilT = null; }
   }
@@ -529,7 +540,7 @@
     if (!lesson || !body) return false;
     stop();
     if (lesson.ext && external[lesson.path]) { external[lesson.path](lesson, body); return true; }
-    var R = run = { lesson: lesson, round: 0, wrong: 0, dead: false, body: body, t0: Date.now(), idleT: [], autoT: null, ceilT: null };
+    var R = run = { lesson: lesson, round: 0, wrong: 0, dead: false, body: body, t0: Date.now(), idleT: [], idleI: null, autoT: null, ceilT: null };
     function hasClip(k) { return !!(window.HOOT_HAVE && window.HOOT_HAVE[k]); }
     function clearIdle() { clearRunTimers(R); }
     function findTargetBtn(key) {
@@ -537,7 +548,7 @@
       for (var i = 0; i < bs.length; i++) if (bs[i].getAttribute("data-k") === String(key)) return bs[i];
       return null;
     }
-    /* Wave 2 (Finding 2): 3.2s gentle nudge chime / 6.5s re-prompt / 13s glow hint (keeps active session dead air < 4s) */
+    /* Wave 2+R3: keep every idle silence <= 3.0s (strictly < 4.0s) with gentle chimes + 2 voice nudges */
     function armIdle(rd, tgt) {
       clearIdle();
       R.idleT.push(setTimeout(function () {
@@ -546,19 +557,43 @@
         choices.querySelectorAll(".hl-opt:not(:disabled)").forEach(function (o) {
           o.classList.remove("hl-nudge"); void o.offsetWidth; o.classList.add("hl-nudge");
         });
-      }, 3200));
+      }, 2400));
       R.idleT.push(setTimeout(function () {
         if (!alive() || !R.cur || R.cur.rd !== rd) return;
-        say(askClips(rd, tgt));
-      }, 6500));
-      R.idleT.push(setTimeout(function () {
-        if (!alive() || !R.cur || R.cur.rd !== rd) return;
-        var tb = findTargetBtn(tgt.key);
-        if (tb && !tb.disabled) tb.classList.add("hint");
-        /* Wave 5B+5C: ONE short rotated nudge (hoot-idle-tap / hoot-try-this-one) and stop after 2 idle nudges. */
-        var idlePool = ["hoot-idle-tap", "hoot-try-this-one"].filter(hasClip);
-        say(idlePool.length ? [pickFresh(idlePool)] : askClips(rd, tgt));
-      }, 13000));
+        say(askClips(rd, tgt), function () {
+          if (!alive() || !R.cur || R.cur.rd !== rd) return;
+          R.idleT.push(setTimeout(function () {
+            if (!alive() || !R.cur || R.cur.rd !== rd) return;
+            softChime(587.33, 783.99);
+          }, 2400));
+          R.idleT.push(setTimeout(function () {
+            if (!alive() || !R.cur || R.cur.rd !== rd) return;
+            var tb = findTargetBtn(tgt.key);
+            if (tb && !tb.disabled) tb.classList.add("hint");
+            /* Wave 5B+5C: ONE short rotated nudge (hoot-idle-tap / hoot-try-this-one) and stop voice after 2 idle nudges. */
+            var idlePool = ["hoot-idle-tap", "hoot-try-this-one"].filter(hasClip);
+            say(idlePool.length ? [pickFresh(idlePool)] : askClips(rd, tgt), function () {
+              if (!alive() || !R.cur || R.cur.rd !== rd) return;
+              if (R.idleI) clearInterval(R.idleI);
+              R.idleI = setInterval(function () {
+                if (!alive() || !R.cur || R.cur.rd !== rd) { clearIdle(); return; }
+                softChime(587.33, 783.99);
+              }, 2400);
+            });
+          }, 5000));
+        });
+      }, 5000));
+    }
+    function armEndIdle() {
+      clearIdle();
+      R.idleI = setInterval(function () {
+        if (!alive() || !end || end.hidden) { clearIdle(); return; }
+        softChime(659.25, 880);
+        var nb2 = end.querySelector(".hl-next");
+        if (nb2 && !nb2.disabled) {
+          nb2.classList.remove("hw-next-pulse"); void nb2.offsetWidth; nb2.classList.add("hw-next-pulse");
+        }
+      }, 2300);
     }
     var teach = lesson.teachItems ? lesson.teachItems.map(function (t) { var it = item(t.kind, t.key); it.say = t.say; it.text = t.text; return it; })
       : lesson.teach.map(function (k) { return item(lesson.kind, k); });
@@ -618,6 +653,7 @@
       show.hidden = false;
       if (art) art.hidden = false;
       setBubble(lesson.intro);
+      softChime(523.25, 659.25);
       var startTeachItems = function () {
         var i = 0, items = show.querySelectorAll(".hl-item");
         (function step() {
@@ -746,7 +782,7 @@
           };
           var skipToFin = function () { goFin(); };
           root.addEventListener("pointerdown", skipToFin, true);
-          R.idleT.push(setTimeout(goFin, 450));
+          R.idleT.push(setTimeout(goFin, 320));
           return;
         }
         /* Mid-lesson right answer: ONE short rotated praise line, crisp 280ms breath into next round */
@@ -849,6 +885,7 @@
         if (!alive()) return;
         var sb = end.querySelector(".hl-song");
         if (bigDay && sb && !sb.classList.contains("pg-singing")) { g.sing(set.key, sb); return; }
+        armEndIdle();
       });
       try {
         var sc = body; var r = end.getBoundingClientRect(), sr = sc.getBoundingClientRect();
@@ -878,6 +915,7 @@
       clearIdle();
       stopAudio();
       if (window.__hwFromTodayPath && typeof window.__llAdvanceTodayPath === "function") {
+        softChime(523.25, 659.25);
         window.__llAdvanceTodayPath();
         return;
       }
