@@ -6,6 +6,7 @@
 <script src="js/hoot-game-head.js?v=llprev3e161"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="assets/icon-192.png" />
 <title>3D Twinkle Stars</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,6 +18,9 @@
   html,body{ margin:0; width:100%; height:100%; overflow:hidden; font-family:"Nunito",system-ui,sans-serif; background:#090d24; touch-action:none; }
 
   #stage{ position:fixed; inset:0; width:100%; height:100dvh; overflow:hidden; background:#090d24; }
+  body.modal-open #hud, body.modal-open #bottomDock, body.modal-open #actionStage, body.modal-open #colorCard, body.modal-open #stagePick{
+    visibility:hidden; pointer-events:none;
+  }
   #cv{ position:absolute; inset:0; width:100%; height:100%; display:block; z-index:1; touch-action:none; }
 
   /* Top HUD */
@@ -39,10 +43,11 @@
   @keyframes hootBob{ from{ transform:translateY(0); } to{ transform:translateY(-4px); } }
   #promptBubble{
     background:rgba(255,253,247,.95); color:var(--ink);
-    border:4px solid var(--outline); border-radius:22px;
-    padding:8px 14px; font-family:"Fredoka",sans-serif; font-weight:700;
-    font-size:clamp(13.5px, 1.9vw, 17px); line-height:1.22;
+    border:4px solid var(--outline); border-radius:999px;
+    padding:8px 16px; font-family:"Fredoka",sans-serif; font-weight:800;
+    font-size:clamp(20px, 2.8vw, 26px); line-height:1.1; white-space:nowrap;
     box-shadow:0 6px 0 var(--outline), 0 12px 26px rgba(0,0,0,.42);
+    display:inline-flex; align-items:center; gap:6px;
   }
   #promptBubble b{ color:#7c3aed; }
 
@@ -55,12 +60,13 @@
   .sbadge{
     position:relative; width:64px; height:64px; border-radius:50%;
     border:3px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12);
-    display:grid; place-items:center; font-size:20px; cursor:pointer; padding:0;
+    color:#fff;
+    display:grid; place-items:center; font-size:22px; cursor:pointer; padding:0;
     filter:grayscale(1) opacity(.48); transition:transform .35s cubic-bezier(.34,1.8,.5,1), filter .3s;
   }
   .sbadge.active-sky{ border-color:#38bdf8; box-shadow:0 0 12px rgba(56,189,248,.95); filter:grayscale(.2) opacity(.95); }
   .sbadge.lit{
-    filter:none; border-color:var(--outline);
+    filter:none; border-color:var(--outline); color:var(--outline);
     background:radial-gradient(circle at 32% 28%, #fef08a, #facc15 65%, #f59e0b 100%);
     box-shadow:0 0 16px rgba(250,204,21,.95);
     animation:popBadge .55s cubic-bezier(.34,1.8,.5,1);
@@ -80,21 +86,23 @@
     box-shadow:0 5px 0 var(--outline);
   }
   #doneBtn{
-    min-width:88px; min-height:64px;
+    min-width:64px; min-height:64px; width:64px;
     border:4px solid var(--outline); border-radius:999px;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-    color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:16px;
-    padding:8px 15px; cursor:pointer; white-space:nowrap;
-    box-shadow:0 5px 0 var(--outline); text-shadow:0 2px 0 rgba(0,0,0,.35);
+    background:linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+    color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:26px;
+    padding:0; cursor:pointer; white-space:nowrap;
+    box-shadow:0 5px 0 var(--outline);
+    display:inline-flex; align-items:center; justify-content:center;
   }
   #doneBtn:active{ transform:translateY(3px); box-shadow:0 2px 0 var(--outline); }
   #playHomeBtn{
-    min-width:64px; min-height:64px;
+    min-width:64px; min-height:64px; width:64px;
     border:4px solid var(--outline); border-radius:999px;
-    background:linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
-    color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:15px;
-    padding:8px 12px; cursor:pointer; white-space:nowrap;
+    background:linear-gradient(180deg, #0369a1 0%, #075985 100%);
+    color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:26px;
+    padding:0; cursor:pointer; white-space:nowrap;
     box-shadow:0 5px 0 var(--outline);
+    display:inline-flex; align-items:center; justify-content:center;
   }
 
   /* Color Target Pill (shown only in Rainbow Color Match mode!) */
@@ -130,7 +138,7 @@
     box-shadow:0 9px 0 var(--outline), 0 0 38px rgba(253,224,71,.92);
   }
   #nextSkyBtn{
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    background:linear-gradient(180deg, #16a34a 0%, #15803d 100%);
     box-shadow:0 9px 0 var(--outline), 0 0 36px rgba(74,222,128,.9);
   }
   @keyframes heroPulse{
@@ -156,8 +164,9 @@
   .d-pill{
     border:3.5px solid var(--outline); border-radius:999px;
     background:linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 100%);
-    color:var(--ink); font-family:"Fredoka",sans-serif; font-weight:800; font-size:14.5px;
-    padding:8px 14px; cursor:pointer; white-space:nowrap; min-height:64px; min-width:64px;
+    color:var(--ink); font-family:"Fredoka",sans-serif; font-weight:800; font-size:24px;
+    padding:0 14px; cursor:pointer; white-space:nowrap; min-height:64px; min-width:64px;
+    display:inline-flex; align-items:center; justify-content:center;
     box-shadow:0 4px 0 var(--outline); transition:transform .14s;
   }
   .d-pill:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--outline); }
@@ -166,12 +175,12 @@
     border-color:#fff; box-shadow:0 4px 0 var(--outline), 0 0 18px rgba(253,224,71,.75);
   }
   #showerBtn{
-    background:linear-gradient(180deg, #f0abfc 0%, #a855f7 100%);
-    color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.35);
+    background:linear-gradient(180deg, #9333ea 0%, #6b21a8 100%);
+    color:#fff;
   }
   #jarCounter{
-    display:flex; align-items:center; gap:6px;
-    color:#fde047; font-family:"Fredoka",sans-serif; font-weight:800; font-size:17px;
+    display:flex; align-items:center; gap:4px;
+    color:#fde047; font-family:"Fredoka",sans-serif; font-weight:800; font-size:20px;
     padding:0 8px; white-space:nowrap;
   }
 
@@ -193,11 +202,17 @@
   .big-play, .home-play{
     min-height:64px; min-width:140px;
     border:4px solid var(--outline); border-radius:999px;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    background:linear-gradient(180deg, #16a34a 0%, #15803d 100%);
     color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:20px;
     padding:12px 22px; cursor:pointer; box-shadow:0 6px 0 var(--outline);
   }
-  .home-play{ background:linear-gradient(180deg, #7dd3fc 0%, #2563eb 100%); }
+  .home-play{ background:linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%); }
+  .win-badges{ display:flex; align-items:center; justify-content:center; gap:10px; margin:0 0 18px; flex-wrap:wrap; }
+  .win-badge{
+    background:#fff; border:3.5px solid var(--outline); border-radius:999px;
+    padding:8px 16px; font-family:"Fredoka",sans-serif; font-weight:800; font-size:20px; color:var(--ink);
+    box-shadow:0 4px 0 var(--outline);
+  }
   .win-btns{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; }
   #tapPlayGate{
     position:fixed; inset:0; z-index:50;
@@ -234,17 +249,14 @@
     .hud-right{ order:2; margin-left:auto; gap:6px; }
     #skyBadges{ display:none; }
     #starPill{ display:none; }
-    #doneBtn{ font-size:0; padding:0; border-width:3px; min-height:64px; min-width:64px; width:64px; }
-    #doneBtn::after{ content:"🏆"; font-size:28px; }
-    #playHomeBtn{ font-size:0; padding:0; border-width:3px; min-height:64px; min-width:64px; width:64px; }
-    #playHomeBtn::after{ content:"🏠"; font-size:28px; }
-    .d-pill .pic{ font-size:28px; line-height:1; }
-    #jarCountTxt{ font-size:22px; letter-spacing:1px; color:#fde047; text-shadow:0 1px 0 #1e1b4b; }
+    #doneBtn, #playHomeBtn{ border-width:3px; min-height:64px; min-width:64px; width:64px; padding:0; }
+    .d-pill .pic{ font-size:26px; line-height:1; }
+    #jarCountTxt{ font-size:20px; letter-spacing:1px; color:#fde047; text-shadow:0 1px 0 #1e1b4b; }
     #jarCounter{ min-height:64px; }
     #promptBubble{
-      order:3; flex:1 0 100%; width:100%;
-      padding:7px 12px; border-width:3px; border-radius:16px;
-      font-size:13.5px; line-height:1.2; text-align:center;
+      order:3; flex:0 1 auto; margin:0 auto;
+      padding:6px 16px; border-width:3px; border-radius:999px;
+      font-size:20px; line-height:1.1; text-align:center;
     }
     #colorCard{ left:10px; right:auto; top:126px; padding:6px 10px; border-width:3px; font-size:14px; }
     #colorCard img{ width:34px; height:34px; }
@@ -252,25 +264,22 @@
       width:min(96vw, 440px); border-radius:24px; border-width:3px; padding:8px;
       flex-direction:column; gap:8px;
     }
-    .dock-group{ width:100%; justify-content:center; gap:8px; flex-wrap:wrap; }
-    .d-pill{ flex:1 1 0; min-width:64px; min-height:64px; padding:8px 8px; font-size:14px; border-width:3px; text-align:center; }
-    #jarCounter{ font-size:16px; min-height:64px; }
-    #actionStage{ bottom:220px; }
+    .dock-group{ width:100%; justify-content:center; gap:8px; flex-wrap:nowrap; }
+    .d-pill{ flex:1 1 0; min-width:64px; min-height:64px; padding:0 8px; font-size:24px; border-width:3px; text-align:center; }
+    #jarCounter{ font-size:18px; min-height:64px; }
+    #actionStage{ bottom:230px; }
     .hero-action-btn{ padding:12px 22px; font-size:20px; border-width:4px; min-height:64px; }
     #stagePick{ bottom:max(168px, calc(env(safe-area-inset-bottom) + 160px)); }
   }
   @media (max-height: 500px){
     #starPill{ display:none; }
-    #doneBtn, #playHomeBtn{ font-size:0; width:64px; min-width:64px; padding:0; }
-    #doneBtn::after{ content:"🏆"; font-size:26px; }
-    #playHomeBtn::after{ content:"🏠"; font-size:26px; }
-    .d-pill{ font-size:0; }
-    .d-pill .pic{ font-size:26px; }
+    #doneBtn, #playHomeBtn{ width:64px; min-width:64px; padding:0; }
+    .d-pill .pic{ font-size:24px; }
     #bottomDock{ width:min(96vw, 760px); flex-direction:row; padding:6px 10px; }
     .dock-group{ width:auto; }
-    #actionStage{ bottom:92px; }
+    #actionStage{ bottom:98px; }
     #stagePick{ bottom:78px; left:8px; }
-    #promptBubble{ font-size:13px; }
+    #promptBubble{ font-size:18px; padding:6px 14px; }
   }
 </style>
 </head>
@@ -290,7 +299,7 @@
       <button id="hootBtn" type="button" aria-label="Tap Hoot to hear again">
         <svg viewBox="0 0 200 210" aria-hidden="true"><path d="M82 178 L100 205 L118 178 Z" fill="#8a5a33"/><ellipse cx="34" cy="128" rx="17" ry="40" fill="#8a5a33" transform="rotate(14 34 128)"/><ellipse cx="166" cy="128" rx="17" ry="40" fill="#8a5a33" transform="rotate(-14 166 128)"/><ellipse cx="100" cy="118" rx="66" ry="72" fill="#a06a3b"/><ellipse cx="100" cy="140" rx="44" ry="46" fill="#fdeed3"/><path d="M52 44 Q40 14 62 22 Q74 27 70 48 Z" fill="#8a5a33"/><path d="M148 44 Q160 14 138 22 Q126 27 130 48 Z" fill="#8a5a33"/><circle cx="100" cy="72" r="52" fill="#a06a3b"/><ellipse cx="78" cy="74" rx="24" ry="26" fill="#fdeed3"/><ellipse cx="122" cy="74" rx="24" ry="26" fill="#fdeed3"/><circle cx="78" cy="72" r="11" fill="#17324f"/><circle cx="122" cy="72" r="11" fill="#17324f"/><circle cx="82" cy="68" r="4" fill="#fff"/><circle cx="126" cy="68" r="4" fill="#fff"/><circle cx="56" cy="94" r="8" fill="#ffb59d" opacity=".85"/><circle cx="144" cy="94" r="8" fill="#ffb59d" opacity=".85"/><path d="M90 88 Q100 84 110 88 Q106 102 100 104 Q94 102 90 88 Z" fill="#ff9f1c" stroke="#e07f00" stroke-width="1.5"/></svg>
       </button>
-      <div id="promptBubble" aria-live="polite">⭐ <b>CATCH TWINKLE STARS!</b> Tap or swipe smiling stars into your glowing lantern!</div>
+      <div id="promptBubble" aria-live="polite" aria-label="Catch twinkling stars">⭐ ➔ 🫙 👆</div>
     </div>
     <div class="hud-right">
       <div id="skyBadges" aria-label="Constellations lit up">
@@ -300,8 +309,8 @@
         <button type="button" class="sbadge" data-si="3" title="Starlight Rocket">🚀<span class="sbadge-chk" hidden>✓</span></button>
       </div>
       <div id="starPill">⭐ <span id="starCount">0</span></div>
-      <button id="playHomeBtn" type="button" aria-label="Home">🏠 Home</button>
-      <button id="doneBtn" type="button" aria-label="Done">🏆 Done</button>
+      <button id="playHomeBtn" type="button" aria-label="Home">🏠</button>
+      <button id="doneBtn" type="button" aria-label="Done">🏆</button>
     </div>
   </div>
 
@@ -321,7 +330,7 @@
   <div id="bottomDock" role="group" aria-label="Star game modes and magic shower">
     <div class="dock-group">
       <button type="button" id="mode5Btn" class="d-pill sel" aria-label="Catch a few stars"><span class="pic" aria-hidden="true">⭐</span></button>
-      <button type="button" id="mode10Btn" class="d-pill" aria-label="Catch lots of stars"><span class="pic" aria-hidden="true">⭐⭐⭐</span></button>
+      <button type="button" id="mode10Btn" class="d-pill" aria-label="Catch lots of stars"><span class="pic" aria-hidden="true">⭐⭐</span></button>
       <button type="button" id="modeColorBtn" class="d-pill" aria-label="Catch stars by color"><span class="pic" aria-hidden="true">🌈</span></button>
     </div>
     <div class="dock-group">
@@ -340,9 +349,9 @@
   <!-- Win Overlay -->
   <div id="winOverlay" hidden>
     <div class="win-card">
-      <div class="win-trophy" aria-hidden="true">⭐👑🦋🚀</div>
-      <h2 id="winHeading">Star catcher!</h2>
-      <p id="winSummary">You caught glowing stars, shook your star lantern, and lit up the night sky!</p>
+      <div class="win-trophy" id="winTrophy" aria-hidden="true">⭐👑🦋🚀</div>
+      <h2 id="winHeading">Star Catcher!</h2>
+      <div class="win-badges" id="winBadges"></div>
       <div class="win-btns">
         <button id="againBtn" class="big-play" type="button">🔁 Play Again</button>
         <button id="homeBtn" class="home-play" type="button">🏠 Home</button>
@@ -358,7 +367,13 @@
   /* =========================================================================
      1. VOICE ENGINE (100% Real Studio Muse Hoot Clips, Gated + Fallbacks!)
      ========================================================================= */
+  window.HOOT_HAVE = Object.assign(window.HOOT_HAVE || {}, {
+    "hoot-twk-welcome":1, "hoot-twk-shake-jar":1, "hoot-twk-constellation":1,
+    "hoot-twk-heart":1, "hoot-twk-crown":1, "hoot-twk-butterfly":1, "hoot-twk-rocket":1,
+    "hoot-win-star":1, "hoot-amazing":1, "hoot-super":1, "hoot-try-again":1
+  });
   var voiceA = new Audio();
+  var replaySkyStart = 0;
   var voiceGen = 0, lastStepClips = null, idleHelpTimer = null, idleHelpReminded = false;
   var won = false;
 
@@ -584,28 +599,29 @@
 
   function jarRect(){
     var port = isPortrait();
-    var h = Math.min(port ? H * 0.23 : H * 0.30, port ? 175 : 225);
+    var h = Math.min(port ? H * 0.21 : H * 0.29, port ? 162 : 215);
     var w = h * (340 / 400);
     var cx = W * 0.5;
-    var cy = port ? (H - 134 - h * 0.45) : (H - 86 - h * 0.46);
+    var cy = port ? (H - 178 - h * 0.48) : (H - 92 - h * 0.46);
     return { cx: cx, cy: cy, w: w, h: h };
   }
   function buddyPos(){
     var port = isPortrait();
-    var sz = Math.min(port ? W * 0.27 : H * 0.25, 195);
+    var sz = Math.min(port ? W * 0.25 : H * 0.24, 185);
     return {
       x: port ? (W * 0.17) : (W * 0.16),
-      y: port ? (H - 132 - sz * 0.42) : (H - 84 - sz * 0.44),
+      y: port ? (H - 174 - sz * 0.44) : (H - 88 - sz * 0.44),
       w: sz, h: sz * 1.12
     };
   }
   function constellationBox(){
     var port = isPortrait();
+    var shortL = !port && H < 500;
     return {
       cx: W * 0.5,
-      cy: port ? (H * 0.36) : (H * 0.34),
-      rx: Math.min(port ? W * 0.33 : W * 0.20, 210),
-      ry: Math.min(port ? H * 0.14 : H * 0.17, 130)
+      cy: port ? (H * 0.34) : (shortL ? H * 0.37 : H * 0.34),
+      rx: Math.min(port ? W * 0.33 : W * 0.18, shortL ? 150 : 210),
+      ry: Math.min(port ? H * 0.13 : H * 0.15, shortL ? 66 : 126)
     };
   }
 
@@ -725,9 +741,13 @@
 
   function updateJarCounter(){
     var shown = Math.min(caughtCount, goalCount);
-    var stars = "";
-    for(var ji = 0; ji < goalCount; ji++) stars += ji < shown ? "⭐" : "☆";
-    jarCountTxt.textContent = stars;
+    if(goalCount <= 5){
+      var stars = "";
+      for(var ji = 0; ji < goalCount; ji++) stars += ji < shown ? "⭐" : "☆";
+      jarCountTxt.textContent = stars;
+    } else {
+      jarCountTxt.textContent = "⭐ " + shown + " / " + goalCount;
+    }
   }
 
   function ensureTargetColorOnScreen(){
@@ -756,7 +776,7 @@
     updateColorCard();
     ensureTargetColorOnScreen();
     var cd = COLOR_DEFS[targetColorIdx];
-    bubble.innerHTML = "🌈 <b>COLOR CATCH!</b> Catch a glowing <b>" + cd.label.toUpperCase() + " STAR</b>!";
+    bubble.innerHTML = '🌈 <span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:' + cd.hex + ';border:2.5px solid #121b38"></span> ➔ 🫙';
     if(speakNow) playVoice([cd.clip, "word-star"]);
   }
 
@@ -851,11 +871,15 @@
 
     if(mode === "colors"){
       var cd = COLOR_DEFS[targetColorIdx % COLOR_DEFS.length];
-      bubble.innerHTML = "🌈 Catch the glowing <b>" + cd.label + " star</b>!";
+      bubble.innerHTML = '🌈 <span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:' + cd.hex + ';border:2.5px solid #121b38"></span> ➔ 🫙';
       setStepVoice(null, [cd.clip, "word-star"], speakNow !== false && gameStarted);
     } else {
-      bubble.innerHTML = sky.emo + " Tap the glowing stars into the jar!";
-      setStepVoice("hoot-twk-welcome", ["hoot-r3d-tap-stars", "hoot-ready-go"], speakNow !== false && gameStarted);
+      bubble.innerHTML = sky.emo + " ⭐ ➔ 🫙 👆";
+      if(goalCount === 5){
+        setStepVoice("hoot-twk-welcome", ["coach/twinkle-intro"], speakNow !== false && gameStarted);
+      } else {
+        setStepVoice(null, ["coach/twinkle-intro"], speakNow !== false && gameStarted);
+      }
     }
   }
 
@@ -909,7 +933,7 @@
 
     if(caughtCount >= goalCount){
       var myGen = roundGen;
-      setTimeout(function(){ if(myGen === roundGen && phase === "catch" && !won) enterShakeStage(); }, 620);
+      setTimeout(function(){ if(myGen === roundGen && phase === "catch" && !won) enterShakeStage(); }, 900);
     } else if(mode === "colors"){
       var myGen2 = roundGen;
       setTimeout(function(){ if(myGen2 === roundGen && phase === "catch" && !won) pickNextColor(true); }, 680);
@@ -924,7 +948,7 @@
     var shakeStars = shakeBtn.querySelector(".shake-stars");
     if(shakeStars) shakeStars.textContent = "☆☆☆";
     shakeBtn.hidden = false;
-    bubble.innerHTML = "✨ <b>YOUR STAR JAR IS FULL!</b> Shake or tap the glowing jar <b>3 times</b> to light up the sky!";
+    bubble.innerHTML = "✨ 🫙 👆";
     setStepVoice("hoot-twk-shake-jar", ["hoot-tap-big-btn"], true);
   }
 
@@ -968,7 +992,7 @@
     corkState = { x: jr.cx, y: jr.cy - jr.h * 0.44, vx: 130, vy: -420, rot: 0, vr: 7.5 };
     sfxCorkPop();
     spawnSparkles(jr.cx, jr.cy - jr.h * 0.45, "#fef08a", 24);
-    bubble.innerHTML = "🌠 <b>WHOOSH!!</b> Watch your stars paint a glowing picture in the night sky!";
+    bubble.innerHTML = "🌠 ✨";
     playVoice(resolveCmd("hoot-twk-constellation", ["hoot-super"]));
 
     var sky = SKIES[skyIdx % SKIES.length];
@@ -996,7 +1020,7 @@
     setTimeout(function(){
       if(myGen !== roundGen || won || phase !== "launch") return;
       finishConstellationCelebration();
-    }, totalNodes * 200 + 820);
+    }, Math.max(3650, totalNodes * 200 + 820));
   }
 
   function finishConstellationCelebration(){
@@ -1026,35 +1050,39 @@
     nextSkyBtn.hidden = false;
 
     if(justWizard){
-      bubble.innerHTML = "👑 You lit all 4 skies and unlocked rainbow magic!";
+      bubble.innerHTML = "👑 ❤️👑🦋🚀";
       setStepVoice("hoot-twk-rocket", ["hoot-amazing", "hoot-win-star"], true);
       nextSkyBtn.hidden = true;
       setTimeout(function(){ if(!won) showTwinkleWin(); }, 900);
     } else {
-      bubble.innerHTML = "🎉 " + sky.name + " is lit! Next: " + nextSky.emo + " " + nextSky.name + "!";
+      bubble.innerHTML = "🎉 " + sky.emo + " ➔ " + nextSky.emo;
       setStepVoice(sky.voiceClip, ["hoot-amazing", "hoot-win-star"], true);
     }
   }
 
   function showTwinkleWin(){
     roundGen++; won = true; clearIdleHelp();
+    nextSkyBtn.hidden = true; shakeBtn.hidden = true;
+    document.body.classList.add("modal-open");
     var litCnt = litSkyCount();
-    var caught = starsCaught + (phase === "catch" ? caughtCount : 0);
-    if(phase !== "catch" && caught < starsCaught) caught = starsCaught;
+    var litIcons = SKIES.filter(function(_, i){ return !!litSkies[i]; }).map(function(s){ return s.emo; }).join("");
+    var trophy = document.getElementById("winTrophy");
     var heading = document.getElementById("winHeading");
-    var summary = document.getElementById("winSummary");
+    var badgesEl = document.getElementById("winBadges");
+    var badges = [];
+    if(starsCaught > 0) badges.push('<span class="win-badge">⭐ ' + starsCaught + "</span>");
+    if(litCnt > 0) badges.push('<span class="win-badge">' + litIcons + " " + litCnt + " " + (litCnt === 1 ? "sky" : "skies") + "</span>");
     if(litCnt >= 4){
-      heading.textContent = "Starlight Wizard!";
-      summary.textContent = "You lit up all 4 skies and caught " + starsCaught + " twinkling stars!";
+      trophy.textContent = "⭐👑🦋🚀";
+      heading.textContent = "All 4 Skies!";
     } else if(starsCaught > 0 || litCnt > 0){
-      heading.textContent = "Star catcher!";
-      var line = "You caught " + starsCaught + " twinkling star" + (starsCaught === 1 ? "" : "s");
-      if(litCnt > 0) line += " and lit up " + litCnt + " sky" + (litCnt === 1 ? "" : "s");
-      summary.textContent = line + "!";
+      trophy.textContent = litIcons ? ("⭐" + litIcons) : "⭐⭐⭐";
+      heading.textContent = "Star Catcher!";
     } else {
-      heading.textContent = "Lovely sky!";
-      summary.textContent = "Hoot loved watching the stars with you!";
+      trophy.textContent = "🌙✨";
+      heading.textContent = "Lovely Sky!";
     }
+    badgesEl.innerHTML = badges.join("");
     winOverlay.hidden = false;
     playVoice(["hoot-win-star"]);
   }
@@ -1187,7 +1215,9 @@
   });
   document.getElementById("againBtn").addEventListener("click", function(){
     won = false; winOverlay.hidden = true;
-    litSkies = {}; wizardUnlocked = false; totalStars = 0; starsCaught = 0; skyIdx = 0;
+    document.body.classList.remove("modal-open");
+    replaySkyStart = (replaySkyStart + 1) % SKIES.length;
+    litSkies = {}; wizardUnlocked = false; totalStars = 0; starsCaught = 0; skyIdx = replaySkyStart;
     starCountEl.textContent = "0";
     startSky(true);
   });
@@ -1307,10 +1337,11 @@
     });
     if(allLit){
       ctx.save();
-      ctx.font = '800 ' + Math.round(isPortrait() ? 24 : 32) + 'px "Fredoka",sans-serif';
+      ctx.font = '800 ' + Math.round(isPortrait() ? 24 : (H < 500 ? 22 : 30)) + 'px "Fredoka",sans-serif';
       ctx.textAlign = "center"; ctx.fillStyle = "#fef08a";
       ctx.shadowColor = sky.glow; ctx.shadowBlur = 18;
-      ctx.fillText(sky.emo + " " + sky.name + "!", cb.cx, cb.cy + cb.ry + 32);
+      var labelY = H < 500 ? Math.min(cb.cy + cb.ry + 22, H - 182) : (cb.cy + cb.ry + 32);
+      ctx.fillText(sky.emo + " " + sky.name + "!", cb.cx, labelY);
       ctx.restore();
     }
     ctx.restore();
@@ -1407,6 +1438,19 @@
         var pulse = 1 + Math.sin(tAcc * 4.5 + st.ph) * (isWantedCol ? 0.08 : 0.04);
         ctx.scale(pulse, pulse);
         ctx.drawImage(imgStar, -st.sz * 0.5, -st.sz * 0.5, st.sz, st.sz);
+        ctx.restore();
+      }
+    }
+    /* Visual pointing hand cue for non-readers on the first star (or target color star) */
+    if(phase === "catch" && gameStarted && caughtCount === 0 && flyingStars.length){
+      var cueStar = mode === "colors"
+        ? (flyingStars.find(function(s){ return s.colorKey === COLOR_DEFS[targetColorIdx].key; }) || flyingStars[0])
+        : flyingStars[0];
+      if(cueStar){
+        ctx.save();
+        ctx.font = '800 32px "Fredoka",sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText("👆", cueStar.x + cueStar.sz * 0.32, cueStar.y + cueStar.sz * 0.58 + Math.sin(tAcc * 6) * 6);
         ctx.restore();
       }
     }
@@ -1635,6 +1679,7 @@
      8. START!
      ========================================================================= */
   startSky(false);
+  document.body.classList.add("modal-open");
   requestAnimationFrame(render);
 
   function beginTwinklePlay(){
@@ -1642,12 +1687,15 @@
     gameStarted = true;
     var gate = document.getElementById("tapPlayGate");
     if(gate) gate.hidden = true;
+    document.body.classList.remove("modal-open");
     startSky(true);
   }
-  document.getElementById("tapPlayBtn").addEventListener("pointerdown", function(e){
+  var tapPlayBtnEl = document.getElementById("tapPlayBtn");
+  tapPlayBtnEl.addEventListener("pointerdown", function(e){
     e.preventDefault();
     beginTwinklePlay();
   });
+  tapPlayBtnEl.addEventListener("click", beginTwinklePlay);
 
   /* Read-only debug handle for QA */
   window.__TWINKLE_DEBUG__ = function(){
