@@ -1,4 +1,4 @@
-const C='hw-hootv2-wave6-rc1';
+const C='hw-hootv2-wave6-live1';
 const PRECACHE=[
   'assets/lesson-art/creator-budget-the-project.svg',
   'assets/lesson-art/creator-debug-change-one-thing.svg',
