@@ -421,6 +421,9 @@
   .bus-kid.compact-3{ width:68px; }
   .bus-kid.compact-3 svg{ width:60px; height:60px; }
   .bus-kid.compact-3 .letter-badge{ min-width:50px; height:50px; font-size:30px; margin-top:-6px; }
+  .bus-kid.compact-mid{ width:92px; }
+  .bus-kid.compact-mid svg{ width:80px; height:80px; }
+  .bus-kid.compact-mid .letter-badge{ min-width:54px; height:54px; font-size:34px; margin-top:-8px; }
   .bus-kid.boarding, .bus-kid.out{ animation:none !important; pointer-events:none; }
   .bus-kid.out{ width:100px; }
   .letter-badge{ margin-top:-12px; min-width:62px; height:62px; border-radius:18px; background:#fff; border:5px solid #141e30; box-shadow:0 5px 0 #141e30; display:grid; place-items:center; font-family:"Fredoka",sans-serif; font-weight:800; font-size:42px; color:#e11d48; line-height:1; }
@@ -2569,7 +2572,8 @@
       var r = vr();
       var busR = Math.ceil(r.right);
       var compact3 = (W <= 440 && kidCount >= 3);
-      var kidW = compact3 ? 68 : (W <= 540 ? 84 : 128);
+      var compactMid = (!compact3 && kidCount >= 3 && (W - busR) < 430);
+      var kidW = compact3 ? 68 : (compactMid ? 92 : (W <= 540 ? 84 : 128));
       var padBus = W <= 440 ? 10 : 18;
       var padEdge = W <= 440 ? 8 : 18;
       var minX = busR + Math.ceil(kidW / 2) + padBus;
@@ -2584,7 +2588,7 @@
       picks.forEach(function(it, i){
         var kind = order[i];
         var b = document.createElement("button");
-        b.type = "button"; b.className = "bus-kid choice-btn" + (compact3 ? " compact-3" : "");
+        b.type = "button"; b.className = "bus-kid choice-btn" + (compact3 ? " compact-3" : (compactMid ? " compact-mid" : ""));
         b.innerHTML = FRIEND_SVGS[kind] + '<span class="letter-badge">' + it.html + '</span>';
         var kx = kidCount <= 1 ? (minX + span / 2) : (minX + (span * i) / (kidCount - 1));
         b.style.left = Math.round(kx) + "px";
