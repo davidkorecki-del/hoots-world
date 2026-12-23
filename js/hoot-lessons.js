@@ -20,7 +20,7 @@
   /* ---------- item vocab (what each picture is + the clip that names it) ---------- */
   var LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
   var LETTER_PIC = { a: ["🍎", "apple"], b: ["🎈", "balloon"], c: ["🐱", "cat"], d: ["🐶", "dog"], e: ["🥚", "egg"], f: ["🐟", "fish"], g: ["🐐", "goat"], h: ["🎩", "hat"], i: ["🧊", "igloo"], j: ["🧃", "juice"], k: ["🪁", "kite"], l: ["🦁", "lion"], m: ["🐵", "monkey"], n: ["🪺", "nest"], o: ["🐙", "octopus"], p: ["🐧", "penguin"], q: ["👑", "queen"], r: ["🌈", "rainbow"], s: ["☀️", "sun"], t: ["🐢", "turtle"], u: ["☂️", "umbrella"], v: ["🎻", "violin"], w: ["🐋", "whale"], x: ["🦊", "fox"], y: ["🪀", "yo-yo"], z: ["🦓", "zebra"] };
-  var LETTER_SOUND = { a: "ah", b: "buh", c: "kuh", d: "duh", e: "eh", f: "fff", g: "guh", h: "huh", i: "ih", j: "juh", k: "kuh", l: "lll", m: "mmm", n: "nnn", o: "ŏ", p: "puh", q: "kwuh", r: "rrr", s: "sss", t: "tuh", u: "uh", v: "vvv", w: "wuh", x: "ks", y: "yuh", z: "zzz" };
+  var LETTER_SOUND = { a: "ah", b: "buh", c: "kuh", d: "duh", e: "eh", f: "fff", g: "guh", h: "huh", i: "ih", j: "juh", k: "kuh", l: "lll", m: "mmm", n: "nnn", o: "ah", p: "puh", q: "kwuh", r: "rrr", s: "sss", t: "tuh", u: "uh", v: "vvv", w: "wuh", x: "ks", y: "yuh", z: "zzz" };
   /* Clips whose current recording says the letter sound. Wrong or unrecorded sounds stay off. */
   var SOUND_OK = { b: 1, c: 1, d: 1, f: 1, g: 1, h: 1, j: 1, k: 1, m: 1, n: 1, p: 1, r: 1, s: 1, t: 1, w: 1, y: 1 };
   var SAFE_NAME = { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, i: 1, j: 1, k: 1, l: 1, m: 1, n: 1, o: 1, p: 1, q: 1, r: 1, s: 1, t: 1, u: 1, v: 1, w: 1, x: 1, y: 1, z: 1 };
@@ -490,7 +490,11 @@
     "colors-first": "little-colour-names",
     "colors-more": "little-more-colours-green-orange-purple",
     "shapes-first": "little-shape-names",
-    "shapes-star-heart": "little-star-and-heart-shapes"
+    "shapes-star-heart": "little-star-and-heart-shapes",
+    "toddler-animals": "little-animal-sounds",
+    "toddler-colors": "little-colour-names",
+    "toddler-size": "little-big-and-small",
+    "toddler-same": "hl-same-different"
   };
   function hlArtFile(id) {
     return "assets/lesson-art/" + (HL_ART[id] || ("hl-" + id)) + ".svg";
@@ -561,10 +565,11 @@
         '<button type="button" class="hl-replay" disabled>🔊 Hoot is teaching…</button>' +
         '<div class="hl-dots" aria-hidden="true"></div>' +
         '<div class="hl-choices"></div>' +
-        '<div class="hl-end" hidden><p class="hl-endhero" aria-hidden="true"></p><p class="hl-sticker" aria-hidden="true"></p><p class="hl-endrecap"></p><p class="hl-autonote" hidden></p>' +
-          '<div class="hl-endbtns"><button type="button" class="hl-next">Next lesson ▶</button><div class="hl-subbtns"><button type="button" class="hl-again">↻ Play again</button>' + songHtml + "</div></div></div>" +
+        '<div class="hl-end" hidden><button type="button" class="hl-endhero" aria-label="Hear again"></button><p class="hl-sticker" aria-hidden="true"></p><p class="hl-endrecap"></p><p class="hl-autonote" hidden></p>' +
+          '<div class="hl-endbtns"><button type="button" class="hl-next" aria-label="Next lesson"><span class="hl-btn-ic" aria-hidden="true">➡️</span><span>Next</span></button><div class="hl-subbtns"><button type="button" class="hl-again" aria-label="Play Again"><span class="hl-btn-ic" aria-hidden="true">🔄</span><span>Play Again</span></button><button type="button" class="hl-home" aria-label="Home"><span class="hl-btn-ic" aria-hidden="true">🏠</span><span>Home</span></button>' + songHtml + "</div></div></div>" +
       "</div>";
     var root = body.querySelector(".hl"), bubble = root.querySelector(".hl-bubble"), show = root.querySelector(".hl-show"),
+      art = root.querySelector(".hl-art"),
       replay = root.querySelector(".hl-replay"), choices = root.querySelector(".hl-choices"), dots = root.querySelector(".hl-dots"), end = root.querySelector(".hl-end");
     function alive() { return run === R && !R.dead; }
     function setBubble(t) { bubble.textContent = t; }
@@ -578,9 +583,11 @@
 
     function teachAll() {
       R.teaching = true;
+      replay.hidden = false;
       replay.disabled = true; replay.textContent = "🔊 Hoot is teaching…";
       choices.innerHTML = ""; dots.innerHTML = ""; dots.hidden = true; end.hidden = true;
       show.hidden = false;
+      if (art) art.hidden = false;
       setBubble(lesson.intro);
       var startTeachItems = function () {
         var i = 0, items = show.querySelectorAll(".hl-item");
@@ -599,7 +606,15 @@
     function paintDots() {
       var n = lesson.rounds.length, h = "";
       for (var k = 0; k < n; k++) h += '<i class="' + (k < R.round ? "on" : k === R.round ? "now" : "") + '"></i>';
-      dots.innerHTML = h + "<span>" + (R.round >= n ? "All " + n + " done — well done!" : (R.round + 1) + " of " + n) + "</span>";
+      if (R.round >= n) {
+        var stars = "";
+        for (var s = 0; s < n; s++) stars += "⭐";
+        dots.setAttribute("aria-label", "All " + n + " done");
+        dots.innerHTML = '<span class="hl-done-stars" aria-hidden="true">' + stars + "</span>";
+      } else {
+        dots.removeAttribute("aria-label");
+        dots.innerHTML = h + "<span>" + (R.round + 1) + " / " + n + "</span>";
+      }
     }
     function shuffle(a) { for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = a[k]; a[k] = a[j]; a[j] = t; } return a; }
     function askText(rd, it) {
@@ -731,7 +746,7 @@
       clearIdle();
       paintDots();
       choices.innerHTML = "";
-      replay.textContent = "↻ Watch Hoot teach again";
+      replay.hidden = true;
       replay.disabled = false;
       var stickerEl = end.querySelector(".hl-sticker");
       var hero = end.querySelector(".hl-endhero");
@@ -739,17 +754,25 @@
       var letterPic = letterKey && LETTER_PIC[letterKey];
       if (letterPic) {
         if (hero) {
-          hero.innerHTML = '<span class="hl-endletter">' + letterKey.toUpperCase() + '</span><span class="hl-endpic" aria-hidden="true">' + letterPic[0] + '</span><span class="hl-endword">' + letterPic[1] + "</span>";
+          hero.innerHTML = '<span class="hl-endletter" style="color:' + (lesson.color || "#17263b") + '">' + letterKey.toUpperCase() + '</span><span class="hl-endpic" aria-hidden="true">' + letterPic[0] + '</span><span class="hl-endword">' + letterPic[1] + ' 🔊</span>';
+          hero.setAttribute("aria-label", "Hear " + letterKey.toUpperCase() + " like " + letterPic[1]);
         }
         if (stickerEl) { stickerEl.textContent = ""; stickerEl.hidden = true; }
       } else {
-        var sticker = typeof window.__llStickerFor === "function" ? window.__llStickerFor(lesson.title) : "🌟";
-        if (stickerEl) { stickerEl.hidden = false; stickerEl.textContent = sticker; }
-        if (hero) hero.textContent = lesson.emo || sticker;
+        if (stickerEl) { stickerEl.hidden = false; stickerEl.textContent = "⭐"; }
+        if (hero) {
+          hero.innerHTML = '<span class="hl-endpic" aria-hidden="true">' + esc(lesson.emo || "🌟") + '</span>';
+          hero.setAttribute("aria-label", "Hear celebration");
+        }
       }
       var recapEl = end.querySelector(".hl-endrecap");
-      if (recapEl) recapEl.textContent = lesson.recap || "You did it!";
-      show.hidden = false;
+      if (recapEl) {
+        recapEl.textContent = letterPic
+          ? ("⭐ " + letterKey.toUpperCase() + " — " + cap(letterPic[1]) + "!")
+          : ("⭐ " + lesson.title + "!");
+      }
+      show.hidden = true;
+      if (art) art.hidden = true;
       end.hidden = false;
       var fromToday = !!window.__hwFromTodayPath && typeof window.__llAdvanceTodayPath === "function";
       var nxt = nextLesson(lesson);
@@ -757,16 +780,18 @@
       var note = end.querySelector(".hl-autonote");
       if (fromToday) {
         nb.disabled = false;
-        nb.textContent = "Next up ▶";
+        nb.innerHTML = '<span class="hl-btn-ic" aria-hidden="true">➡️</span><span>Next</span>';
+        nb.setAttribute("aria-label", "Next up");
         nb.classList.add("hw-next-pulse");
-        if (note) { note.hidden = false; note.textContent = "✨ Tap Next up anytime!"; }
+        if (note) { note.hidden = true; }
       } else if (nxt) {
         nb.disabled = false;
-        nb.textContent = "Next lesson ▶";
+        nb.innerHTML = '<span class="hl-btn-ic" aria-hidden="true">➡️</span><span>Next</span>';
+        nb.setAttribute("aria-label", "Next lesson");
         nb.classList.add("hw-next-pulse");
         if (note) note.hidden = true;
       } else {
-        nb.textContent = "🏆 Path complete";
+        nb.innerHTML = '<span class="hl-btn-ic" aria-hidden="true">🏆</span><span>All Done!</span>';
         nb.disabled = true;
         nb.classList.remove("hw-next-pulse");
         if (note) note.hidden = true;
@@ -786,8 +811,7 @@
           window.__llAdvanceTodayPath();
         }
       }
-      /* Endings celebrate and wait. The child taps Next up. */
-      if (note && fromToday) { note.hidden = false; note.textContent = "Tap Next up when you are ready!"; }
+      /* Endings celebrate and wait. The child taps Next. */
       var winPool = liveDeck(PRAISE_BASE, WIN_EXTRA);
       var cheerClip = hasClip("celebrate-you-did-it") ? "celebrate-you-did-it" : (nk && hasClip("great-job-" + nk) ? "great-job-" + nk : pickFresh(winPool));
       say([cheerClip], function () {
@@ -800,6 +824,22 @@
         if (r.bottom > sr.bottom) sc.scrollTop += r.bottom - sr.bottom + 12;
       } catch (e) {}
     }
+    var endHeroB = end.querySelector(".hl-endhero");
+    if (endHeroB) endHeroB.addEventListener("click", function () {
+      if (!alive()) return;
+      clearIdle();
+      if (teach && teach[0]) say(teachClips(teach[0]));
+    });
+    var homeB = end.querySelector(".hl-home");
+    if (homeB) homeB.addEventListener("click", function () {
+      clearIdle();
+      stopAudio();
+      if (songB && songB.classList.contains("pg-singing")) g.stopSing();
+      var ob = document.querySelector("#ll-ohome");
+      if (ob) { ob.click(); return; }
+      var cl = document.querySelector("#ll-oclose");
+      if (cl) cl.click();
+    });
     var songB = end.querySelector(".hl-song");
     if (songB) songB.addEventListener("click", function () { if (!alive()) return; clearIdle(); stopAudio(); g.sing(set.key, songB); });
     end.querySelector(".hl-again").addEventListener("click", function () { if (!alive()) return; clearIdle(); stopAudio(); if (songB && songB.classList.contains("pg-singing")) g.stopSing(); R.round = 0; R.wrong = 0; R.t0 = Date.now(); end.hidden = true; teachAll(); });
