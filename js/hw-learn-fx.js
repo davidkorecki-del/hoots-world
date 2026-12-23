@@ -117,6 +117,10 @@
     ensureLayers();
     syncTeachingFlag();
     var th = ctx.focus ? themeFor(ctx.key) : "meadow";
+    if (ov.getAttribute("data-lfx-lesson") !== ctx.key) {
+      ov.setAttribute("data-lfx-lesson", ctx.key);
+      if (fx) fx.innerHTML = "";
+    }
     if (ov.getAttribute("data-lfx") !== th) ov.setAttribute("data-lfx", th);
     ov.classList.toggle("lfx-plain", th === "rainbow" && !ctx.isPg);
     if (!ov.classList.contains("lfx-on")) ov.classList.add("lfx-on");
@@ -194,7 +198,7 @@
           t._lfxPgHit = true; burstAt(t);
         }
         if (cl.contains("lsn") && cl.contains("lsn-finished") && !t._lfxFin) {
-          t._lfxFin = true; if (cl.contains("ll-lesson-focus")) rain();
+          t._lfxFin = true;
         } else if (cl.contains("lsn") && !cl.contains("lsn-finished")) {
           t._lfxFin = false;
         }

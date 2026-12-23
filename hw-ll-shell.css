@@ -32,6 +32,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0}
 }
 html.hw-is-live{--banner:0px}
 html.hw-is-live #preview-banner{display:none !important}
+body[data-profile="kida"] #preview-banner,
+body[data-profile="kidb"] #preview-banner,
+body.welcome-open #preview-banner{display:none !important}
+body[data-profile="kida"],
+body[data-profile="kidb"],
+body.welcome-open{--banner:0px}
 
 .ll-shell-header{
   position:fixed;
@@ -96,7 +102,7 @@ body.ll-shell-on .curr{display:none !important}
 body.ll-shell-on footer{display:none !important}
 
 /* Show Muse sections only when a tab explicitly hosts them */
-body.ll-shell-on.ll-tab-days #roadmap{display:block !important;max-width:980px;margin:0 auto;padding:0 8px 20px}
+body.ll-shell-on.ll-tab-days #roadmap{display:block !important;max-width:980px;margin:0 auto;padding:0 8px calc(var(--ll-tabbar-clear) + 120px)}
 body.ll-shell-on.ll-tab-learn.ll-overlay-open #panel-little,
 body.ll-shell-on.ll-tutor-open #panel-little,
 body.ll-shell-on.ll-tutor-open #panel-early,
@@ -664,23 +670,62 @@ body.ll-tab-grownups #panel-parent .switch[aria-checked="true"]::after{
    375); our old 14px roadmap padding made it narrower and worse.
    Body already scrolls vertically. Stop list, order and names are unchanged. */
 body.ll-tab-days #rm-scene{
-  /* Tightest same-column gap is 6%. 6% of 1800px = 108px, enough for a
-     62px circle + a two-line label + 2px tolerance. Override Muse's
-     10/15 aspect-ratio — with min-height, WebKit grew the width to
-     ~964px and the map overflowed the phone. */
   aspect-ratio:auto;
   width:100%;
   max-width:100%;
-  height:1800px;
-  min-height:1800px;
+  height:4200px;
+  min-height:1680px;
   box-sizing:border-box;
+  overflow:hidden;
 }
 body.ll-tab-days .rm-stop .rm-tag{
-  white-space:normal;
-  max-width:7.4em;
+  white-space:nowrap;
+  max-width:none;
   text-align:center;
   line-height:1.15;
   overflow:visible;
+  top:50%;
+  font-size:.92rem;
+  padding:4px 10px;
+  background:#fff;
+  color:#17263b;
+  border:2px solid #17263b;
+}
+body.ll-tab-days .rm-stop.tag-right .rm-tag{
+  left:calc(100% + 8px);
+  right:auto;
+  transform:translateY(-50%);
+}
+body.ll-tab-days .rm-stop.tag-left .rm-tag{
+  left:auto;
+  right:calc(100% + 8px);
+  transform:translateY(-50%);
+}
+body.ll-tab-days .rm-stop.castle .rm-tag{ top:50%; }
+.rm-daystrip{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  margin-top:10px;
+}
+.rm-daydot{
+  width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;
+  background:#fff;border:3px solid #17263b;
+  font-weight:800;color:#17263b;font-size:.9rem;
+}
+.rm-daydot.now{ background:#ffd93b; }
+.rm-daydot.done{ background:#ffe08a; }
+.rm-daynow{ font-size:1rem; color:#17263b; }
+body.ll-tab-days .rm-zone.rm-day{
+  left:50% !important;
+  max-width:min(78vw, 240px);
+  font-size:.95rem;
+  background:#fff8dc;
+  color:#17263b;
+  border-color:#17263b;
+  white-space:normal;
 }
 /* Centre the figures on the % point placeAvoid chooses. */
 body.ll-tab-days #rm-hootfig{
@@ -3102,7 +3147,16 @@ button.ws2-step { cursor: pointer; }
 .ws2-titleidea { font-size: 1.2rem; font-weight: 700; color: #33302a; }
 
 /* ===== Wave 1 (Finding 4): Landscape responsiveness for iPad & iPhone ===== */
+@media (orientation: landscape) {
+  body.ll-kidband { padding-bottom: calc(var(--ll-tabbar-h) + 16px); }
+  body.ll-kidband .kh-along { margin-bottom: 12px; }
+}
+@media (max-width: 500px) {
+  body.ll-kidband { padding-bottom: calc(var(--ll-tabbar-h) + 18px); }
+}
 @media (orientation: landscape) and (min-width: 768px) and (max-height: 900px) {
+  body.ll-kidband .kh-along, body.ll-kidband .kh-morewrap, body.ll-kidband #ms-card, body.ll-kidband .kh-big3, body.ll-kidband .kh-story { display: none !important; }
+  body.ll-kidband { padding-bottom: calc(var(--ll-tabbar-h) + 16px); }
   #profile-gate .gate-panel { max-width: 820px; }
   #profile-gate .gate-hoot { width: 112px; height: 112px; margin: 2px auto 4px; }
   #profile-gate .gate-title-ll { font-size: 36px; }
@@ -3180,6 +3234,14 @@ button.ws2-step { cursor: pointer; }
   .kh-big { min-height: 76px; border-radius: 20px; }
   .kh-big span { font-size: 2rem; }
   .ms-go { min-height: 64px; padding: 6px 14px; }
+  body.ll-kidband .kh-hero { padding: 4px 8px 2px; }
+  body.ll-kidband .kh-trail { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px 2px 6px; }
+  body.ll-kidband .kh-trail .kh-stone { min-height: 52px; }
+  body.ll-kidband .kh-along, body.ll-kidband .kh-morewrap, body.ll-kidband .ms-home, body.ll-kidband .ms-card, body.ll-kidband #ms-card, body.ll-kidband .kh-story { display: none !important; }
+  body.ll-kidband .ll-kidbar { display: none; }
+  body.ll-kidband .kh-big3 { display: none; }
+  body.ll-kidband { padding-bottom: calc(var(--ll-tabbar-h) + 12px); }
+  body.ll-kidband .kh-trail .kh-stone { font-size: .72rem; }
 
   /* Open-book 2-column spread in phone landscape */
   .lib-stage { padding: 10px 14px 14px; }
@@ -4994,9 +5056,9 @@ body.hw-quiet-mode{
 }
 .gl-pill:active{ transform:translateY(2px) scale(.96); }
 .gl-pill.on{
-  background:linear-gradient(180deg,#38bdf8,#0284c7);
+  background:linear-gradient(180deg,#0369a1,#075985);
   color:#ffffff;
-  box-shadow:0 4px 0 #075985;
+  box-shadow:0 4px 0 #0c4a6e;
 }
 
 /* Giant Featured Flickable Carousel */
@@ -5081,6 +5143,18 @@ body.hw-quiet-mode{
   font-weight:900;
   color:#17324f;
   line-height:1.15;
+  white-space:normal;
+  overflow:visible;
+  max-width:100%;
+}
+.gl-hero-card:not(.is-center) .gl-hero-meta{
+  visibility:hidden;
+}
+.gl-shelf-card b,
+#gameGrid .gcard b{
+  white-space:normal;
+  overflow:visible;
+  line-height:1.15;
 }
 .gl-hero-meta small{
   font-size:13px;
@@ -5095,7 +5169,7 @@ body.hw-quiet-mode{
   min-width:128px;
   padding:9px 22px;
   border-radius:999px;
-  background:linear-gradient(180deg,#34d399,#10b981);
+  background:linear-gradient(180deg,#047857,#065f46);
   color:#ffffff;
   font-weight:900;
   font-size:17px;
@@ -5169,8 +5243,8 @@ body.hw-quiet-mode{
 .gl-swipe-hint{
   font-size:13px;
   font-weight:800;
-  color:#0284c7;
-  background:rgba(224,242,254,.9);
+  color:#075985;
+  background:rgba(224,242,254,.95);
   padding:4px 11px;
   border-radius:999px;
 }
@@ -5455,4 +5529,137 @@ body.ll-teen.hs-dark .ln-pill.on{background:#10B981 !important;color:#052E16 !im
   body.ll-teen #ll-tabs button{min-height:38px}
   body.ll-teen #ll-tabs button .ic{font-size:16px}
   body.ll-teen #ll-tabs button .lb{font-size:10px}
+
+/* Profiles A and B learning pass: teach first, readable maps, picture shows, waiting endings */
+#ll-overlay.lfx-on .lfx-cloud { display: none !important; }
+#ll-overlay.lfx-on #ll-obody .hl-choices,
+#ll-overlay.lfx-on #ll-obody .hl-show {
+  flex: 0 0 auto !important;
+  align-items: stretch !important;
+}
+#ll-overlay.lfx-on #ll-obody .hl-opt,
+#ll-overlay.lfx-on #ll-obody .hl-item {
+  min-height: clamp(148px, 28vh, 240px) !important;
+  max-height: 280px !important;
+  justify-content: center !important;
+}
+#ll-obody .hl-dots:empty,
+#ll-overlay.lfx-on #ll-obody .hl-dots:empty,
+#ll-obody .hl-dots[hidden] { display: none !important; }
+body.ll-kidband #ll-app { padding-bottom: 96px; }
+#ll-obody .hl-end {
+  margin-top: 8px;
+  padding: 18px 12px 8px;
+  background: linear-gradient(180deg, #fff7d6, #ffe8a3);
+  border: 4px solid #17263b;
+  border-radius: 28px;
+}
+#ll-obody .hl-endhero { font-size: 4.4rem; line-height: 1; margin: 0; }
+#ll-obody .hl-endrecap { font-weight: 800; font-size: 1.15rem; margin: 8px 12px; color: #17263b; }
+#ll-obody .hl-sticker { font-size: 3.4rem; }
+.ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin-top: 8px; }
+.ms-cardlet { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 108px; border: 3px solid #17263b; border-radius: 22px; background: #fff; font: inherit; cursor: pointer; }
+.ms-cardlet .ms-let { font-size: 2rem; font-weight: 900; color: #17263b; line-height: 1; }
+.ms-cardlet .ms-pic { font-size: 1.8rem; line-height: 1; }
+.ms-cardlet .ms-ic { font-style: normal; }
+.ms-cardlet.playing { background: #ffd93b; }
+.kh-lockcard { text-align: center; padding: 18px 12px 28px; }
+.kh-lockpics { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 14px; }
+.kh-lockpic { width: 84px; height: 84px; border-radius: 24px; border: 4px solid #17263b; background: #fff; display: grid; place-items: center; font-size: 2.4rem; }
+.hl-letterpic { display: block; font-size: 5.6rem; line-height: 1; margin-top: 8px; }
+.hl-lettername { display: block; margin-top: 6px; font-size: 1.4rem; color: #17263b; text-transform: capitalize; }
+#ll-overlay.lfx-on #ll-obody .hl[data-hl^="letter-"] .hl-show .hl-item,
+#ll-obody .hl[data-hl^="letter-"] .hl-show .hl-item {
+  min-height: min(62vh, 560px) !important;
+  max-height: none !important;
+  width: min(100%, 520px);
+  margin: 8px auto;
+}
+#ll-overlay.lfx-on #ll-obody .hl[data-hl^="letter-"] .hl-glyph,
+#ll-obody .hl[data-hl^="letter-"] .hl-glyph { font-size: 6.2rem !important; }
+body.ll-kidband.ll-tab-days #ll-app { padding-bottom: calc(var(--ll-tabbar-clear) + 12px); }
+body.ll-kidband.ll-tab-days #rm-head-sub,
+body.ll-kidband.ll-tab-days #rm-sub { display: none !important; }
+body.ll-kidband.ll-tab-days .rm-legend {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0 12px;
+}
+.rm-leg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 84px;
+  min-height: 64px;
+  padding: 8px 16px;
+  border: 3.5px solid #17263b;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff9db 100%);
+  box-shadow: 0 5px 0 #17263b, 0 8px 16px rgba(23,50,79,.16);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.rm-leg-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #17263b; }
+
+/* Game library titles: never truncate "Muddy Truck Car Wash" or long titles */
+#gameGrid .gcard b,
+.gl-shelf-card b,
+.gl-hero-meta b {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word;
+  line-height: 1.22;
+}
+body.ll-kidband.ll-tab-games #ll-app { padding-bottom: calc(var(--ll-tabbar-clear) + 36px); }
+
+/* Balanced 2x2 Today stones on narrow portrait phones (fixes 3+1 orphan for Profile B) */
+@media (max-width: 520px) {
+  body.ll-kidband .kh-path { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+body.ll-tab-days #roadmap { padding-top: 8px; }
+.kh-lockhero { font-size: 4.2rem; margin: 12px 0 16px; }
+.kh-lockcard { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; }
+.kh-lockpic { width: 108px; height: 108px; font-size: 3rem; }
+.kh-locksay { font-weight: 800; font-size: 1.25rem; color: #17263b; }
+body.ll-tab-days #roadmap { max-width: none !important; width: 100% !important; }
+body.ll-tab-days #rm-scene { width: 100% !important; }
+body.kid-mode.ll-tab-days .rm-stop .rm-tag { display: block !important; }
+body.kid-mode.ll-tab-days .rm-legend { display: flex !important; flex-wrap: wrap; }
+body.kid-mode.ll-tab-days #roadmap .hub-count { display: inline-block !important; }
+body.ll-kidband.ll-muse-card-open .work-how,
+body.ll-kidband.ll-muse-card-open .work-home,
+body.ll-kidband.ll-muse-card-open .shelf-note { display: none !important; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #ll-overlay.lfx-on #ll-obody .hl-opt,
+  #ll-overlay.lfx-on #ll-obody .hl-item { min-height: 96px !important; max-height: 140px !important; }
+  #ll-overlay.lfx-on #ll-obody .hl-show .hl-item { min-height: 120px !important; max-height: 160px !important; }
+  #ll-overlay.lfx-on #ll-obody .hl-end:not([hidden]) { padding: 10px 14px; gap: 6px; margin: 2px auto; }
+  #ll-overlay.lfx-on #ll-obody .hl-endhero { padding: 6px 14px; gap: 10px; }
+  #ll-overlay.lfx-on #ll-obody .hl-endletter { font-size: 2.6rem; }
+  #ll-overlay.lfx-on #ll-obody .hl-endpic { font-size: 2.8rem; }
+  #ll-overlay.lfx-on #ll-obody .hl-endword { font-size: 1rem; }
+  #ll-overlay.lfx-on #ll-obody .hl-sticker { font-size: 2.6rem !important; }
+  #ll-overlay.lfx-on #ll-obody .hl-endrecap { font-size: 1rem; margin: 0; padding: 2px 8px; }
+  #ll-overlay.lfx-on #ll-obody .hl-end .hl-endbtns { gap: 8px; }
+  #ll-overlay.lfx-on #ll-obody .hl-end .hl-endbtns button { min-height: 48px !important; font-size: 1rem !important; }
+  #ll-overlay.lfx-on #ll-obody .hl-end .hl-btn-ic { font-size: 1.35rem; }
+  .ll-kidbar { gap: 6px; }
+  .ll-kidbar button { min-height: 40px; padding: 4px 10px; }
+  .kh-hero { grid-template-columns: 52px 1fr; margin: 0 0 10px; padding: 4px; }
+  .kh-hoot { width: 52px; height: 54px; }
+  .kh-bubble { font-size: .9rem; padding: 6px 10px; }
+  .kh-path { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 6px; padding-top: 14px; }
+  .kh-stone { min-height: 68px; padding: 6px 4px 4px; }
+  .kh-stone .kh-here { top: 4px; left: auto; right: 6px; transform: none; animation: none; font-size: 1.2rem; }
+  .kh-stone .kh-t { font-size: .78rem; }
+  .kh-gowrap { margin: 4px 0 8px; }
+  .kh-gobtn { min-height: 52px; }
+  body.ll-kidband #ll-app { padding-bottom: 84px; }
+  #ll-obody { padding-bottom: 16px; }
 }

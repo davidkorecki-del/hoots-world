@@ -97,7 +97,7 @@
 .lfx-cloud::before,.lfx-cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
 .lfx-cloud::before{width:74px;height:74px;left:24px;top:-36px}
 .lfx-cloud::after{width:58px;height:58px;left:82px;top:-26px}
-.lfx-cloud.c1{top:14%;left:-190px;animation-duration:48s;animation-delay:-8s}
+.lfx-cloud.c1{top:4%;left:-190px;animation-duration:48s;animation-delay:-8s}
 .lfx-cloud.c2{top:31%;left:-190px;transform:scale(.76);animation-duration:60s;animation-delay:-34s;opacity:.86}
 .lfx-cloud.c3{top:7%;left:-190px;transform:scale(.6);animation-duration:68s;animation-delay:-18s;opacity:.8}
 
@@ -141,6 +141,21 @@
    Tapping "Show me again, Hoot!" adds .lfx-teaching and unfolds .lt-scene live. */
 #ll-overlay.lfx-on #panel-little .lsn.ll-lesson-focus:not(.lfx-teaching) .lt-scene{
   display:none !important;
+}
+/* While Hoot counts, show the running number. While the child answers, hide it. */
+#ll-overlay #panel-little .lsn:not(.lsn-teaching) [data-ctap-count]{
+  visibility:hidden !important;
+}
+/* Counting questions need the objects on screen. */
+#ll-overlay.lfx-on #panel-little .lsn.ll-lesson-focus[data-lsn-id="little-counting-to-5"] .lt-scene,
+#ll-overlay.lfx-on #panel-little .lsn.ll-lesson-focus[data-lsn-id="little-counting-to-10"] .lt-scene,
+#ll-overlay.lfx-on #panel-little .lsn.ll-lesson-focus[data-lsn-id="little-counting-back-from-5"] .lt-scene{
+  display:block !important;
+}
+#ll-overlay.lfx-on #panel-little .lsn.ll-lesson-focus[data-lsn-id^="little-counting"] .lsn-opt{
+  min-height:88px !important;
+  max-height:120px !important;
+  font-size:2.4rem !important;
 }
 #ll-overlay.lfx-on #panel-little .lsn.ll-lesson-focus .lsn-q:not(.has-qpic){
   display:none !important;
@@ -506,39 +521,112 @@
   translate:0 -6px;
 }
 
+/* Same / different pairs: two shapes per card must stay inside the card (stacked, sized to fit) */
+#ll-overlay.lfx-on #ll-obody .hl-opt .hl-pair,
+#ll-overlay.lfx-on #ll-obody .hl-item .hl-pair{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+}
+#ll-overlay.lfx-on #ll-obody .hl-opt .hl-pair svg,
+#ll-overlay.lfx-on #ll-obody .hl-item .hl-pair svg{
+  width:clamp(52px,9vh,92px) !important;height:clamp(52px,9vh,92px) !important;animation:none;
+}
+
 /* ---------- End Screen & Path Chooser Tiles ---------- */
+#ll-overlay.lfx-on #ll-obody .hl-replay[hidden]{display:none !important;}
+#ll-overlay.lfx-on #ll-obody .hl:has(.hl-end:not([hidden])){
+  justify-content:center !important;
+  gap:16px !important;
+}
 #ll-overlay.lfx-on #ll-obody .hl-end:not([hidden]){
-  background:rgba(255,255,255,.92);
+  background:rgba(255,255,255,.97);
   border:4px solid #17263b;
   border-radius:32px;
-  padding:18px 20px;
+  padding:20px 22px;
+  max-width:620px;
+  width:100%;
+  margin:8px auto;
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
   box-shadow:0 10px 0 #17263b,0 20px 38px rgba(20,30,80,.26);
   animation:lfxCardIn .5s cubic-bezier(.2,1.4,.4,1) both;
 }
-#ll-overlay.lfx-on #ll-obody .hl-sticker{
-  position:relative;display:inline-block;font-size:5.6rem !important;line-height:1.1;
-  animation:lfxSticker .9s cubic-bezier(.2,1.5,.4,1) both !important;
-  filter:drop-shadow(0 8px 12px rgba(25,35,90,.28));
+#ll-overlay.lfx-on #ll-obody .hl-end .hl-endbtns{width:100%;max-width:480px;display:flex;flex-direction:column;gap:12px;margin-top:4px;}
+#ll-overlay.lfx-on #ll-obody .hl-end .hl-subbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;}
+#ll-overlay.lfx-on #ll-obody .hl-end .hl-endbtns button{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:66px;border-radius:999px;font-weight:900;cursor:pointer;
 }
+#ll-overlay.lfx-on #ll-obody .hl-end .hl-btn-ic{font-size:1.75rem;line-height:1;}
+#ll-overlay.lfx-on #ll-obody .hl-end .we1-toast{position:relative;z-index:3;margin-top:12px;width:100%;}
+#ll-overlay.lfx-on #ll-obody .hl{overflow:visible;height:auto;}
+#ll-overlay.lfx-on #ll-obody .hl-endhero{
+  display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;
+  position:relative;z-index:1;margin:0;padding:12px 24px;
+  background:linear-gradient(180deg,#fffef5 0%,#fff3bf 100%);
+  border:3.5px solid #17263b;border-radius:28px;
+  box-shadow:0 6px 0 #17263b;cursor:pointer;font:inherit;
+}
+#ll-overlay.lfx-on #ll-obody .hl-endletter{font-size:4rem;font-weight:900;line-height:1;color:#17263b}
+#ll-overlay.lfx-on #ll-obody .hl-endpic{font-size:4.4rem;line-height:1}
+#ll-overlay.lfx-on #ll-obody .hl-endword{font-size:1.3rem;font-weight:900;color:#17263b;text-transform:capitalize}
+#ll-overlay.lfx-on #ll-obody .hl-sticker{
+  position:relative;display:inline-block;font-size:3.6rem !important;line-height:1;
+  margin:0;animation:lfxSticker .9s cubic-bezier(.2,1.5,.4,1) both !important;
+  filter:drop-shadow(0 6px 10px rgba(25,35,90,.24));
+  z-index:1;
+}
+#ll-overlay.lfx-on #ll-obody .hl-sticker[hidden]{display:none !important}
 #ll-overlay.lfx-on #ll-obody .hl-sticker::before{
-  content:"";position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;z-index:-1;border-radius:50%;
-  background:repeating-conic-gradient(from 0deg,rgba(255,210,50,.65) 0 12deg,transparent 12deg 30deg);
+  content:"";position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;z-index:-1;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,210,50,.55) 0 12deg,transparent 12deg 30deg);
   -webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);
-  animation:lfxSpin 9s linear infinite;
+  animation:lfxSpin 9s linear infinite;pointer-events:none;
+}
+#ll-overlay.lfx-on #ll-obody .hl-done-stars{font-size:1.55rem;letter-spacing:4px;line-height:1;}
+#ll-overlay.lfx-on #ll-obody .hl-endrecap{
+  position:relative;z-index:2;margin:2px 8px 0;padding:4px 12px;
+  background:transparent;border-radius:16px;
+  font-weight:900;font-size:1.3rem;line-height:1.25;color:#17263b;
 }
 #ll-overlay.lfx-on #ll-obody .hl-endbtns .hl-next:not(:disabled),
 #ll-overlay.lfx-on #panel-little .lsn-end-btn.lsn-next:not(:disabled){
   background:linear-gradient(180deg,#a78bfa 0%,#7c3aed 55%,#5b21b6 100%) !important;
   border:4px solid #17263b !important;color:#fff !important;
   box-shadow:0 8px 0 #17263b,0 14px 24px rgba(60,20,140,.35) !important;
-  font-size:1.25rem !important;
+  font-size:1.35rem !important;
+  min-height:74px !important;
 }
 #ll-overlay.lfx-on #ll-obody .hl-endbtns .hl-again,
-#ll-overlay.lfx-on #panel-little .lsn-end-btn.lsn-again{
+#ll-overlay.lfx-on #ll-obody .hl-endbtns .hl-home,
+#ll-overlay.lfx-on #panel-little .lsn-end-btn.lsn-again,
+#ll-overlay.lfx-on #panel-little .lsn-end-btn.lsn-home{
   background:linear-gradient(180deg,#ffffff 0%,#e0f2fe 100%) !important;
   border:4px solid #17263b !important;
+  color:#17263b !important;
+  font-size:1.12rem !important;
   box-shadow:0 7px 0 #17263b !important;
 }
+#ll-overlay.lfx-on #panel-little .lsn.lsn-finished .lsn-fb{
+  display:none !important;
+}
+#ll-overlay.lfx-on #panel-little .lsn-end{
+  width:100%;max-width:520px;margin:10px auto 0;
+  display:flex;flex-direction:column;gap:12px;
+  background:rgba(255,255,255,.95);border:4px solid #17263b;border-radius:30px;padding:18px 20px;
+  box-shadow:0 10px 0 #17263b,0 18px 34px rgba(20,30,80,.24);
+}
+#ll-overlay.lfx-on #panel-little .lsn-subbtns{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;
+}
+#ll-overlay.lfx-on #panel-little .lsn-end-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:66px;border-radius:999px;font-weight:900;cursor:pointer;
+}
+#ll-overlay.lfx-on #panel-little .lsn-btn-ic{font-size:1.65rem;line-height:1;}
 
 /* Path chooser view & Learn tab cards */
 #ll-overlay.lfx-on #ll-obody .hl.hl-pathview{
@@ -970,7 +1058,8 @@ body:not(.ll-teen) #gameGrid .pgcard:active{
 }
 
 /* ---------- Confetti & Star Bursts ---------- */
-.lfx-fx{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+/* Keep confetti behind #ll-obody (z-index: 2) so celebratory pieces fly in the sky and NEVER cover button text or words. */
+.lfx-fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .lfx-c{
   position:absolute;width:14px;height:18px;border-radius:4px;will-change:transform,opacity;
   animation:lfxBurst .95s cubic-bezier(.15,.7,.3,1) forwards;
@@ -983,6 +1072,24 @@ body:not(.ll-teen) #gameGrid .pgcard:active{
 }
 
 /* ---------- Responsive Tuning ---------- */
+@media (orientation:landscape) and (max-height:500px){
+  #ll-overlay.lfx-on #ll-obody .hl-choices .hl-opt{min-height:96px !important;max-height:128px !important;padding:8px 8px !important;gap:4px !important}
+  #ll-overlay.lfx-on #ll-obody .hl-choices .hl-opt svg{width:clamp(48px,14vh,64px) !important;height:clamp(48px,14vh,64px) !important}
+  #ll-overlay.lfx-on #ll-obody .hl-choices .hl-opt .hl-emoji,
+  #ll-overlay.lfx-on #ll-obody .hl-choices .hl-opt .hl-num,
+  #ll-overlay.lfx-on #ll-obody .hl-choices .hl-opt .hl-glyph{font-size:clamp(2.6rem,13vh,3.6rem) !important}
+  #ll-overlay.lfx-on #ll-obody .hl-choices .hl-opt .hl-swatch{width:clamp(48px,14vh,64px) !important;height:clamp(48px,14vh,64px) !important}
+  #ll-overlay.lfx-on #ll-obody .hl-stage{grid-template-columns:52px 1fr !important;gap:6px 10px !important}
+  #ll-overlay.lfx-on .hl-hoot{width:52px !important;height:52px !important;box-shadow:0 4px 0 #17263b !important}
+  #ll-overlay.lfx-on .hl-hoot svg{width:42px !important;height:42px !important}
+  #ll-overlay.lfx-on .hl-bubble{padding:6px 14px !important;font-size:1rem !important;border-radius:18px !important;box-shadow:0 4px 0 #17263b !important}
+  #ll-overlay.lfx-on #ll-obody .hl-replay{min-height:38px !important;margin:0 auto !important;padding:3px 16px !important;font-size:.9rem !important;box-shadow:0 4px 0 #17263b !important}
+  #ll-overlay.lfx-on #ll-obody .hl-dots{padding:2px 12px !important;margin:0 auto !important}
+  #ll-overlay.lfx-on #ll-obody .hl-opt .hl-pair,
+  #ll-overlay.lfx-on #ll-obody .hl-item .hl-pair{flex-direction:row;gap:6px}
+  #ll-overlay.lfx-on #ll-obody .hl-opt .hl-pair svg,
+  #ll-overlay.lfx-on #ll-obody .hl-item .hl-pair svg{width:44px !important;height:44px !important}
+}
 @media (max-width:540px){
   #ll-overlay.lfx-on #panel-little .lt-stage,
   #ll-overlay.lfx-on #ll-obody .hl-stage{
