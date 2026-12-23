@@ -22,8 +22,8 @@
   var LETTER_PIC = { a: ["🍎", "apple"], b: ["🎈", "balloon"], c: ["🐱", "cat"], d: ["🐶", "dog"], e: ["🥚", "egg"], f: ["🐟", "fish"], g: ["🐐", "goat"], h: ["🎩", "hat"], i: ["🧊", "igloo"], j: ["🧃", "juice"], k: ["🪁", "kite"], l: ["🦁", "lion"], m: ["🐵", "monkey"], n: ["🪺", "nest"], o: ["🐙", "octopus"], p: ["🐧", "penguin"], q: ["👑", "queen"], r: ["🌈", "rainbow"], s: ["☀️", "sun"], t: ["🐢", "turtle"], u: ["☂️", "umbrella"], v: ["🎻", "violin"], w: ["🐋", "whale"], x: ["🦊", "fox"], y: ["🪀", "yo-yo"], z: ["🦓", "zebra"] };
   var LETTER_SOUND = { a: "ah", b: "buh", c: "kuh", d: "duh", e: "eh", f: "fff", g: "guh", h: "huh", i: "ih", j: "juh", k: "kuh", l: "lll", m: "mmm", n: "nnn", o: "ah", p: "puh", q: "kwuh", r: "rrr", s: "sss", t: "tuh", u: "uh", v: "vvv", w: "wuh", x: "ks", y: "yuh", z: "zzz" };
   /* Clips whose current recording says the letter sound. Wrong or unrecorded sounds stay off. */
-  var SOUND_OK = { b: 1, c: 1, d: 1, f: 1, g: 1, h: 1, j: 1, k: 1, m: 1, n: 1, p: 1, r: 1, s: 1, t: 1, w: 1, y: 1 };
-  var SAFE_NAME = { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, i: 1, j: 1, k: 1, l: 1, m: 1, n: 1, o: 1, p: 1, q: 1, r: 1, s: 1, t: 1, u: 1, v: 1, w: 1, x: 1, y: 1, z: 1 };
+  var SOUND_OK = { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 1, i: 1, j: 1, k: 1, l: 1, m: 1, n: 1, o: 1, p: 1, q: 1, r: 1, s: 1, t: 1, u: 1, v: 1, w: 1, x: 1, y: 1, z: 1 }; /* Muse 2026-12-23 re-recorded a,e,i,l,o,q,u,v,x,z */
+  var SAFE_NAME = { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 1, i: 1, j: 1, k: 1, l: 1, m: 1, n: 1, o: 1, p: 1, q: 1, r: 1, s: 1, t: 1, u: 1, v: 1, w: 1, x: 1, y: 1, z: 1 };
   function letterTeachText(key) {
     var pic = LETTER_PIC[key] || ["", ""];
     var sound = LETTER_SOUND[key] || "its sound";
@@ -112,6 +112,8 @@
   ["hoot-trn-welcome", "hoot-trn-build", "hoot-trn-loop", "hoot-trn-drive", "hoot-trn-cab", "hoot-trn-whistle", "hoot-trn-win", "hoot-doc-beat", "hoot-bus-pick", "hoot-real-win", "hoot-feed-welcome", "hoot-feed-idle", "hoot-fish-reel", "hoot-fish-free", "hoot-fish-win", "hoot-pia-start", "hoot-pia-song", "hoot-pia-inst", "hoot-pia-win", "hoot-bnd-start", "hoot-bnd-jam", "hoot-bnd-groove", "hoot-bnd-win", "hoot-dnc-start", "hoot-dnc-follow", "hoot-dnc-freeze", "hoot-dnc-win", "hoot-pnt-start", "hoot-pnt-colour", "hoot-pnt-trace", "hoot-pnt-save", "hoot-bal-welcome", "hoot-bal-rainbow", "hoot-bal-win", "hoot-bub-welcome", "hoot-bub-pearl", "hoot-bub-win", "hoot-shp-intro", "hoot-shp-finale", "hoot-shp-win", "hoot-spl-storm", "hoot-spl-wind", "hoot-spl-win", "hoot-ani-intro", "hoot-ani-idle", "hoot-ani-win", "hoot-frd-intro", "hoot-frd-bunny", "hoot-frd-idle", "hoot-peek-intro", "hoot-peek-idle", "hoot-fnd-intro", "hoot-fnd-idle", "hoot-fnd-win", "hoot-drs-welcome", "hoot-drs-idle", "hoot-drs-parade", "hoot-drs-shuffle", "hoot-mag-welcome", "hoot-mag-tap-hat", "hoot-mag-idle", "hoot-mag-win", "hoot-mem-welcome", "hoot-mem-idle", "hoot-mem-win"].forEach(function (k) { HOOT_HAVE[k] = 1; });
   /* v159-megapack (Muse): 39 Hoot Sample A clips for Construction Yard, Car Wash, Safari & Treehouse (3070ce7, Issue #1 comment 7203348052) */
   ["hoot-con-welcome", "hoot-con-dig", "hoot-con-scoop", "hoot-con-dump", "hoot-con-roll", "hoot-con-smooth", "hoot-con-crane", "hoot-con-snap", "hoot-con-honk", "hoot-con-win", "hoot-cw-welcome", "hoot-cw-sponge", "hoot-cw-rinse", "hoot-cw-dry", "hoot-cw-firetruck", "hoot-cw-bus", "hoot-cw-icecream", "hoot-cw-tractor", "hoot-cw-honk", "hoot-cw-win", "hoot-saf-welcome", "hoot-saf-look", "hoot-saf-lion", "hoot-saf-elephant", "hoot-saf-giraffe", "hoot-saf-zebra", "hoot-saf-monkey", "hoot-saf-hippo", "hoot-saf-idle", "hoot-saf-win", "hoot-th-welcome", "hoot-th-bath", "hoot-th-bed", "hoot-th-snack", "hoot-th-doorbell", "hoot-th-yard", "hoot-th-slide", "hoot-th-garden", "hoot-th-idle"].forEach(function (k) { HOOT_HAVE[k] = 1; });
+  /* Muse Studio Voice Pack 2026-12-23: Profiles A/B new lines + F-Z teaching clips */
+  ["celebrate-you-did-it", "play-opens-later", "teach-watch-listen", "toddler-look-listen", "toddler-animal-intro", "toddler-color-intro", "toddler-size-intro", "toddler-same-intro", "fish-teach-f", "fish-teach-g", "fish-teach-h", "fish-teach-i", "fish-teach-j", "fish-teach-k", "fish-teach-l", "fish-teach-m", "fish-teach-n", "fish-teach-o", "fish-teach-p", "fish-teach-q", "fish-teach-r", "fish-teach-s", "fish-teach-t", "fish-teach-u", "fish-teach-v", "fish-teach-w", "fish-teach-x", "fish-teach-y", "fish-teach-z"].forEach(function (k) { HOOT_HAVE[k] = 1; });
   /* 3e41: the names, cut from Hoot's own "Find the color blue" recordings
      (assets/voice/name-*.mp3). Each cut was checked by speech recognition to
      say only the name, and levelled to match Hoot's other lines. */
@@ -168,7 +170,7 @@
       id: "letter-" + l, path: "letters", title: "Letter " + l.toUpperCase(), emo: l.toUpperCase(),
       kind: "letter", teach: [l], rounds: rounds, color: LETTER_COLORS[i % LETTER_COLORS.length],
       intro: "Hoo hoo! Today's letter is " + l.toUpperCase() + "! Watch and listen.",
-      introClips: ["owl-hello"],
+      introClips: ["teach-watch-listen"],
       teachClip: (l <= "e" ? "fish-teach-" + l : "fish-teach-" + l),
       recap: "You learned the letter " + l.toUpperCase() + " — its name AND its sound!"
     };
@@ -237,7 +239,7 @@
   function addToddler(id, title, emo, kind, teach, rounds, recap, color, intro, introClip) {
     var lesson = {
       id: id, path: "toddler", title: title, emo: emo, kind: kind, teach: teach, color: color,
-      rounds: rounds, intro: intro, introClips: ["owl-hello"], recap: recap
+      rounds: rounds, intro: intro, introClips: [introClip || "toddler-look-listen"], recap: recap
     };
     lessons.push(lesson); paths.toddler.lessons.push(id);
   }
@@ -258,7 +260,7 @@
     teachItems: [{ kind: "pair", key: "circle|circle", say: ["call-same"], text: "Circle and circle — the SAME!" }, { kind: "pair", key: "circle|star", say: ["call-different"], text: "Circle and star — DIFFERENT!" }],
     rounds: [{ ask: "same" }, { ask: "different" }, { ask: "same" }],
     intro: "Some pictures are the same. Some are different. Look closely.",
-    introClips: ["owl-hello"],
+    introClips: ["toddler-same-intro"],
     recap: "Same means they match. Different means they do not."
   };
   lessons.push(toddlerSame); paths.toddler.lessons.push(toddlerSame.id);
@@ -603,11 +605,8 @@
     function teachClips(it) {
       if (it.say) return it.say;
       if (it.kind === "letter") {
-        if (it.key <= "e") return ["fish-teach-" + it.key];
-        /* F–Z teaching clips are requested from Muse. Until they arrive, say the letter name only when that clip is trustworthy, and do not play a wrong sound clip. */
-        var clips = [];
-        if (SAFE_NAME[it.key]) clips.push("name-letter-" + it.key);
-        return clips;
+        /* A-Z teaching clips (F-Z recorded by Muse 2026-12-23). */
+        return ["fish-teach-" + it.key];
       }
       if (it.kind === "pic") {
         var clips = [it.teach];
@@ -666,7 +665,7 @@
           say(teachClips(it), function () { setTimeout(step, 180); });
         })();
       };
-      say(lesson.introClips && lesson.introClips.length ? lesson.introClips : ["owl-hello"], startTeachItems);
+      say(lesson.introClips && lesson.introClips.length ? lesson.introClips : ["teach-watch-listen"], startTeachItems);
     }
     function paintDots() {
       var n = lesson.rounds.length, h = "";
