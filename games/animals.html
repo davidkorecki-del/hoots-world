@@ -914,6 +914,9 @@
 
   /* ================= STUDIO HOOT VOICE QUEUE (HOOT_HAVE-GATED + iOS UNLOCK) ================= */
   var VBASE = "assets/voice/";
+  if(!window.HOOT_HAVE){
+    window.HOOT_HAVE={"hoot-ani-intro":1,"hoot-ani-idle":1,"hoot-ani-win":1,"hoot-home-explore":1,"hoot-home-knock-prompt":1,"hoot-home-ant":1,"hoot-home-bear":1,"hoot-home-bee":1,"hoot-home-bird":1,"hoot-home-fish":1,"hoot-home-fox":1,"hoot-home-frog":1,"hoot-home-penguin":1,"hoot-home-rabbit":1,"hoot-home-spider":1,"hoot-home-squirrel":1,"hoot-home-turtle":1,"hoot-great-job":1,"hoot-amazing":1,"hoot-star":1,"hoot-super":1,"hoot-yay-2":1,"hoot-try-again":1,"hoot-win-yay":1,"hoot-ready-go":1};
+  }
   var voiceEl = new Audio();
   voiceEl.preload = "auto";
   var vQueue = [], vPlaying = false, vDrainCbs = [];
@@ -1783,7 +1786,7 @@
         quizRound: quizRound, quizTarget: quizTarget ? quizTarget.id : null,
         inputLock: inputLock, quizLocked: quizLocked,
         choiceCount: homesGrid.querySelectorAll(mode === "quiz" ? ".quiz-card" : ".home-btn").length,
-        winShown: !winOverlay.hidden, voicePlaying: vPlaying
+        winShown: !winOverlay.hidden, voicePlaying: !!(vPlaying || vQueue.length)
       };
     }
   };

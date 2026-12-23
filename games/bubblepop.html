@@ -626,8 +626,9 @@
   }
   @keyframes cardPop{ from{transform:scale(.58) translateY(28px); opacity:0} to{transform:scale(1) translateY(0); opacity:1} }
   #winTitle{ font-size:clamp(26px,6vw,34px); margin:8px 0; color:#0b3152; }
-  #winStars{ font-size:40px; letter-spacing:6px; color:#c8e4f0; line-height:1.1; }
-  #winStars span{ display:inline-block; width:44px; font-size:40px; }
+  #winStars{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:3px; font-size:38px; color:#c8e4f0; line-height:1.1; }
+  #winStars span{ display:inline-block; width:38px; font-size:38px; }
+  #winStars.many span{ width:30px; font-size:28px; }
   #playHomeBtn{ min-width:64px; min-height:64px; }
   #winStars .lit{ color:#ffc93c; text-shadow:0 3px 0 #d98c00; }
   #winTrophy{ font-size:52px; margin:6px 0; line-height:1.1; }
@@ -846,8 +847,9 @@
     #octoBtn{ bottom:4px; right:8px; width:54px; height:50px; min-width:44px; min-height:44px; }
     #winOverlay{ padding:6px; }
     #winCard{ padding:10px 18px 12px; width:min(92vw, 480px); border-radius:26px; }
-    #winStars{ font-size:28px; letter-spacing:2px; }
-    #winStars span{ font-size:28px; width:32px; }
+    #winStars{ font-size:26px; gap:2px; }
+    #winStars span{ font-size:26px; width:28px; }
+    #winStars.many span{ font-size:22px; width:24px; }
     #winTitle{ font-size:22px; margin:2px 0; }
     #winTrophy{ font-size:32px; margin:2px 0; }
     #winChips{ margin:6px 0 10px; gap:6px; }
@@ -1124,6 +1126,9 @@
   /* ================= CONSTANTS & PALETTES ================= */
   var VBASE = "assets/voice/";
   var PRAISE_CLIPS = ["hoot-great-job.mp3", "hoot-amazing.mp3", "hoot-star.mp3", "hoot-super.mp3", "hoot-yay-2.mp3"];
+  if(!window.HOOT_HAVE){
+    window.HOOT_HAVE={"hoot-bub-welcome":1,"hoot-bub-pearl":1,"hoot-bub-win":1,"hoot-great-job":1,"hoot-amazing":1,"hoot-star":1,"hoot-super":1,"hoot-yay-2":1,"hoot-try-again":1,"hoot-win-yay":1,"hoot-ready-go":1,"hoot-giggle":1};
+  }
 
   function hwReadStage(){
     var q;
@@ -1352,8 +1357,20 @@
   }
 
   /* ================= STUDIO HOOT VOICE QUEUE (HOOT_HAVE-GATED + iOS UNLOCK) ================= */
-  var voiceEl = null, vQueue = [], vPlaying = false, vPriority = false;
+  var voiceEl = null, vQueue = [], vPlaying = false, vPriority = false, vDrainCbs = [];
   var audioUnlocked = false, pendingBootClip = null;
+  function fireDrain(){
+    if(vPlaying || vQueue.length) return;
+    var list = vDrainCbs.splice(0, vDrainCbs.length);
+    for(var i = 0; i < list.length; i++){ try{ list[i](); }catch(e){} }
+  }
+  function afterVoice(fn, minMs, maxMs){
+    var done = false, minDone = false, voiceDone = (!vPlaying && !vQueue.length);
+    function check(){ if(done || dead) return; if(minDone && voiceDone){ done = true; fn(); } }
+    setTimeout(function(){ minDone = true; check(); }, minMs || 500);
+    setTimeout(function(){ if(!done && !dead){ done = true; fn(); } }, maxMs || 4500);
+    if(!voiceDone) vDrainCbs.push(function(){ voiceDone = true; check(); });
+  }
   function resolveBubClip(customId, fallbackId){
     var chosen = (customId && hasHootClip(customId)) ? customId : fallbackId;
     return chosen ? (chosen.indexOf(".mp3") >= 0 ? chosen : chosen + ".mp3") : null;
@@ -1417,12 +1434,13 @@
     vPlaying = false;
     vPriority = false;
     snorkelHoot.classList.remove("talking");
-    pumpVoice();
+    if(vQueue.length) pumpVoice();
+    else fireDrain();
   }
   function pumpVoice(){
     if(vPlaying || dead) return;
     var item = vQueue.shift();
-    if(!item) return;
+    if(!item){ fireDrain(); return; }
     if(!soundOn || hubQuiet()){ pumpVoice(); return; }
     var el = getVoice();
     vPlaying = true;
@@ -1444,6 +1462,7 @@
   }
   function clearVoice(stop){
     vQueue.length = 0;
+    vDrainCbs.length = 0;
     if(stop && voiceEl){
       voiceEl.__hwT = 0;
       voiceEl.__hwRetry = 1;
@@ -1484,18 +1503,20 @@
     enqueue(clip, false, true);
   }
 
-  function speakPopSuccess(n, nextN){
+  function speakPopSuccess(n, nextN, isFinal){
     clearVoice(true);
     enqueue("name-number-" + n + ".mp3", false, true);
-    if(n === 3 || (maxN === 10 && n === 5)){
-      enqueue(resolveBubClip("hoot-bub-pearl", "hoot-super"), false, true);
-    } else {
-      var pr = PRAISE_CLIPS[praiseIdx % PRAISE_CLIPS.length];
-      praiseIdx++;
-      if(!hasHootClip(pr.replace(".mp3","")) && pr !== "hoot-great-job.mp3" && pr !== "hoot-amazing.mp3" && pr !== "hoot-star.mp3"){
-        pr = "hoot-great-job.mp3";
+    if(!isFinal){
+      if(n === 3 || (maxN === 10 && n === 5)){
+        enqueue(resolveBubClip("hoot-bub-pearl", "hoot-super"), false, true);
+      } else {
+        var pr = PRAISE_CLIPS[praiseIdx % PRAISE_CLIPS.length];
+        praiseIdx++;
+        if(!hasHootClip(pr.replace(".mp3","")) && pr !== "hoot-great-job.mp3" && pr !== "hoot-amazing.mp3" && pr !== "hoot-star.mp3"){
+          pr = "hoot-great-job.mp3";
+        }
+        enqueue(pr, false, true);
       }
-      enqueue(pr, false, true);
     }
     if(nextN != null){
       enqueue("call-number-" + nextN + ".mp3", false, true);
@@ -2058,11 +2079,10 @@
       spawnBubble(nextFree, Math.floor(Math.random() * freeCount), freeCount, true);
       var freeGoal = hwStage === 1 ? 4 : hwStage === 2 ? 6 : 8;
       if(stars >= freeGoal){
-        if(winTimer){ clearTimeout(winTimer); winTimer = null; }
-        winTimer = (window.__hwFastWin || setTimeout)(function(){
-          winTimer = null;
-          if(!dead && state === "play") showWin();
-        }, 760);
+        var freeTok = roundToken;
+        afterVoice(function(){
+          if(!dead && state === "play" && freeTok === roundToken) showWin();
+        }, 550, 3200);
       }
       return;
     }
@@ -2072,12 +2092,11 @@
 
     if(b.num >= maxN){
       updateHUD();
-      speakPopSuccess(b.num, null);
-      if(winTimer){ clearTimeout(winTimer); winTimer = null; }
-      winTimer = (window.__hwFastWin || setTimeout)(function(){
-        winTimer = null;
-        if(!dead && state === "play") showWin();
-      }, 760);
+      speakPopSuccess(b.num, null, true);
+      var finTok = roundToken;
+      afterVoice(function(){
+        if(!dead && state === "play" && finTok === roundToken) showWin();
+      }, 650, 4200);
       return;
     }
 
@@ -2116,7 +2135,8 @@
       winChips.appendChild(chip);
     }
     winStars.innerHTML = "";
-    var earnedStars = mode === "free" ? Math.max(1, Math.min(5, stars || 3)) : Math.max(1, Math.min(5, maxN >= 5 ? 5 : maxN));
+    var earnedStars = Math.max(1, stars || maxN || 3);
+    winStars.classList.toggle("many", earnedStars > 5);
     for(var i = 0; i < earnedStars; i++){
       var star = document.createElement("span");
       star.className = "lit";
@@ -2304,7 +2324,8 @@
         stars: stars,
         popped: popped.slice(),
         bubbleCount: bubbles.length,
-        winShown: !winOverlay.hidden
+        winShown: !winOverlay.hidden,
+        voicePlaying: !!(vPlaying || vQueue.length)
       };
     }
   };

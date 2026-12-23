@@ -698,6 +698,9 @@ window.__HOOT_SELF_COACH__=true;
     DEMO_STEP_MS = hwStage === 1 ? 860 : hwStage === 2 ? 740 : hwStage === 3 ? 620 : 520;
   }
   var PRAISE=["hoot-great-job","hoot-amazing","hoot-super","hoot-yay-2"];
+  if(!window.HOOT_HAVE){
+    window.HOOT_HAVE={"hoot-bnd-start":1,"hoot-bnd-jam":1,"hoot-bnd-groove":1,"hoot-bnd-win":1,"band-watch-listen":1,"say-your-turn":1,"word-drum":1,"word-xylophone":1,"word-bells":1,"word-shaker":1,"hoot-great-job":1,"hoot-amazing":1,"hoot-star":1,"hoot-super":1,"hoot-yay-2":1,"hoot-try-again":1,"hoot-win-yay":1,"hoot-welcome":1,"hoot-tap-big-btn":1};
+  }
 
   /* ================= STATE ================= */
   var mode="copy"; /* copy | jam */
@@ -765,7 +768,19 @@ window.__HOOT_SELF_COACH__=true;
   var VBASE="assets/voice/";
   var voiceEl=new Audio();
   voiceEl.preload="auto";
-  var voiceQueue=[], voicePlaying=false, audioUnlocked=false, pendingBootClip=null;
+  var voiceQueue=[], voicePlaying=false, voiceDrainCbs=[], audioUnlocked=false, pendingBootClip=null;
+  function fireDrain(){
+    if(voicePlaying || voiceQueue.length) return;
+    var list=voiceDrainCbs.splice(0, voiceDrainCbs.length);
+    for(var i=0;i<list.length;i++){ try{ list[i](); }catch(e){} }
+  }
+  function afterVoice(fn, minMs, maxMs){
+    var done=false, minDone=false, voiceDone=(!voicePlaying && !voiceQueue.length);
+    function check(){ if(done||dead) return; if(minDone && voiceDone){ done=true; fn(); } }
+    later(function(){ minDone=true; check(); }, minMs||300);
+    later(function(){ if(!done&&!dead){ done=true; fn(); } }, maxMs||5500);
+    if(!voiceDone) voiceDrainCbs.push(function(){ voiceDone=true; check(); });
+  }
 
   function resolveClip(customId, fallbackId){
     var chosen = (customId && hasHootClip(customId)) ? customId : fallbackId;
@@ -808,13 +823,15 @@ window.__HOOT_SELF_COACH__=true;
 
   function clearVoice(stopCurrent){
     voiceQueue.length=0;
+    voiceDrainCbs.length=0;
     if(stopCurrent){
       voicePlaying=false;
       try{ voiceEl.pause(); voiceEl.currentTime=0; }catch(e){}
     }
   }
   function pumpVoice(){
-    if(dead || !soundOn || hubQuiet() || voicePlaying || !voiceQueue.length) return;
+    if(dead || !soundOn || hubQuiet() || voicePlaying) return;
+    if(!voiceQueue.length){ fireDrain(); return; }
     var clip=voiceQueue.shift();
     voicePlaying=true;
     voiceEl.muted=false;
@@ -824,12 +841,12 @@ window.__HOOT_SELF_COACH__=true;
       p.catch(function(){
         voicePlaying=false;
         if(!audioUnlocked && !pendingBootClip) pendingBootClip=clip;
-        pumpVoice();
+        if(voiceQueue.length) pumpVoice(); else fireDrain();
       });
     }
   }
-  voiceEl.addEventListener("ended", function(){ voicePlaying=false; pumpVoice(); });
-  voiceEl.addEventListener("error", function(){ voicePlaying=false; pumpVoice(); });
+  voiceEl.addEventListener("ended", function(){ voicePlaying=false; if(voiceQueue.length) pumpVoice(); else fireDrain(); });
+  voiceEl.addEventListener("error", function(){ voicePlaying=false; if(voiceQueue.length) pumpVoice(); else fireDrain(); });
 
   function enqueueVoice(clip, interrupt){
     if(dead || !soundOn || !clip) return;
@@ -1024,24 +1041,26 @@ window.__HOOT_SELF_COACH__=true;
       enqueueVoice("band-watch-listen.mp3", true);
     }
 
-    var startDelay=isFirstBoot ? 1150 : 650;
-    pattern.forEach(function(p, i){
+    afterVoice(function(){
+      if(dead || mode!=="copy" || phase!=="demo") return;
+      pattern.forEach(function(p, i){
+        later(function(){
+          if(dead || mode!=="copy") return;
+          playPadAudio(p.id);
+          hitVisual(p);
+          renderTrack(i);
+        }, 180 + i*DEMO_STEP_MS);
+      });
       later(function(){
         if(dead || mode!=="copy") return;
-        playPadAudio(p.id);
-        hitVisual(p);
-        renderTrack(i);
-      }, startDelay + i*DEMO_STEP_MS);
-    });
-    later(function(){
-      if(dead || mode!=="copy") return;
-      phase="copy";
-      idleVoiceReminded=false;
-      renderTrack(-1);
-      if(hasHootClip("say-your-turn")) enqueueVoice("say-your-turn.mp3", false);
-      showPadCue(pattern[0].id, IS_RILEY);
-      armIdle();
-    }, startDelay + pattern.length*DEMO_STEP_MS + 280);
+        phase="copy";
+        idleVoiceReminded=false;
+        renderTrack(-1);
+        if(hasHootClip("say-your-turn")) enqueueVoice("say-your-turn.mp3", false);
+        showPadCue(pattern[0].id, IS_RILEY);
+        armIdle();
+      }, 180 + pattern.length*DEMO_STEP_MS + 260);
+    }, isFirstBoot ? 400 : 250, 5200);
   }
 
   function startTune(isFirstBoot){
@@ -1086,11 +1105,13 @@ window.__HOOT_SELF_COACH__=true;
       if(jamHits === Math.ceil(jamGoal / 3) || jamHits === Math.ceil(jamGoal * 2 / 3) || jamHits === jamGoal){
         addStar(1);
         spawnConfetti(24);
-        var jp=PRAISE[praiseIdx%PRAISE.length]; praiseIdx++;
-        enqueueVoice(resolveClip(null, jp), true);
+        if(jamHits < jamGoal){
+          var jp=PRAISE[praiseIdx%PRAISE.length]; praiseIdx++;
+          enqueueVoice(resolveClip(null, jp), true);
+        }
       }
       if(jamHits >= jamGoal){
-        later(function(){ if(!dead && mode==="jam") showWin(); }, 500);
+        afterVoice(function(){ if(!dead && mode==="jam") showWin(); }, 450, 3200);
       } else if(hasHootClip(p.word) && Math.random()<0.35){
         enqueueVoice(p.word+".mp3", false);
       }
@@ -1112,18 +1133,21 @@ window.__HOOT_SELF_COACH__=true;
       if(step>=pattern.length){
         phase="done";
         addStar(1);
-        var pr=PRAISE[praiseIdx%PRAISE.length]; praiseIdx++;
-        enqueueVoice(resolveClip(null, pr), true);
         spawnConfetti(28);
-        later(function(){
-          if(dead || mode!=="copy") return;
-          if(tuneIdx>=TUNE_LENS.length-1){
+        if(tuneIdx>=TUNE_LENS.length-1){
+          afterVoice(function(){
+            if(dead || mode!=="copy") return;
             showWin();
-          } else {
+          }, 550, 3200);
+        } else {
+          var pr=PRAISE[praiseIdx%PRAISE.length]; praiseIdx++;
+          enqueueVoice(resolveClip(null, pr), true);
+          afterVoice(function(){
+            if(dead || mode!=="copy") return;
             tuneIdx++;
             startTune(false);
-          }
-        }, 1250);
+          }, 950, 3800);
+        }
       } else {
         showPadCue(pattern[step].id, IS_RILEY);
         armIdle();
@@ -1241,7 +1265,8 @@ window.__HOOT_SELF_COACH__=true;
       return {
         mode:mode, phase:phase, tuneIdx:tuneIdx, patternLen:pattern.length,
         step:step, nextPadId:(pattern[step] ? pattern[step].id : null),
-        stars:stars, grooveOn:grooveOn, winShown:!winOverlay.hidden, isRiley:IS_RILEY, stage:hwStage
+        stars:stars, grooveOn:grooveOn, winShown:!winOverlay.hidden,
+        voicePlaying:!!(voicePlaying || voiceQueue.length), isRiley:IS_RILEY, stage:hwStage
       };
     }
   };
