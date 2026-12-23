@@ -591,6 +591,153 @@
   function nlist(text) {
     return (String(text).match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
   }
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b));
+    while (b) { var t = a % b; a = b; b = t; }
+    return a || 1;
+  }
+  function fmtFrac(num, den) {
+    if (den < 0) { num = -num; den = -den; }
+    var g = gcd(num, den);
+    num = num / g; den = den / g;
+    return den === 1 ? String(num) : (num + "/" + den);
+  }
+  function extractPctAndPrice(text) {
+    var pctM = /\b(\d+(?:\.\d+)?)\s*%/.exec(text);
+    if (!pctM) return null;
+    var pct = +pctM[1];
+    var rest = text.slice(0, pctM.index) + " " + text.slice(pctM.index + pctM[0].length);
+    var dollarM = /\$\s*(\d+(?:\.\d+)?)/.exec(rest);
+    if (dollarM) return { pct: pct, price: +dollarM[1] };
+    var numM = /\b(\d+(?:\.\d+)?)\b/.exec(rest);
+    if (numM) return { pct: pct, price: +numM[1] };
+    return null;
+  }
+  function parseLinearSide(expr) {
+    var s = String(expr || "").replace(/−/g, "-").replace(/\s+/g, "");
+    if (!s) return null;
+    s = s.replace(/([+-]?\d*(?:\.\d+)?)\(([^()]+)\)/g, function (_, kStr, inner) {
+      var k = (kStr === "" || kStr === "+") ? 1 : (kStr === "-" ? -1 : +kStr);
+      if (!isFinite(k)) return "BAD";
+      var innerParsed = parseLinearSide(inner);
+      if (!innerParsed) return "BAD";
+      var out = "";
+      if (innerParsed.x !== 0) out += (k * innerParsed.x >= 0 ? "+" : "") + (k * innerParsed.x) + "x";
+      if (innerParsed.c !== 0) out += (k * innerParsed.c >= 0 ? "+" : "") + (k * innerParsed.c);
+      return out || "+0";
+    });
+    if (s.indexOf("BAD") !== -1 || /[()]/.test(s)) return null;
+    var tokens = s.match(/[+-]?[^+-]+/g);
+    if (!tokens || tokens.join("") !== s) return null;
+    var coefX = 0, constant = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i];
+      var xmFrac = /^([+-]?\d*(?:\.\d+)?)x\/(\d+(?:\.\d+)?)$/i.exec(tok);
+      if (xmFrac) {
+        var numC = (xmFrac[1] === "" || xmFrac[1] === "+") ? 1 : (xmFrac[1] === "-" ? -1 : +xmFrac[1]);
+        var denC = +xmFrac[2];
+        if (!denC) return null;
+        coefX += numC / denC;
+        continue;
+      }
+      var xm = /^([+-]?\d*(?:\.\d+)?)x$/i.exec(tok);
+      if (xm) {
+        var c = (xm[1] === "" || xm[1] === "+") ? 1 : (xm[1] === "-" ? -1 : +xm[1]);
+        if (!isFinite(c)) return null;
+        coefX += c;
+        continue;
+      }
+      if (/^[+-]?\d+(?:\.\d+)?$/.test(tok)) {
+        constant += +tok;
+        continue;
+      }
+      return null;
+    }
+    return { x: coefX, c: constant };
+  }
+  function solveLinearEquation(text) {
+    var cleaned = String(text || "")
+      .replace(/−/g, "-")
+      .replace(/^\s*(?:please\s+)?(?:solve|find\s+x\s*(?:in|for)?|what\s+is\s+x\s*(?:in|for)?)\s*:?\s*/i, "")
+      .replace(/\s*(?:for\s+x)?\s*[?.!]*\s*$/i, "")
+      .trim();
+    var parts = cleaned.split("=");
+    if (parts.length !== 2) return null;
+    if (!/x/i.test(cleaned)) return null;
+    var L = parseLinearSide(parts[0]);
+    var R = parseLinearSide(parts[1]);
+    if (!L || !R) return null;
+    var coef = L.x - R.x;
+    var rhs = R.c - L.c;
+    if (Math.abs(coef) < 1e-9) return null;
+    var x = Math.round((rhs / coef) * 1000) / 1000;
+    var coefDisp = Math.round(coef * 1000) / 1000;
+    var rhsDisp = Math.round(rhs * 1000) / 1000;
+    var steps = [];
+    if (L.c !== 0 || R.x !== 0) {
+      steps.push("Collect x terms on one side and constants on the other: " + coefDisp + "x = " + rhsDisp);
+    }
+    steps.push("Divide both sides by " + coefDisp + ": x = " + rhsDisp + " ÷ " + coefDisp + " = " + x);
+    steps.push("Answer: x = " + x);
+    var kind = (L.c === 0 && R.x === 0) ? "one-step" : "two-step";
+    var title = kind === "one-step" ? "One-step equation" : "Two-step equation";
+    return done(kind, title, "7.EE.4", "m7-two-step", steps, x);
+  }
+  function evalArithExpr(rawExpr) {
+    var s = String(rawExpr || "")
+      .replace(/−/g, "-").replace(/×/g, "*").replace(/÷/g, "/")
+      .replace(/^\s*(?:what\s+is|calculate|compute|evaluate|find)\s+/i, "")
+      .replace(/[?.!\s]+$/g, "")
+      .replace(/\s+/g, "");
+    if (!s || !/^[\d.+\-*/()]+$/.test(s) || !/[+\-*/]/.test(s)) return null;
+    var pos = 0;
+    function peek() { return s[pos]; }
+    function parseExpr() {
+      var v = parseTerm();
+      if (v === null) return null;
+      while (peek() === "+" || peek() === "-") {
+        var op = s[pos++];
+        var r = parseTerm();
+        if (r === null) return null;
+        v = op === "+" ? v + r : v - r;
+      }
+      return v;
+    }
+    function parseTerm() {
+      var v = parseFactor();
+      if (v === null) return null;
+      while (peek() === "*" || peek() === "/") {
+        var op = s[pos++];
+        var r = parseFactor();
+        if (r === null) return null;
+        if (op === "/") {
+          if (r === 0) return null;
+          v = v / r;
+        } else {
+          v = v * r;
+        }
+      }
+      return v;
+    }
+    function parseFactor() {
+      if (peek() === "+") { pos++; return parseFactor(); }
+      if (peek() === "-") { pos++; var nv = parseFactor(); return nv === null ? null : -nv; }
+      if (peek() === "(") {
+        pos++;
+        var inner = parseExpr();
+        if (inner === null || peek() !== ")") return null;
+        pos++;
+        return inner;
+      }
+      var m = /^\d+(?:\.\d+)?/.exec(s.slice(pos));
+      if (!m) return null;
+      pos += m[0].length;
+      return +m[0];
+    }
+    var val = parseExpr();
+    if (val === null || pos !== s.length || !isFinite(val)) return null;
+    return { expr: s, val: Math.round(val * 1000) / 1000 };
+  }
 
   function solveHomework(raw) {
     var text = String(raw || "").trim();
@@ -600,7 +747,35 @@
     var guidedFirst = guideHomework(text, low);
     if (guidedFirst) return guidedFirst;
 
-    var m = firstMatch(/(-?\d+(?:\.\d+)?)\s*%\s*of\s*(-?\d+(?:\.\d+)?)/i, text);
+    // 1. Combined discount + tax (e.g. "20% off $50 with 8% tax")
+    if (/\b(off|discount|markdown)\b/.test(low) && /\btax\b/.test(low)) {
+      var pcts = [];
+      var pm, rePct = /\b(\d+(?:\.\d+)?)\s*%/g;
+      while ((pm = rePct.exec(text))) pcts.push({ val: +pm[1], idx: pm.index, len: pm[0].length });
+      if (pcts.length >= 2) {
+        var stripped = text.replace(/\b\d+(?:\.\d+)?\s*%/g, " ");
+        var priceM = /\$\s*(\d+(?:\.\d+)?)/.exec(stripped) || /\b(\d+(?:\.\d+)?)\b/.exec(stripped);
+        if (priceM) {
+          var orig = +priceM[1];
+          var discIdx = low.search(/\b(off|discount|markdown)\b/);
+          var taxIdx = low.search(/\btax\b/);
+          var dPct = Math.abs(pcts[0].idx - discIdx) <= Math.abs(pcts[1].idx - discIdx) ? pcts[0].val : pcts[1].val;
+          var tPct = dPct === pcts[0].val ? pcts[1].val : pcts[0].val;
+          if (taxIdx < discIdx && pcts[0].idx < taxIdx && pcts[1].idx > taxIdx) { tPct = pcts[0].val; dPct = pcts[1].val; }
+          var discAmt = r2(orig * dPct / 100), saleAmt = r2(orig - discAmt);
+          var taxAmt = r2(saleAmt * tPct / 100), finalTot = r2(saleAmt + taxAmt);
+          return done("discount-tax", "Discount then tax", "7.RP.3", "m7-tax-tip-discount",
+            ["Do the discount first. Tax is charged on the sale price.",
+              "Subtract the discount from the original price: " + money(orig) + " − " + money(discAmt) + " = " + money(saleAmt),
+              "Add the tax to the sale price: " + money(saleAmt) + " + " + money(taxAmt) + " = " + money(finalTot),
+              "Final total: " + money(finalTot)],
+            finalTot);
+        }
+      }
+    }
+
+    // 2. Percent of a number (word-boundary "of" so "off" never matches)
+    var m = firstMatch(/(-?\d+(?:\.\d+)?)\s*%\s*\bof\b\s*\$?\s*(-?\d+(?:\.\d+)?)/i, text);
     if (m) {
       var p = +m[1], n = +m[2], ans = r2(p * n / 100);
       return done("percent-of", "Percent of a number", "7.RP.3", "m7-percent-of",
@@ -608,37 +783,46 @@
         ans);
     }
 
-    m = firstMatch(/\$?\s*(\d+(?:\.\d+)?).{0,48}?(\d+(?:\.\d+)?)\s*%\s*(off|discount)/i, text)
-      || firstMatch(/(\d+(?:\.\d+)?)\s*%\s*(off|discount).{0,48}?\$?\s*(\d+(?:\.\d+)?)/i, text);
-    if (m && /off|discount/.test(low)) {
-      var price, pct;
-      if (m[3] && /off|discount/.test(m[2])) { pct = +m[1]; price = +m[3]; }
-      else { price = +m[1]; pct = +m[2]; }
-      var off = r2(price * pct / 100), sale = r2(price - off);
-      return done("discount", "Discount", "7.RP.3", "m7-tax-tip-discount",
-        [pct + "% of " + money(price) + " = " + money(off), money(price) + " − " + money(off) + " = " + money(sale), "Sale price: " + money(sale)],
-        sale);
+    // 3. Discount (explicit % token -> pct, remaining $/number -> price)
+    if (/\b(off|discount|markdown)\b/.test(low)) {
+      var dp = extractPctAndPrice(text);
+      if (dp) {
+        var off = r2(dp.price * dp.pct / 100), sale = r2(dp.price - off);
+        return done("discount", "Discount", "7.RP.3", "m7-tax-tip-discount",
+          [dp.pct + "% of " + money(dp.price) + " = " + money(off),
+            "Subtract the discount from the original price: " + money(dp.price) + " − " + money(off) + " = " + money(sale),
+            "Sale price: " + money(sale)],
+          sale);
+      }
     }
 
-    if (/tax/.test(low) && nlist(text).length >= 2) {
-      var taxNums = nlist(text);
-      var priceT = taxNums[0], pctT = taxNums[1];
-      if (/%/.test(text) && taxNums[0] <= 30 && taxNums[1] > 30) { pctT = taxNums[0]; priceT = taxNums[1]; }
-      if (!isFinite(priceT) || !isFinite(pctT)) { priceT = taxNums[0]; pctT = taxNums[1]; }
-      var tax = r2(priceT * pctT / 100), totT = r2(priceT + tax);
-      return done("tax", "Sales tax", "7.RP.3", "m7-tax-tip-discount",
-        [pctT + "% of " + money(priceT) + " = " + money(tax), money(priceT) + " + " + money(tax) + " = " + money(totT), "Total: " + money(totT)],
-        totT);
+    // 4. Sales tax (explicit % token -> pct, remaining $/number -> price)
+    if (/\btax\b/.test(low)) {
+      var tp = extractPctAndPrice(text);
+      if (tp) {
+        var tax = r2(tp.price * tp.pct / 100), totT = r2(tp.price + tax);
+        return done("tax", "Sales tax", "7.RP.3", "m7-tax-tip-discount",
+          [tp.pct + "% of " + money(tp.price) + " = " + money(tax),
+            money(tp.price) + " + " + money(tax) + " = " + money(totT),
+            "Total: " + money(totT)],
+          totT);
+      }
     }
 
-    m = firstMatch(/\$?\s*(\d+(?:\.\d+)?).{0,48}?(\d+(?:\.\d+)?)\s*%\s*tip/i, text);
-    if (m && /tip/.test(low)) {
-      var priceP = +m[1], pctP = +m[2], tip = r2(priceP * pctP / 100), totP = r2(priceP + tip);
-      return done("tip", "Tip", "7.RP.3", "m7-tax-tip-discount",
-        [pctP + "% of " + money(priceP) + " = " + money(tip), money(priceP) + " + " + money(tip) + " = " + money(totP), "Total with tip: " + money(totP)],
-        totP);
+    // 5. Tip (explicit % token -> pct, remaining $/number -> price)
+    if (/\b(tip|gratuity)\b/.test(low)) {
+      var tipP = extractPctAndPrice(text);
+      if (tipP) {
+        var tip = r2(tipP.price * tipP.pct / 100), totP = r2(tipP.price + tip);
+        return done("tip", "Tip", "7.RP.3", "m7-tax-tip-discount",
+          [tipP.pct + "% of " + money(tipP.price) + " = " + money(tip),
+            money(tipP.price) + " + " + money(tip) + " = " + money(totP),
+            "Total with tip: " + money(totP)],
+          totP);
+      }
     }
 
+    // 6. Percent change
     if (/from\s*\$?\d/.test(low) && /to\s*\$?\d/.test(low) && /percent|%|increase|decrease/.test(low)) {
       var ns = nlist(text);
       if (ns.length >= 2 && ns[0] !== 0) {
@@ -650,6 +834,25 @@
       }
     }
 
+    // 7. Multi-part trip unit rate (e.g. "120 miles in 2 hours and 180 miles in 3 hours")
+    var legs = [];
+    var legRe = /(\d+(?:\.\d+)?)\s*(?:miles|mi|km|kilometers)\s*(?:in|for)?\s*(\d+(?:\.\d+)?)\s*(?:hours|hrs|hour|hr)/gi;
+    var lm;
+    while ((lm = legRe.exec(text))) legs.push({ d: +lm[1], h: +lm[2] });
+    if (legs.length >= 2) {
+      var totD = legs.reduce(function (a, b) { return a + b.d; }, 0);
+      var totH = legs.reduce(function (a, b) { return a + b.h; }, 0);
+      if (totH > 0) {
+        var avgRate = r2(totD / totH);
+        return done("unit-rate", "Average speed (unit rate)", "7.RP.1", "m7-unit-rate",
+          ["Add the miles from both parts of the trip: " + legs.map(function (x) { return x.d; }).join(" + ") + " = " + totD,
+            "Add the hours from both parts of the trip: " + legs.map(function (x) { return x.h; }).join(" + ") + " = " + totH,
+            "Divide the total miles by the total hours: " + totD + " ÷ " + totH + " = " + avgRate + " mph"],
+          avgRate);
+      }
+    }
+
+    // 8. Single-leg unit rate
     m = firstMatch(/(-?\d+(?:\.\d+)?)\s*(miles|km|kilometers).{0,24}?(-?\d+(?:\.\d+)?)\s*(hours|hrs|hour)/i, text)
       || firstMatch(/(-?\d+(?:\.\d+)?)\s*(hours|hrs).{0,24}?(-?\d+(?:\.\d+)?)\s*(miles|km)/i, text);
     if (m || (/per hour|mph|unit rate|miles per/.test(low) && nlist(text).length >= 2)) {
@@ -665,6 +868,7 @@
       }
     }
 
+    // 9. Unit price
     m = firstMatch(/(\d+(?:\.\d+)?)\s+\w+.{0,20}?(cost|for)\s*\$?\s*(\d+(?:\.\d+)?)/i, text);
     if (m && /each|one|unit|per/.test(low)) {
       var count = +m[1], total = +m[3], each = r2(total / count);
@@ -673,31 +877,29 @@
         each);
     }
 
-    m = firstMatch(/(-?\d*)\s*x\s*([+-]\s*\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/i, text.replace(/−/g, "-"));
-    if (m) {
-      var coef = m[1] === "" || m[1] === "+" ? 1 : m[1] === "-" ? -1 : +m[1];
-      var add = +String(m[2]).replace(/\s/g, "");
-      var right = +m[3];
-      if (coef !== 0) {
-        var after = r2(right - add), x = r2(after / coef);
-        return done("two-step", "Two-step equation", "7.EE.4", "m7-two-step",
-          ["Undo the " + (add >= 0 ? "+" : "−") + " first: " + coef + "x = " + after, "Divide both sides by " + coef + ": x = " + x, "Check: " + coef + "·" + x + (add >= 0 ? " + " : " − ") + Math.abs(add) + " = " + right],
-          x);
-      }
-    }
+    // 10. Anchored linear equation solver
+    var eqRes = solveLinearEquation(text);
+    if (eqRes) return eqRes;
 
-    m = firstMatch(/(-?\d+(?:\.\d+)?)\s*x\s*=\s*(-?\d+(?:\.\d+)?)/i, text);
-    if (m && +m[1] !== 0) {
-      var x1 = r2(+m[2] / +m[1]);
-      return done("one-step", "One-step equation", "7.EE.4", "m7-two-step",
-        ["Divide both sides by " + m[1], "x = " + m[2] + " ÷ " + m[1] + " = " + x1, "Answer: x = " + x1],
-        x1);
+    // 11. Geometry: Rectangle & Triangle area BEFORE circle (Circle requires circle|circumference|radius|diameter, NEVER bare "area")
+    if (/\brectangle\b/.test(low) && /\barea\b/.test(low) && nlist(text).length >= 2) {
+      var rNums = nlist(text);
+      var rArea = r2(rNums[0] * rNums[1]);
+      return done("rectangle-area", "Rectangle area", "7.G.6", "m7-prism-volume",
+        ["Area of a rectangle = length × width", rNums[0] + " × " + rNums[1] + " = " + rArea, "Answer: " + rArea + " square units"],
+        rArea);
     }
-
-    if (/circle|circumference|area|radius|diameter/.test(low) && nlist(text).length) {
+    if (/\btriangle\b/.test(low) && /\barea\b/.test(low) && nlist(text).length >= 2) {
+      var tNums = nlist(text);
+      var tArea = r2(0.5 * tNums[0] * tNums[1]);
+      return done("triangle-area", "Triangle area", "7.G.6", "m7-prism-volume",
+        ["Area of a triangle = ½ × base × height", "0.5 × " + tNums[0] + " × " + tNums[1] + " = " + tArea, "Answer: " + tArea + " square units"],
+        tArea);
+    }
+    if (/\b(circle|circumference|radius|diameter)\b/.test(low) && nlist(text).length) {
       var given = nlist(text)[0];
       var radius = /diameter/.test(low) ? given / 2 : given;
-      var wantArea = /area/.test(low) && !/circumference/.test(low);
+      var wantArea = /\barea\b/.test(low) && !/circumference/.test(low);
       var val = wantArea ? r1(3.14 * radius * radius) : r1(2 * 3.14 * radius);
       var stepsC = [];
       if (/diameter/.test(low)) stepsC.push("Radius = diameter ÷ 2 = " + given + " ÷ 2 = " + radius);
@@ -707,6 +909,7 @@
       return done("circle", wantArea ? "Circle area" : "Circumference", "7.G.4", "m7-circles", stepsC, val);
     }
 
+    // 12. Scale drawing
     m = firstMatch(/1\s*cm\s*=\s*(\d+(?:\.\d+)?)\s*km.{0,40}?(\d+(?:\.\d+)?)\s*cm/i, text);
     if (m) {
       var real = r2(+m[2] * +m[1]);
@@ -715,6 +918,7 @@
         real);
     }
 
+    // 13. Angle pairs
     m = firstMatch(/(complementary|supplementary|vertical).{0,40}?(\d+(?:\.\d+)?)/i, text);
     if (m) {
       var ang = +m[2], kind = m[1].toLowerCase();
@@ -726,19 +930,44 @@
         other);
     }
 
-    m = firstMatch(/(-?\d+(?:\.\d+)?)\s*([+\-−×x*÷/])\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?/, text.replace(/−/g, "-"));
-    if (m && !/x/.test(low.replace(/×/g, ""))) {
-      var A = +m[1], B = +m[3], op = m[2], V;
-      if (op === "+") V = A + B;
-      else if (op === "-" ) V = A - B;
-      else if (op === "×" || op === "x" || op === "*") V = A * B;
-      else if (B !== 0) V = A / B;
-      if (V != null && isFinite(V)) {
-        V = Math.round(V * 1000) / 1000;
-        return done("integer", "Integer or decimal operation", "7.NS.1", "m7-int-add",
-          ["Compute " + A + " " + op + " " + B, "Watch the signs.", "Answer: " + V],
-          V);
+    // 14. Fraction operations (anchored so trailing terms are never silently dropped)
+    var fracCleaned = text.replace(/−/g, "-")
+      .replace(/^\s*(?:what\s+is|calculate|compute|evaluate|simplify|find)\s+/i, "")
+      .replace(/[?.!\s]+$/g, "");
+    var fm = /^(-?\d+)\s*\/\s*(\d+)\s*([+\-*×x÷/])\s*(-?\d+)\s*\/\s*(\d+)$/i.exec(fracCleaned);
+    if (fm) {
+      var n1 = +fm[1], d1 = +fm[2], fop = fm[3], n2 = +fm[4], d2 = +fm[5];
+      if (d1 !== 0 && d2 !== 0) {
+        var rNum, rDen, step1;
+        if (fop === "+" || fop === "-") {
+          var cd = (d1 * d2) / gcd(d1, d2);
+          var a1 = n1 * (cd / d1), a2 = n2 * (cd / d2);
+          rNum = fop === "+" ? a1 + a2 : a1 - a2;
+          rDen = cd;
+          step1 = "Common denominator is " + cd + ": " + a1 + "/" + cd + " " + fop + " " + a2 + "/" + cd + " = " + rNum + "/" + cd;
+        } else if (fop === "*" || fop === "×" || fop === "x" || fop === "X") {
+          rNum = n1 * n2; rDen = d1 * d2;
+          step1 = "Multiply across: (" + n1 + " × " + n2 + ") / (" + d1 + " × " + d2 + ") = " + rNum + "/" + rDen;
+        } else if (n2 !== 0) {
+          rNum = n1 * d2; rDen = d1 * n2;
+          step1 = "Keep, change, flip: " + n1 + "/" + d1 + " × " + d2 + "/" + n2 + " = " + rNum + "/" + rDen;
+        }
+        if (rNum != null && rDen) {
+          var red = fmtFrac(rNum, rDen);
+          var dec = Math.round((rNum / rDen) * 1000) / 1000;
+          return done("fraction", "Fraction operation", "7.NS.1", "m7-rationals",
+            [step1, "Simplify: " + red + " (decimal: " + dec + ")", "Answer: " + red + " (" + dec + ")"],
+            dec);
+        }
       }
+    }
+
+    // 15. Anchored arithmetic expression (safe recursive-descent PEMDAS, never drops trailing terms)
+    var arith = evalArithExpr(text);
+    if (arith) {
+      return done("integer", "Integer or decimal operation", "7.NS.1", "m7-int-add",
+        ["Compute " + arith.expr, "Follow order of operations and watch the signs.", "Answer: " + arith.val],
+        arith.val);
     }
 
     var guided = guideHomework(text, low);
@@ -776,6 +1005,19 @@
     };
   }
 
+  /* Muse Studio Voice Pack 2026-12-23: exact Lily voice clip map for Homework hints, steps, check & review */
+  var PC_HW_LINE_CLIP = {"type your homework question your tutor will give you a hint first then walk through the steps with you math reading science and history all belong here":"pc-hw-intro.mp3","here is the problem one step at a time check each step before you move on":"pc-hw-solved.mp3","i matched this to a lesson open that lesson and i will teach it then check what you understood":"pc-hw-topic.mp3","type the question including the numbers or the sentence your tutor will help you work it out step by step":"pc-hw-limit.mp3","check yourself try one short question before the worked example a miss just means we look again":"pc-check.mp3","these are the topics that were hard let s review them so they stick":"pc-struggle.mp3","miss a quiz question or bring a homework problem and your tutor will remember it here":"pc-review-empty.mp3","your tutor remembers topics that were hard so you can come back to them":"pc-review-hard.mp3","read what the question asks you to find before you calculate":"pc-hw-hint-read.mp3","write the first step":"pc-hw-hint-first.mp3","check the answer by working backward":"pc-hw-hint-back.mp3","do the discount first tax is charged on the sale price not the original price":"pc-hw-discount-first.mp3","add the miles first then add the hours":"pc-hw-miles-first.mp3","a unit rate is total miles divided by total hours":"pc-hw-unit-hours.mp3","do not average the two speeds unless the times are equal":"pc-hw-no-average.mp3","say what the question is asking before you choose an answer":"pc-hw-line-01.mp3","open the matching lesson if you want the full explanation":"pc-hw-line-02.mp3","write the numbers and what you need to find":"pc-hw-line-03.mp3","if it is a reading question paste the sentence with the hard word":"pc-hw-line-04.mp3","if it is science or history name the topic such as cells or the constitution":"pc-hw-line-05.mp3","cover the hard word and read the rest of the sentence":"pc-hw-line-06.mp3","they ate every crumb so how did they feel":"pc-hw-line-07.mp3","the clue is the result they ate everything":"pc-hw-line-08.mp3","a detail covers one sentence the central idea covers the whole passage":"pc-hw-line-09.mp3","ask what is this mostly about and why does it matter":"pc-hw-line-10.mp3","cross out choices that are true but too small":"pc-hw-line-11.mp3","think of the cell as a factory who holds the instructions":"pc-hw-line-12.mp3","dna is the cell s instructions":"pc-hw-line-13.mp3","the nucleus holds dna and controls the cell":"pc-hw-line-14.mp3","photosynthesis builds sugar respiration releases energy from sugar":"pc-hw-line-15.mp3","plants need light water and carbon dioxide":"pc-hw-line-16.mp3","the products are sugar and oxygen":"pc-hw-line-17.mp3","the dutch colony was new netherland":"pc-hw-line-18.mp3","its capital was on manhattan":"pc-hw-line-19.mp3","the english renamed it new york in 1664":"pc-hw-line-20.mp3","the three sisters were crops grown together":"pc-hw-line-21.mp3","they were corn beans and squash":"pc-hw-line-22.mp3","haudenosaunee families lived in longhouses":"pc-hw-line-23.mp3","britain taxed the colonies after the french and indian war":"pc-hw-line-24.mp3","colonists had no representatives in parliament":"pc-hw-line-25.mp3","the stamp act taxed printed paper":"pc-hw-line-26.mp3","find the discount amount then subtract it from the original price":"pc-hw-line-30.mp3","then find the tax on the sale price and add it":"pc-hw-line-31.mp3","paste or type the homework problem including the numbers":"pc-hw-line-37.mp3","read the question once and underline what it asks you to find":"pc-hw-line-38.mp3","try your answer then check it against the lesson idea i will not skip the thinking for you":"pc-hw-line-39.mp3","i can walk you through grade 7 math including word problems with more than one step":"pc-hw-line-40.mp3","i can also guide reading science and history questions with hints then the steps":"pc-hw-line-41.mp3","type the question and i will help you work through it step by step":"pc-hw-line-42.mp3","find the clue words around famished":"pc-hw-line-43.mp3","they ate every crumb after a long trek":"pc-hw-line-44.mp3","famished means extremely hungry":"pc-hw-line-45.mp3","read the whole passage not just the first sentence":"pc-hw-line-46.mp3","name what every part supports":"pc-hw-line-47.mp3","choose the idea the details prove not one detail":"pc-hw-line-48.mp3","name the job in the question":"pc-hw-line-49.mp3","match that job to one organelle":"pc-hw-line-50.mp3","the nucleus holds the cell s dna":"pc-hw-line-51.mp3","decide whether the question is about making food or using food":"pc-hw-line-52.mp3","photosynthesis happens in chloroplasts":"pc-hw-line-53.mp3","plants take in carbon dioxide and water and make sugar and oxygen":"pc-hw-line-54.mp3","name the country that first built the colony":"pc-hw-line-55.mp3","the dutch capital on manhattan was new amsterdam":"pc-hw-line-56.mp3","new amsterdam later became new york city":"pc-hw-line-57.mp3","connect the clue to the people or the crop":"pc-hw-line-58.mp3","corn beans and squash were planted together":"pc-hw-line-59.mp3","those three crops are the three sisters":"pc-hw-line-60.mp3","put the cause first war debt led to new taxes":"pc-hw-line-61.mp3","colonists protested taxation without representation":"pc-hw-line-62.mp3","the stamp act of 1765 taxed printed paper":"pc-hw-line-63.mp3","what clue in the sentence tells you the meaning":"pc-hw-line-69.mp3","does every sentence support your choice":"pc-hw-line-70.mp3","which organelle holds dna":"pc-hw-line-71.mp3","what does photosynthesis produce":"pc-hw-line-72.mp3","what was new york city called under the dutch":"pc-hw-line-73.mp3","what were the three sisters":"pc-hw-line-74.mp3","what did the stamp act tax":"pc-hw-line-75.mp3","subtract the discount from the original price that gives the sale price":"pc-hw-discount-sale.mp3","add the tax to the sale price that gives the total":"pc-hw-discount-total.mp3","add the miles from both parts of the trip":"pc-hw-trip-miles.mp3","add the hours from both parts of the trip":"pc-hw-trip-hours.mp3","divide the total miles by the total hours that gives the unit rate":"pc-hw-trip-rate.mp3"};
+  function normHwClipKey(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+  function clipForHwLine(text, fallback) {
+    var k = normHwClipKey(text);
+    if (PC_HW_LINE_CLIP[k]) return PC_HW_LINE_CLIP[k];
+    var keys = Object.keys(PC_HW_LINE_CLIP);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].length >= 18 && k.indexOf(keys[i]) === 0) return PC_HW_LINE_CLIP[keys[i]];
+    }
+    return fallback || "";
+  }
+
   function guideHomework(text, low) {
     var bank = [
       { re: /famished|extremely hungry|long trek/, title: "Context clues", std: "7L4a", lessonId: "e7-context", hints: ["Cover the hard word and read the rest of the sentence.", "They ate every crumb, so how did they feel?", "The clue is the result: they ate everything."], steps: ["Find the clue words around famished.", "They ate every crumb after a long trek.", "Famished means extremely hungry."], check: "What clue in the sentence tells you the meaning?" },
@@ -790,16 +1032,6 @@
       if (bank[i].re.test(low)) {
         return { ok: true, kind: "guided", title: bank[i].title, std: bank[i].std, lessonId: bank[i].lessonId, hints: bank[i].hints, steps: bank[i].steps, check: bank[i].check, limit: "" };
       }
-    }
-    if (/off|discount/.test(low) && /tax/.test(low) && nlist(text).length >= 3) {
-      var nums = nlist(text);
-      var price = nums[0], offPct = nums[1], taxPct = nums[2];
-      if (price < offPct) { price = nums[2]; offPct = nums[0]; taxPct = nums[1]; }
-      var off = r2(price * offPct / 100), sale = r2(price - off), tax = r2(sale * taxPct / 100), total = r2(sale + tax);
-      return { ok: true, kind: "multistep", title: "Discount, then tax", std: "7.RP.3", lessonId: "m7-tax-tip-discount", ans: total,
-        hints: ["Do the discount first. Tax is charged on the sale price, not the original price.", "Find the discount amount, then subtract it from the original price.", "Then find the tax on the sale price and add it."],
-        steps: ["The discount is " + offPct + " percent of " + money(price) + ", which is " + money(off) + ".", "Subtract the discount from the original price. The sale price is " + money(sale) + ".", "The tax is " + taxPct + " percent of " + money(sale) + ", which is " + money(tax) + ".", "Add the tax to the sale price. The total is " + money(total) + "."],
-        limit: "" };
     }
     if (/whole trip|both parts|altogether/.test(low) && /mile/.test(low) && nlist(text).length >= 4) {
       var n = nlist(text);
@@ -885,7 +1117,7 @@
       "<h3>" + esc(result.title) + (result.std ? ' <small>' + esc(result.std) + "</small>" : "") + "</h3>" +
       (hints ? '<div class="tc-hw-hints">' + hints + '<button type="button" class="ll-btn sm" data-hw-hint="1">Another hint</button></div>' : "") +
       '<details class="tc-hw-steps"><summary>Show the steps</summary><ol>' + steps + "</ol></details>" +
-      (result.check ? '<p class="tc-hw-check"><b>Check yourself.</b> ' + esc(result.check) + "</p>" : "") +
+      (result.check ? '<p class="tc-hw-check"><b>Check yourself.</b> ' + esc(result.check) + ' <button type="button" class="ll-btn sm" data-hw-hear="' + esc(clipForHwLine(result.check, 'pc-check.mp3')) + '" data-hw-fb="std-heres-how.mp3">Hear check</button></p>' : "") +
       '<div class="tc-hw-acts">' +
       '<button type="button" class="ll-btn" data-hw-hear="' + hear + '" data-hw-fb="' + hearFb + '">Hear your tutor</button>' +
       (result.lessonId ? '<button type="button" class="ll-btn pri" data-hw-lesson="' + esc(result.lessonId) + '">Open the matching lesson</button>' : "") +
@@ -896,7 +1128,7 @@
     var items = getStruggles();
     var vaultN = window.HootStudy && window.HootStudy.getVault ? window.HootStudy.getVault().length : 0;
     if (!items.length && !vaultN) {
-      return '<section class="ll-card tc-struggle"><p class="tc-kicker">Review</p><h2>Nothing waiting for review</h2><p class="hoot-line">Miss a quiz question or bring a homework problem, and your tutor will remember it here.</p></section>';
+      return '<section class="ll-card tc-struggle"><p class="tc-kicker">Review</p><h2>Nothing waiting for review</h2><p class="hoot-line">Miss a quiz question or bring a homework problem, and your tutor will remember it here.</p><button type="button" class="ll-btn" data-hw-hear="pc-review-empty.mp3" data-hw-fb="kidc-reteach.mp3">Hear your tutor</button></section>';
     }
     var rows = items.slice(0, 4).map(function (x) {
       return '<li><b>' + esc(x.title) + "</b><small>" + esc(x.std || "") + (x.count > 1 ? " · missed " + x.count + " times" : "") + "</small>" +
@@ -906,7 +1138,8 @@
       '<p class="hoot-line">Your tutor remembers topics that were hard, so you can come back to them.</p>' +
       (vaultN ? '<p><button type="button" class="ll-btn pri" data-teen-act="vault">Open Mistake Vault (' + vaultN + ")</button></p>" : "") +
       (rows ? "<ul class=\"tc-struggle-list\">" + rows + "</ul>" : "") +
-      '<button type="button" class="ll-btn" data-hw-hear="pc-review-hard.mp3">Hear your tutor</button></section>';
+      '<button type="button" class="ll-btn" data-hw-hear="pc-review-hard.mp3">Hear your tutor</button> ' +
+      '<button type="button" class="ll-btn" data-hw-hear="pc-struggle.mp3" data-hw-fb="kidc-reteach.mp3">Review tips</button></section>';
   }
 
   function progressHtml(paths, lessonDone, lessonsFor) {
@@ -946,7 +1179,12 @@
     if (hintBtn) {
       var box = hintBtn.closest(".tc-hw-hints");
       var hidden = box ? box.querySelector(".tc-hw-hint[hidden]") : null;
-      if (hidden) hidden.hidden = false;
+      if (hidden) {
+        hidden.hidden = false;
+        var hText = hidden.textContent.replace(/^Hint\s*\d+\.\s*/i, "").trim();
+        var hClip = clipForHwLine(hText, Number(hidden.getAttribute("data-hint-i")) >= 2 ? "pc-hw-hint-back.mp3" : "pc-hw-hint-first.mp3");
+        if (hClip) playClip(hClip, "std-heres-how.mp3");
+      }
       if (box && !box.querySelector(".tc-hw-hint[hidden]")) hintBtn.hidden = true;
       playTransitionChime("hint");
       return;
@@ -954,6 +1192,15 @@
     var stepSum = e.target && e.target.closest ? e.target.closest(".tc-hw-steps summary") : null;
     if (stepSum) {
       playTransitionChime("step");
+      var det = stepSum.closest("details");
+      if (det && !det.open) {
+        var firstLi = det.querySelector("ol li");
+        if (firstLi) {
+          var sText = firstLi.textContent.replace(/^Step\s*\d+\.\s*/i, "").trim();
+          var sClip = clipForHwLine(sText, "");
+          if (sClip) playClip(sClip, "std-heres-how.mp3");
+        }
+      }
       return;
     }
     var hear = e.target && e.target.closest ? e.target.closest("[data-hw-hear]") : null;

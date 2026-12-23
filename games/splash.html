@@ -3,7 +3,7 @@
 <head>
 <base href="../">
 <script>window.__HOOT_GAME_KEY__="splash";window.__HOOT_SELF_COACH__=true;</script>
-<script src="js/hoot-game-head.js?v=llprev3e161"></script>
+<script src="js/hoot-game-head.js?v=llprev3e172"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>⛈️</text></svg>" />
@@ -851,7 +851,7 @@
     { id: "kite2", sp: "kite2", label: "Blue Kite!", x: "80%", y: "24%", clip: "word-kite", need: function(){ return levels.wind >= 0.55; } },
     { id: "butterfly", sp: "butterfly", label: "Butterfly!", x: "60%", y: "24%", clip: "word-butterfly", need: function(){ return levels.sun >= 0.55 || levels.wind >= 0.75; } }
   ];
-  var actorEls = {};
+  var actorEls = {}, actorVoiceLast = {}, lastActorVoiceAt = 0;
   ACTORS_DEF.forEach(function(a, i){
     var b = document.createElement("button");
     b.type = "button";
@@ -874,7 +874,12 @@
       } else {
         sfxNotes([523, 659, 784, 1046]);
       }
-      playVoice([a.clip, nextPraise()], false);
+      var nowMs = Date.now();
+      if(nowMs - (actorVoiceLast[a.clip] || 0) >= 15000 && nowMs - lastActorVoiceAt >= 1800){
+        actorVoiceLast[a.clip] = nowMs;
+        lastActorVoiceAt = nowMs;
+        playVoice([a.clip, nextPraise()], false);
+      }
       if(!cueMode) awardStar();
     };
     b.addEventListener("pointerdown", hit);

@@ -2949,7 +2949,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
   function playRead(title) {
     var a = document.querySelector("audio, #dock-audio");
     var clips = document.body.classList.contains("ll-teen")
-      ? ["assets/voice/tut-owl-hello.mp3"]
+      ? ["assets/voice/pc-greet.mp3"]
       : ["assets/voice/hoot-welcome.mp3", "assets/voice/owl-hello.mp3"];
     var audio = $("#ll-read-audio");
     if (!audio) {
