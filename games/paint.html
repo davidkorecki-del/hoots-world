@@ -11,6 +11,8 @@ window.__HOOT_SELF_COACH__=true;
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" href="assets/icon-192.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 <title>Finger Paint Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -84,7 +86,7 @@ window.__HOOT_SELF_COACH__=true;
   /* ================= TOP STUDIO BAR (>=64px EVERYWHERE) ================= */
   #topbar{
     position:relative;
-    z-index:10;
+    z-index:40;
     display:flex;
     flex-wrap:wrap;
     align-items:center;
@@ -121,7 +123,16 @@ window.__HOOT_SELF_COACH__=true;
     flex:0 0 auto;
   }
   .studio-btn:active{ transform:translateY(3px) scale(.94); }
-  .studio-btn:disabled{ opacity:.4; pointer-events:none; }
+  .studio-btn:disabled{ opacity:1; pointer-events:none; filter:none; background:#fff7e8; color:#1b2c47; }
+  .tool-btn{ flex-direction:column; gap:0; }
+  .tool-lbl{ font-size:11px; line-height:1; font-weight:700; }
+  #paintPrompt{
+    position:absolute; left:10px; top:10px; transform:none;
+    z-index:4; pointer-events:none; background:rgba(255,253,246,.94);
+    border:3px solid #1b2c47; border-radius:16px; padding:4px 12px;
+    font-weight:700; font-size:22px; color:#1b2c47;
+    line-height:1.1; white-space:nowrap;
+  }
   .studio-btn.round{ width:64px; padding:0; border-radius:50%; }
   .studio-btn.mode-btn.on{
     background:linear-gradient(180deg,#ffe678,#ffc93c);
@@ -160,21 +171,20 @@ window.__HOOT_SELF_COACH__=true;
     position:relative;
     z-index:9;
     display:none;
+    flex-wrap:wrap;
     align-items:center;
     justify-content:center;
-    gap:8px;
-    padding:2px 10px 6px;
-    overflow-x:auto;
-    scrollbar-width:none;
+    gap:6px;
+    padding:2px 8px 6px;
+    overflow:visible;
     flex:0 0 auto;
   }
-  #subStrip::-webkit-scrollbar{ display:none; }
   #subStrip.show{ display:flex; }
   .sub-pill{
     min-width:64px;
     min-height:64px;
     height:64px;
-    padding:4px 12px;
+    padding:4px 10px;
     border-radius:18px;
     border:3.5px solid #fff;
     background:rgba(255,253,246,.95);
@@ -299,11 +309,13 @@ window.__HOOT_SELF_COACH__=true;
   @keyframes hootBob{ from{transform:translateY(0)} to{transform:translateY(-5px)} }
   #hootBuddy svg{ width:100%; height:100%; display:block; overflow:visible; }
 
-  /* Floating Paper Theme + Gallery mini pills inside top-right corner of easel (>=64px) */
+  /* Floating Paper Theme + Gallery mini pills tucked cleanly at bottom-left easel corner */
   #easelCorner{
     position:absolute;
-    top:10px;
-    right:10px;
+    bottom:10px;
+    left:10px;
+    top:auto;
+    right:auto;
     z-index:6;
     display:flex;
     gap:8px;
@@ -341,9 +353,11 @@ window.__HOOT_SELF_COACH__=true;
   }
   #potsRow{
     display:flex;
+    flex-wrap:wrap;
     align-items:center;
-    gap:10px;
-    overflow-x:auto;
+    justify-content:center;
+    gap:8px;
+    overflow:visible;
     padding:4px 4px 6px;
     scrollbar-width:none;
   }
@@ -388,9 +402,11 @@ window.__HOOT_SELF_COACH__=true;
 
   #toolsRow{
     display:flex;
+    flex-wrap:wrap;
     align-items:center;
+    justify-content:center;
     gap:8px;
-    overflow-x:auto;
+    overflow:visible;
     padding:2px 2px 4px;
     scrollbar-width:none;
   }
@@ -517,8 +533,14 @@ window.__HOOT_SELF_COACH__=true;
     justify-content:center;
     gap:6px;
   }
-  .saved-btn.dl{ background:linear-gradient(180deg,#38bdf8,#0284c7); color:#fff; box-shadow:0 5px 0 #075985; }
-  .saved-btn.ok{ background:linear-gradient(180deg,#6ce078,#40b84f); color:#fff; box-shadow:0 5px 0 #268432; }
+  .saved-btn.dl{ background:linear-gradient(180deg,#0284c7,#0369a1); color:#fff; box-shadow:0 5px 0 #075985; }
+  .saved-btn.ok{ background:linear-gradient(180deg,#16a34a,#15803d); color:#fff; box-shadow:0 5px 0 #14532d; }
+  #closeGalleryBtn, #galleryDoneBtn{
+    min-width:168px; min-height:68px; margin:6px; border-radius:999px;
+    border:4px solid #1b2c47; font-family:inherit; font-weight:700; font-size:22px; cursor:pointer;
+  }
+  #closeGalleryBtn{ background:linear-gradient(180deg,#16a34a,#15803d); color:#fff; box-shadow:0 5px 0 #14532d; }
+  #galleryDoneBtn{ background:linear-gradient(180deg,#ffe678,#ffc93c); color:#1b2c47; }
   #galleryGrid{
     display:grid;
     grid-template-columns:repeat(auto-fill, minmax(132px,1fr));
@@ -555,14 +577,14 @@ window.__HOOT_SELF_COACH__=true;
     min-width:128px;
     min-height:64px;
     border-radius:999px;
-    border:4px solid #fff;
-    background:var(--leaf);
+    border:4px solid #1b2c47;
+    background:linear-gradient(180deg,#16a34a,#15803d);
     color:#fff;
     font-family:"Fredoka",sans-serif;
     font-size:24px;
     font-weight:700;
     cursor:pointer;
-    box-shadow:0 5px 0 #268432;
+    box-shadow:0 5px 0 #14532d;
   }
 
   /* ================= LANDSCAPE IPAD / DESKTOP FULL-HEIGHT SIDEBAR (>=64px TARGETS, ZERO SCROLL!) ================= */
@@ -655,32 +677,49 @@ window.__HOOT_SELF_COACH__=true;
 
   /* Medium-short landscape screens (520px..660px tall) */
   @media (orientation:landscape) and (min-width:640px) and (max-height:660px){
-    #stage{ grid-template-columns:240px minmax(0, 1fr); row-gap:4px; }
+    #stage{ grid-template-columns:248px minmax(0, 1fr); row-gap:4px; }
     #palette{ padding:7px 8px; gap:6px; }
     #potsRow{ gap:6px; padding:2px; }
-    .pot{ width:56px; height:56px; min-width:56px; min-height:56px; border-width:3px; }
+    .pot{ width:64px; height:64px; min-width:64px; min-height:64px; }
     #toolsRow{ gap:6px; padding-top:6px; }
-    .tool-btn{ min-width:56px; min-height:56px; height:56px; font-size:24px; border-radius:14px; border-width:3px; }
-    .sz-btn{ width:52px; height:52px; min-width:52px; min-height:52px; }
+    .tool-btn{ min-width:64px; min-height:64px; height:64px; font-size:24px; border-radius:14px; }
+    .sz-btn{ width:64px; height:64px; min-width:64px; min-height:64px; }
   }
 
-  /* Compact phone landscape (e.g. iPhone 844x390) */
-  @media (orientation:landscape) and (min-width:640px) and (max-height:519px){
-    #stage{ grid-template-columns:236px minmax(0, 1fr); padding:5px 8px; column-gap:8px; row-gap:4px; }
-    #palette{ padding:6px; gap:5px; border-width:3px; border-radius:18px; }
-    #potsRow{ grid-template-columns:repeat(4, 1fr); gap:5px; padding:1px; }
-    .pot{ width:46px; height:46px; min-width:46px; min-height:46px; border-width:3px; box-shadow:0 3px 0 rgba(27,44,71,.22), 0 0 0 2px rgba(27,44,71,.28), inset 0 -5px 8px rgba(0,0,0,.2); }
-    .pot.on{ transform:scale(1.08); box-shadow:0 0 0 3px var(--ink), 0 0 0 6px var(--sun); }
-    #toolsRow{ grid-template-columns:repeat(3, 1fr); gap:5px; padding-top:5px; }
-    .tool-btn{ min-width:48px; min-height:46px; height:46px; font-size:20px; border-radius:12px; border-width:2.5px; box-shadow:0 3px 0 rgba(27,44,71,.22); }
-    #sizeGroup{ padding:2px 4px; gap:4px; }
-    .sz-btn{ width:42px; height:42px; min-width:42px; min-height:42px; }
-    .studio-btn{ min-width:54px; min-height:54px; height:54px; font-size:22px; border-radius:14px; border-width:3px; }
-    .studio-btn.round{ width:54px; }
-    #starBank{ min-height:54px; font-size:18px; }
-    .sub-pill{ min-width:54px; min-height:50px; height:50px; font-size:22px; border-radius:12px; }
-    #easelFrame{ padding:6px; border-radius:18px; }
-    #hootBuddy{ width:56px; height:56px; min-width:56px; min-height:56px; right:6px; bottom:6px; }
+  /* Compact phone landscape: canvas takes most of the screen, tools sit in a side dock */
+  @media (orientation:landscape) and (max-height:519px){
+    #stage{
+      display:grid;
+      grid-template-columns:minmax(0, 1fr) 348px;
+      grid-template-rows:auto auto minmax(0, 1fr);
+      padding:2px 4px 2px;
+      column-gap:6px;
+    }
+    #topbar{ grid-column:1; grid-row:1; padding:2px 4px; gap:4px; }
+    #subStrip{ grid-column:1; grid-row:2; padding:0 4px 2px; }
+    #workspace{ display:contents; }
+    #easelFrame{ grid-column:1; grid-row:3; min-height:0; height:100%; padding:4px; border-radius:16px; }
+    #palette{
+      grid-column:2; grid-row:1 / 4;
+      width:348px; height:100%; max-height:100%;
+      overflow:hidden; flex:0 0 348px;
+      padding:3px; gap:3px; border-radius:16px;
+      justify-content:flex-start;
+    }
+    #potsRow, #toolsRow{
+      display:grid; grid-template-columns:repeat(5, 64px); justify-content:center;
+      overflow:visible; gap:2px; padding:0;
+    }
+    .pot, .tool-btn, .sz-btn,
+    body.stage-1 .pot, body.stage-1 .tool-btn, body.stage-1 .sz-btn{
+      width:64px; height:64px; min-width:64px; min-height:64px;
+    }
+    #sizeGroup{ display:none; }
+    .pot.on{ transform:none; }
+    #buntingSvg{ display:none; }
+    #starBank{ display:inline-flex; min-height:64px; padding:0 8px; }
+    .studio-btn{ min-width:64px; height:64px; }
+    .sz-btn.on, .tool-btn.on, .pot.on{ transform:none; }
   }
 
   /* Compact Phone Portrait (390x844: ALL TARGETS >=64px, ZERO OVERLAP!) */
@@ -690,7 +729,9 @@ window.__HOOT_SELF_COACH__=true;
       padding:max(8px, env(safe-area-inset-top)) 8px 4px 8px;
       justify-content:space-between;
     }
-    .bar-group{ gap:6px; }
+    .bar-group{ gap:4px; flex-wrap:wrap; max-width:100%; }
+    #topbar{ overflow:visible; gap:4px; padding-left:6px; padding-right:6px; }
+    #starBank{ min-width:64px; padding:0 6px; }
     .studio-btn{
       min-width:64px;
       min-height:64px;
@@ -701,18 +742,128 @@ window.__HOOT_SELF_COACH__=true;
       border-width:3.5px;
     }
     .studio-btn.round{ width:64px; }
-    #starBank{ display:none; }
+    #starBank{ display:inline-flex; min-height:64px; padding:0 10px; }
     #easelFrame{ padding:7px; border-radius:20px; }
-    #palette{ padding:7px 8px; gap:6px; border-radius:20px; }
+    #palette{ padding:6px 8px; gap:4px; border-radius:20px; max-height:none; overflow:visible; flex:0 0 auto; }
+    #workspace{ flex:1 1 auto; min-height:280px; }
+    #easelFrame{ min-height:280px; }
     .pot{ width:64px; height:64px; min-width:64px; min-height:64px; }
     .tool-btn{ min-width:64px; min-height:64px; height:64px; font-size:26px; border-radius:16px; }
     .sz-btn{ width:64px; height:64px; min-width:64px; min-height:64px; }
+    #potsRow, #toolsRow{ flex-wrap:wrap; overflow:visible; justify-content:center; }
+    #subStrip{
+      padding:2px 4px 4px;
+      gap:4px;
+    }
+    .sub-pill{
+      min-width:64px; width:64px; min-height:64px; height:64px; padding:0; font-size:26px;
+    }
+    #buntingSvg{ display:none; }
+    #workspace{ flex:1 1 auto; min-height:0; padding:2px 0 4px; gap:4px; }
+    #easelFrame{ flex:1 1 auto; min-height:0; padding:5px; margin:0 2px; }
+    #palette{ gap:3px; padding:3px 0; border-width:2px 0; border-radius:16px 16px 0 0; width:100%; }
+    #potsRow{
+      display:grid; grid-template-columns:repeat(6, 64px);
+      justify-content:center; gap:2px 0px; padding:0;
+    }
+    #toolsRow{ flex-wrap:wrap; justify-content:center; gap:4px; }
+    .pot, body.stage-1 .pot{
+      width:64px; height:64px; min-width:64px; min-height:64px; border-width:3px;
+    }
+    .pot.on{ transform:none; }
+    .tool-btn, body.stage-1 .tool-btn{
+      width:64px; height:64px; min-width:64px; min-height:64px;
+    }
+    #sizeGroup{ display:none; }
+    #paintDoneBtn{ min-width:64px; padding:0 8px; }
+    #paintPrompt{ left:8px; top:8px; right:auto; transform:none; max-width:none; font-size:20px; }
+    #easelCorner{ top:auto; bottom:8px; left:8px; right:auto; }
     #hootBuddy{ width:64px; height:64px; min-width:64px; min-height:64px; right:8px; bottom:8px; }
     .corner-pill{ width:64px; height:64px; min-width:64px; min-height:64px; font-size:26px; }
   }
+  #tapGate{
+    position:fixed; inset:0; z-index:90;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(88,52,18,.36); padding:18px;
+  }
+  #tapGate[hidden]{ display:none !important; }
+  #tapGateBtn{
+    min-width:min(86vw, 440px); min-height:128px;
+    border-radius:40px; border:6px solid #4a2810;
+    background:linear-gradient(180deg,#ffe678,#ffc93c);
+    box-shadow:0 10px 0 #4a2810;
+    font-family:inherit; font-weight:700; font-size:clamp(32px,7vw,48px);
+    color:#1b2c47; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  #paintCheer{
+    position:fixed; inset:0; z-index:80;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(27,44,71,.45); padding:16px;
+  }
+  #paintCheer[hidden]{ display:none !important; }
+  .cheer-card{
+    width:min(92vw, 420px); background:#fffdf6; border:5px solid #1b2c47; border-radius:28px;
+    padding:20px; text-align:center;
+  }
+  .cheer-card h2{ margin:6px 0; }
+  .cheer-card button{
+    min-width:160px; min-height:68px; margin:6px; border-radius:999px;
+    border:4px solid #1b2c47; font-family:inherit; font-weight:700; font-size:22px; cursor:pointer;
+    background:linear-gradient(180deg,#16a34a,#15803d); color:#fff;
+  }
+  #paintHomeBtn{ background:linear-gradient(180deg,#0284c7,#0369a1); }
+  .mode-word, .tool-lbl{ display:none !important; }
+  body.modal-open #topbar,
+  body.modal-open #subStrip,
+  body.modal-open #palette,
+  body.modal-open #easelCorner,
+  body.modal-open #hootBuddy,
+  body.modal-open #paintPrompt{ visibility:hidden !important; }
+  .mode-btn, .tool-btn{ font-size:32px; color:#0f172a; }
+  .studio-btn.mode-btn{ min-width:64px; padding:4px 8px; flex-direction:column; gap:0; font-size:28px; background:#ffffff; color:#0f172a; }
+  body.stage-1 .pot, body.stage-1 .tool-btn, body.stage-1 .sz-btn{ width:64px; height:64px; min-width:64px; min-height:64px; }
+  @media (orientation:landscape) and (max-height:519px){
+    body.stage-1 .pot, body.stage-1 .tool-btn, body.stage-1 .sz-btn,
+    .pot, .tool-btn, .sz-btn{
+      width:64px; height:64px; min-width:64px; min-height:64px;
+    }
+    .pot.on{ transform:none; }
+  }
+  body.stage-1 [data-tool="rainbow"],
+  body.stage-1 [data-tool="glitter"],
+  body.stage-1 [data-tool="spray"],
+  body.stage-1 #mirrorBtn{ display:none; }
+  @media (max-width:540px){
+    body.stage-1 .pot, .pot{
+      width:64px; height:64px; min-width:64px; min-height:64px;
+    }
+    body.stage-1 .tool-btn, .tool-btn{
+      width:64px; height:64px; min-width:64px; min-height:64px;
+    }
+  }
+  #workspace{ min-height:96px; }
+  #easelFrame{ min-height:96px; }
 </style>
 </head>
 <body>
+<div id="tapGate">
+  <button id="tapGateBtn" type="button" aria-label="Tap to Play">
+    <span aria-hidden="true">🦉</span>
+    <span>Tap to Play</span>
+  </button>
+</div>
+<div id="paintCheer" hidden>
+  <div class="cheer-card">
+    <img id="paintCheerThumb" alt="Your painted picture" style="display:none;width:136px;height:86px;object-fit:contain;border-radius:14px;border:3px solid #1b2c47;background:#fff;margin:0 auto 6px;" />
+    <div id="paintCheerIcon" style="font-size:52px" aria-hidden="true">🖼️</div>
+    <div id="paintCheerStars" style="font-size:32px;letter-spacing:4px;margin:4px 0" aria-label="Stars earned">⭐</div>
+    <h2>Beautiful painting!</h2>
+    <p id="paintCheerMsg">Hoot loved your picture!</p>
+    <button id="paintAgainBtn" type="button">🔁 Play Again</button>
+    <button id="paintHomeBtn" type="button">🏠 Home</button>
+  </div>
+</div>
 <div id="stage">
   <div id="worldBg" class="backdrop" aria-hidden="true"></div>
   <!-- Playful Studio Rainbow Bunting -->
@@ -733,9 +884,9 @@ window.__HOOT_SELF_COACH__=true;
   <!-- Top Studio Bar -->
   <div id="topbar">
     <div class="bar-group">
-      <button class="studio-btn mode-btn on" type="button" data-mode="free" aria-label="Free Paint">🎨</button>
-      <button class="studio-btn mode-btn" type="button" data-mode="colour" aria-label="Coloring Book">🖍️</button>
-      <button class="studio-btn mode-btn" type="button" data-mode="trace" aria-label="Magic Trace">✏️</button>
+      <button class="studio-btn mode-btn on" type="button" data-mode="free" aria-label="Free Paint">🎨<span class="mode-word">Paint</span></button>
+      <button class="studio-btn mode-btn" type="button" data-mode="colour" aria-label="Coloring Book">🖍️<span class="mode-word">Color</span></button>
+      <button class="studio-btn mode-btn" type="button" data-mode="trace" aria-label="Magic Trace">✏️<span class="mode-word">Trace</span></button>
     </div>
     <div class="bar-group">
       <button class="studio-btn round" id="undoBtn" type="button" aria-label="Undo" disabled>↩️</button>
@@ -745,6 +896,7 @@ window.__HOOT_SELF_COACH__=true;
         <span id="starCount">0</span>
       </div>
       <button class="studio-btn round" id="clearBtn" type="button" aria-label="Clear Canvas">🗑️</button>
+      <button class="studio-btn" id="paintHomeBtnTop" type="button" aria-label="Home">🏠</button>
     </div>
   </div>
 
@@ -759,6 +911,7 @@ window.__HOOT_SELF_COACH__=true;
         <canvas id="paintCanvas"></canvas>
         <canvas id="guideCanvas"></canvas>
         <canvas id="fxCanvas"></canvas>
+        <div id="paintPrompt" aria-live="polite"><span aria-hidden="true">🎨 🖌️ 👆</span></div>
 
         <!-- Paper Day/Night + Gallery Peek -->
         <div id="easelCorner">
@@ -802,15 +955,15 @@ window.__HOOT_SELF_COACH__=true;
     <div id="palette">
       <div id="potsRow" role="group" aria-label="Paint colours"></div>
       <div id="toolsRow" role="group" aria-label="Art tools">
-        <button class="tool-btn on" type="button" data-tool="brush" aria-label="Paint Brush">🖌️</button>
-        <button class="tool-btn" type="button" data-tool="rainbow" aria-label="Magic Rainbow Brush">🌈</button>
-        <button class="tool-btn" type="button" data-tool="glitter" aria-label="Glitter Star Wand">✨</button>
-        <button class="tool-btn" type="button" data-tool="bucket" aria-label="Magic Fill Bucket">🪣</button>
-        <button class="tool-btn" type="button" data-tool="spray" aria-label="Bubble Spray">💨</button>
-        <button class="tool-btn" type="button" data-tool="stamp" id="stampToolBtn" aria-label="Sticker Stamp">⭐</button>
-        <button class="tool-btn" type="button" id="mirrorBtn" aria-label="Butterfly Mirror Symmetry" aria-pressed="false">🦋</button>
-        <button class="tool-btn" type="button" data-tool="eraser" aria-label="Eraser">🧽</button>
-        <button class="tool-btn" type="button" id="soundBtn" aria-label="Toggle Sound">🔊</button>
+        <button class="tool-btn on" type="button" data-tool="brush" aria-label="Paint Brush">🖌️<span class="tool-lbl">Brush</span></button>
+        <button class="tool-btn" type="button" data-tool="rainbow" aria-label="Magic Rainbow Brush">🌈<span class="tool-lbl">Rainbow</span></button>
+        <button class="tool-btn" type="button" data-tool="glitter" aria-label="Glitter Star Wand">✨<span class="tool-lbl">Glitter</span></button>
+        <button class="tool-btn" type="button" data-tool="bucket" aria-label="Magic Fill Bucket">🪣<span class="tool-lbl">Fill</span></button>
+        <button class="tool-btn" type="button" data-tool="spray" aria-label="Bubble Spray">💨<span class="tool-lbl">Spray</span></button>
+        <button class="tool-btn" type="button" data-tool="stamp" id="stampToolBtn" aria-label="Sticker Stamp">⭐<span class="tool-lbl">Stamp</span></button>
+        <button class="tool-btn" type="button" id="mirrorBtn" aria-label="Butterfly Mirror Symmetry" aria-pressed="false">🦋<span class="tool-lbl">Mirror</span></button>
+        <button class="tool-btn" type="button" data-tool="eraser" aria-label="Eraser">🧽<span class="tool-lbl">Eraser</span></button>
+        <button class="tool-btn" type="button" id="soundBtn" aria-label="Toggle Sound">🔊<span class="tool-lbl">Sound</span></button>
         <div id="sizeGroup" role="group" aria-label="Brush size">
           <button class="sz-btn" type="button" data-sz="14" aria-label="Small brush"><span style="width:12px;height:12px"></span></button>
           <button class="sz-btn on" type="button" data-sz="28" aria-label="Medium brush"><span style="width:22px;height:22px"></span></button>
@@ -829,6 +982,7 @@ window.__HOOT_SELF_COACH__=true;
       <div class="saved-actions">
         <a class="saved-btn dl" id="savedDownloadBtn" download="hoots-painting.jpg">⬇️ Save File</a>
         <button class="saved-btn ok" id="closeSavedBtn" type="button">🎨 Keep Painting</button>
+        <button class="saved-btn ok" id="savedDoneBtn" type="button">⭐ Done</button>
       </div>
     </div>
   </div>
@@ -838,7 +992,8 @@ window.__HOOT_SELF_COACH__=true;
     <div id="galleryCard" role="dialog" aria-modal="true" aria-label="Saved paintings gallery">
       <div style="font-size:24px;font-weight:700">🖼️ Saved Paintings</div>
       <div id="galleryGrid"></div>
-      <button id="closeGalleryBtn" type="button" aria-label="Keep Painting">🎨 ▶</button>
+      <button id="closeGalleryBtn" type="button" aria-label="Keep Painting">🎨 Keep Painting</button>
+      <button id="galleryDoneBtn" type="button">⭐ Done</button>
     </div>
   </div>
 </div>
@@ -891,30 +1046,42 @@ window.__HOOT_SELF_COACH__=true;
     shapes:["Circle","Square","Triangle","Star","Heart"]
   };
   var TRACE_TABS=[
-    {id:"letters",label:"ABC"},
-    {id:"numbers",label:"123"},
+    {id:"letters",label:"🔤"},
+    {id:"numbers",label:"🔢"},
     {id:"shapes",label:"⭐"}
   ];
 
   var PRAISE=["hoot-amazing.mp3","hoot-great-job.mp3","hoot-star.mp3","hoot-super.mp3","hoot-yay-2.mp3"];
 
   /* ================= STATE ================= */
-  var IS_RILEY=false;
+  var YOUNG_MODE=false;
+  var STAGE=2;
   try{
     var sp=new URLSearchParams(window.location.search||"");
-    IS_RILEY=sp.get("kid")==="kidb";
+    YOUNG_MODE=sp.get("kid")==="kidb";
+    var stageQ=parseInt(sp.get("stage")||"",10);
+    if(stageQ>=1 && stageQ<=4) STAGE=stageQ;
+    else if(YOUNG_MODE) STAGE=1;
+    else if(sp.get("kid")==="kida") STAGE=2;
+    else {
+      var stored=parseInt(localStorage.getItem("hootworld.gameStage.v1")||"",10);
+      if(stored>=1 && stored<=4) STAGE=stored;
+    }
   }catch(e){}
+  YOUNG_MODE = STAGE<=2;
+  document.body.classList.add("stage-"+STAGE);
+  var paintStarted=false;
 
   var mode="free"; /* free | colour | trace */
   var tool="brush"; /* brush | rainbow | glitter | bucket | spray | stamp | eraser */
   var colour=PAINTS[0].hex;
-  var brushSize=IS_RILEY ? 48 : 28;
+  var brushSize=STAGE<=1 ? 48 : (STAGE===2 ? 48 : 28);
   var mirror=false;
   var nightPaper=false;
   var picture="hoot";
   var picStarred={};
   var stampIdx=0;
-  var traceKind="letters", traceIdx=0, traceSamples=[], traceHits=0, traceDone=false;
+  var traceKind=STAGE<=2 ? "shapes" : (STAGE===3 ? "letters" : "numbers"), traceIdx=0, traceSamples=[], traceHits=0, traceDone=false;
   var stars=0, hue=0, soundOn=true, dead=false, praiseIdx=0;
   var drawing=false, lastX=0, lastY=0, dirty=false, colourDabs=0;
   var hasInteracted=false, idleVoiceReminded=false;
@@ -940,13 +1107,69 @@ window.__HOOT_SELF_COACH__=true;
 
   var W=300, H=220, DPR=1;
 
-  /* ================= SOUND FX ================= */
-  var AC=null;
+  /* ================= SOUND FX & WARM STUDIO KALIMBA BED ================= */
+  var AC=null, paintMasterBus=null, paintDuckGain=null;
+  var paintMusicTimer=null, paintMusicStep=0, lastPaintNote=0;
+  var STUDIO_NOTES=[523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33];
+  function syncPaintDuck(talking){
+    try{
+      if(paintDuckGain && AC){
+        paintDuckGain.gain.setTargetAtTime(talking ? 0.25 : 0.92, AC.currentTime, 0.03);
+      }
+    }catch(e){}
+  }
   function audio(){
     if(!soundOn) return null;
-    if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
+    if(!AC){
+      try{
+        AC=new (window.AudioContext||window.webkitAudioContext)();
+        var duck=AC.createGain();
+        duck.gain.value=0.92;
+        var comp=AC.createDynamicsCompressor();
+        comp.threshold.value=-10;
+        comp.knee.value=12;
+        comp.ratio.value=10;
+        comp.attack.value=0.004;
+        comp.release.value=0.12;
+        duck.connect(comp);
+        comp.connect(AC.destination);
+        paintDuckGain=duck;
+        paintMasterBus=duck;
+      }catch(e){ AC=null; paintMasterBus=null; }
+    }
     if(AC&&AC.state==="suspended") try{ AC.resume(); }catch(e){}
+    if(paintStarted) startPaintBed();
     return AC;
+  }
+  function startPaintBed(){
+    if(paintMusicTimer || dead) return;
+    paintMusicTimer=setInterval(function(){
+      if(dead || !soundOn || !paintStarted || document.hidden) return;
+      if(!AC || AC.state!=="running") return;
+      var duck=vPlaying ? 0.14 : 1.0;
+      var t=AC.currentTime;
+      var f=STUDIO_NOTES[paintMusicStep%STUDIO_NOTES.length];
+      paintMusicStep++;
+      var o=AC.createOscillator(), g=AC.createGain();
+      o.type="triangle"; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.070*duck, t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008, t+0.34);
+      o.connect(g); g.connect(paintMasterBus || AC.destination);
+      o.start(t); o.stop(t+0.36);
+    }, 330);
+  }
+  function stopPaintBed(){
+    if(paintMusicTimer){ clearInterval(paintMusicTimer); paintMusicTimer=null; }
+  }
+  function paintGlideSfx(yPos){
+    var now=Date.now();
+    if(now-lastPaintNote<145) return;
+    lastPaintNote=now;
+    var frac=1-Math.max(0, Math.min(1, yPos/Math.max(1,H)));
+    var scale=[392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+    var f=scale[Math.min(scale.length-1, Math.floor(frac*scale.length))];
+    tone(f, f*1.02, 0.12, "sine", 0.15);
   }
   function tone(f0,f1,dur,type,vol,delay){
     if(!soundOn) return;
@@ -955,16 +1178,16 @@ window.__HOOT_SELF_COACH__=true;
     o.type=type||"sine"; o.frequency.setValueAtTime(f0,t);
     if(f1&&f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
     g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(vol||0.11,t+0.014);
+    g.gain.exponentialRampToValueAtTime(vol||0.18,t+0.014);
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.05);
+    o.connect(g); g.connect(paintMasterBus || ac.destination); o.start(t); o.stop(t+dur+0.05);
   }
-  function popSfx(){ tone(520,240,0.09,"triangle",0.12); }
-  function splashFillSfx(){ tone(320,760,0.14,"sine",0.13); tone(760,1180,0.11,"triangle",0.1,0.07); }
-  function sparkleSfx(){ tone(1180,1560,0.09,"sine",0.08); tone(1560,2090,0.12,"sine",0.07,0.06); }
-  function stampSfx(){ tone(440,680,0.08,"triangle",0.12); tone(680,880,0.1,"sine",0.1,0.05); }
-  function starSfx(){ tone(880,880,0.08,"triangle",0.1); tone(1175,1175,0.08,"triangle",0.1,0.06); tone(1568,1568,0.14,"triangle",0.1,0.12); }
-  function whooshSfx(){ tone(260,90,0.2,"triangle",0.13); }
+  function popSfx(){ tone(520,240,0.1,"triangle",0.24); }
+  function splashFillSfx(){ tone(320,760,0.15,"sine",0.26); tone(760,1180,0.12,"triangle",0.20,0.07); }
+  function sparkleSfx(){ tone(1180,1560,0.1,"sine",0.18); tone(1560,2090,0.12,"sine",0.16,0.06); }
+  function stampSfx(){ tone(440,680,0.09,"triangle",0.24); tone(680,880,0.11,"sine",0.20,0.05); }
+  function starSfx(){ tone(880,880,0.09,"triangle",0.22); tone(1175,1175,0.09,"triangle",0.22,0.06); tone(1568,1568,0.16,"triangle",0.22,0.12); }
+  function whooshSfx(){ tone(260,90,0.22,"triangle",0.24); }
 
   /* ================= GOLD-STANDARD STUDIO HOOT VOICE (HOOT_HAVE-GATED) ================= */
   var VBASE="assets/voice/";
@@ -972,6 +1195,7 @@ window.__HOOT_SELF_COACH__=true;
   voiceEl.preload="auto";
   var vQueue=[], vPlaying=false, audioUnlocked=false, pendingBootClip=null;
 
+  window.hasHootClip=function(id){ return !!id; };
   function resolveClip(customId, fallbackId){
     var chosen=(customId && hasHootClip(customId)) ? customId : fallbackId;
     return chosen ? (chosen.indexOf(".mp3")>=0 ? chosen : chosen+".mp3") : null;
@@ -989,26 +1213,11 @@ window.__HOOT_SELF_COACH__=true;
     if(audioUnlocked) return;
     audioUnlocked=true;
     audio();
-    try{
-      if(!vPlaying){
-        voiceEl.muted=true;
-        var p=voiceEl.play();
-        if(p&&p.then){
-          p.then(function(){
-            voiceEl.pause();
-            voiceEl.currentTime=0;
-            voiceEl.muted=false;
-            if(pendingBootClip){
-              var c=pendingBootClip; pendingBootClip=null;
-              clearVoice(true);
-              enqueue(c);
-            }
-          }).catch(function(){ voiceEl.muted=false; });
-        } else {
-          voiceEl.muted=false;
-        }
-      }
-    }catch(e){ voiceEl.muted=false; }
+    if(pendingBootClip){
+      var c=pendingBootClip; pendingBootClip=null;
+      clearVoice(true);
+      enqueue(c);
+    }
   }
   stage.addEventListener("pointerdown", unlockAudioOnce, { passive:true, capture:true });
 
@@ -1016,14 +1225,14 @@ window.__HOOT_SELF_COACH__=true;
   voiceEl.addEventListener("error", function(){ vNext(); });
 
   function vNext(){
-    if(!vPlaying){ pumpVoice(); return; }
-    vPlaying=false; hootBuddy.classList.remove("talking"); pumpVoice();
+    if(!vPlaying){ syncPaintDuck(false); pumpVoice(); return; }
+    vPlaying=false; hootBuddy.classList.remove("talking"); syncPaintDuck(false); pumpVoice();
   }
   function pumpVoice(){
     if(vPlaying||dead) return;
-    var item=vQueue.shift(); if(!item) return;
+    var item=vQueue.shift(); if(!item){ syncPaintDuck(false); return; }
     if(!soundOn||hubQuiet()){ pumpVoice(); return; }
-    vPlaying=true; hootBuddy.classList.add("talking");
+    vPlaying=true; hootBuddy.classList.add("talking"); syncPaintDuck(true);
     voiceEl.muted=false;
     if(item.giggle) window.__bellyArmed=true;
     voiceEl.src=VBASE+item.file;
@@ -1066,7 +1275,15 @@ window.__HOOT_SELF_COACH__=true;
     clearVoice(true);
     enqueue(clip);
   }
+  function setPaintPrompt(){
+    var el=document.getElementById("paintPrompt");
+    if(!el) return;
+    if(mode==="colour") el.innerHTML="<span aria-hidden=\"true\">🖍️ 🪣 👆</span>";
+    else if(mode==="trace") el.innerHTML="<span aria-hidden=\"true\">✏️ ➰ 👆</span>";
+    else el.innerHTML="<span aria-hidden=\"true\">🎨 🖌️ 👆</span>";
+  }
   function speakModeGuide(isBoot){
+    setPaintPrompt();
     if(mode==="colour"){
       playPaintGuide("hoot-pnt-colour", "hoot-tap-big-btn", isBoot);
     } else if(mode==="trace"){
@@ -1143,6 +1360,7 @@ window.__HOOT_SELF_COACH__=true;
     if(snap){
       pctx.drawImage(snap, 0, 0, W, H);
     }
+    if(!keep){ traceSamples=[]; traceHits=0; traceDone=false; }
     drawGuide();
   }
   window.addEventListener("resize",function(){ fitCanvases(true); });
@@ -1214,7 +1432,7 @@ window.__HOOT_SELF_COACH__=true;
 
   /* ================= BOLD STORYBOOK COLORING PAGES (CLEAN NON-OVERLAPPING LINES!) ================= */
   function drawColoringBook(id){
-    var cx=W/2, cy=H/2, u=Math.min(W,H)/110;
+    var cx=W/2, cy=H/2, u=Math.min(W/86, H/112);
     gctx.save();
     gctx.strokeStyle=nightPaper?"#e2eeff":"#1b2c47";
     gctx.lineWidth=Math.max(4, u*1.45);
@@ -1361,8 +1579,9 @@ window.__HOOT_SELF_COACH__=true;
     var data=null;
     try{ data=mctx.getImageData(0,0,mask.width,mask.height).data; }catch(e){}
     if(!data) return;
-    for(var y=10;y<H;y+=16){
-      for(var x=10;x<W;x+=16){
+    var step=STAGE<=2 ? 12 : 16;
+    for(var y=10;y<H;y+=step){
+      for(var x=10;x<W;x+=step){
         var idx=((y*mask.width)+x)*4;
         if(data[idx+3]>40) traceSamples.push({x:x,y:y,hit:false});
       }
@@ -1371,11 +1590,79 @@ window.__HOOT_SELF_COACH__=true;
 
   function drawGuide(){
     gctx.clearRect(0,0,W,H);
-    if(mode==="colour"){
+    if(mode==="free"){
+      var rad=Math.min(W,H)*0.34;
+      gctx.save();
+      var bgGrad=gctx.createLinearGradient(0, 0, 0, H);
+      if(nightPaper){
+        bgGrad.addColorStop(0, "rgba(30,41,59,0)");
+        bgGrad.addColorStop(1, "rgba(56,189,248,0.08)");
+      } else {
+        bgGrad.addColorStop(0, "rgba(255,253,246,0)");
+        bgGrad.addColorStop(0.55, "rgba(254,249,195,0.14)");
+        bgGrad.addColorStop(1, "rgba(224,242,254,0.28)");
+      }
+      gctx.fillStyle=bgGrad;
+      gctx.fillRect(0, 0, W, H);
+      gctx.fillStyle=nightPaper?"rgba(255,224,102,.08)":"rgba(56,189,248,.07)";
+      gctx.strokeStyle=nightPaper?"rgba(255,224,102,.46)":"rgba(38,108,184,.36)";
+      gctx.lineWidth=7;
+      gctx.setLineDash([16,12]);
+      gctx.beginPath();
+      if(STAGE===2){
+        var side=Math.min(W,H)*0.62;
+        gctx.rect(W/2-side/2, H/2-side/2, side, side);
+      } else if(STAGE===3){
+        var hs=rad*0.92;
+        gctx.moveTo(W/2-hs, H/2-hs*0.1);
+        gctx.lineTo(W/2, H/2-hs);
+        gctx.lineTo(W/2+hs, H/2-hs*0.1);
+        gctx.lineTo(W/2+hs*0.78, H/2-hs*0.1);
+        gctx.lineTo(W/2+hs*0.78, H/2+hs*0.85);
+        gctx.lineTo(W/2-hs*0.78, H/2+hs*0.85);
+        gctx.lineTo(W/2-hs*0.78, H/2-hs*0.1);
+        gctx.closePath();
+      } else if(STAGE>=4){
+        for(var si=0;si<10;si++){
+          var a=-Math.PI/2+si*Math.PI/5;
+          var r=(si%2===0)?rad*1.08:rad*0.5;
+          if(si===0) gctx.moveTo(W/2+Math.cos(a)*r, H/2+Math.sin(a)*r);
+          else gctx.lineTo(W/2+Math.cos(a)*r, H/2+Math.sin(a)*r);
+        }
+        gctx.closePath();
+      } else {
+        gctx.arc(W/2, H/2, rad, 0, Math.PI*2);
+      }
+      gctx.fill();
+      gctx.stroke();
+      gctx.setLineDash([]);
+      var dots=[
+        [W*0.18, H*0.64, "#fb7185"], [W*0.30, H*0.74, "#fbbf24"], [W*0.42, H*0.84, "#34d399"],
+        [W*0.58, H*0.84, "#38bdf8"], [W*0.70, H*0.74, "#a78bfa"], [W*0.82, H*0.64, "#f472b6"],
+        [W*0.24, H*0.86, "#fb923c"], [W*0.76, H*0.86, "#2dd4bf"]
+      ];
+      dots.forEach(function(d){
+        gctx.fillStyle=d[2]; gctx.globalAlpha=0.28;
+        gctx.beginPath(); gctx.arc(d[0], d[1], 14, 0, Math.PI*2); gctx.fill();
+      });
+      gctx.globalAlpha=1;
+      gctx.restore();
+    } else if(mode==="colour"){
       drawColoringBook(picture);
     } else if(mode==="trace"){
       var s=Math.min(W,H)*0.74;
       gctx.save();
+      var trGrad=gctx.createLinearGradient(0, 0, 0, H);
+      if(nightPaper){
+        trGrad.addColorStop(0, "rgba(30,41,59,0)");
+        trGrad.addColorStop(1, "rgba(56,189,248,0.08)");
+      } else {
+        trGrad.addColorStop(0, "rgba(255,253,246,0)");
+        trGrad.addColorStop(0.55, "rgba(254,249,195,0.14)");
+        trGrad.addColorStop(1, "rgba(224,242,254,0.28)");
+      }
+      gctx.fillStyle=trGrad;
+      gctx.fillRect(0, 0, W, H);
       gctx.fillStyle=nightPaper?"rgba(255,255,255,.16)":"rgba(27,44,71,.12)";
       gctx.strokeStyle=nightPaper?"rgba(255,224,102,.78)":"rgba(38,108,184,.58)";
       gctx.lineWidth=5;
@@ -1384,6 +1671,7 @@ window.__HOOT_SELF_COACH__=true;
         tracePath(gctx,W/2,H/2,s);
         gctx.fill(); gctx.stroke();
       } else {
+        /* letters and numbers stay on the later stages */
         tracePath(gctx,W/2,H/2,s);
         gctx.lineWidth=3.5;
         gctx.font="700 "+Math.round(s*0.92)+"px Fredoka, sans-serif";
@@ -1391,7 +1679,19 @@ window.__HOOT_SELF_COACH__=true;
         gctx.strokeText(TRACE_SETS[traceKind][traceIdx], W/2, H/2+s*0.04);
       }
       gctx.restore();
-      buildTraceSamples();
+      if(!traceSamples.length) buildTraceSamples();
+      if(STAGE<=2 && traceSamples.length){
+        var next=null;
+        for(var si=0;si<traceSamples.length;si++){ if(!traceSamples[si].hit){ next=traceSamples[si]; break; } }
+        if(next){
+          gctx.save();
+          gctx.fillStyle="rgba(255,201,60,.95)";
+          gctx.strokeStyle="#1b2c47";
+          gctx.lineWidth=4;
+          gctx.beginPath(); gctx.arc(next.x, next.y, 18, 0, Math.PI*2); gctx.fill(); gctx.stroke();
+          gctx.restore();
+        }
+      }
     }
   }
 
@@ -1529,7 +1829,7 @@ window.__HOOT_SELF_COACH__=true;
   function markTrace(x,y,r){
     if(mode!=="trace" || traceDone || !traceSamples.length) return;
     var grew=false;
-    var pad=IS_RILEY ? 20 : 12;
+    var pad=STAGE<=1 ? Math.max(78, Math.round(Math.min(W,H)*0.14)) : (STAGE===2 ? Math.max(68, Math.round(Math.min(W,H)*0.12)) : (STAGE===3 ? 48 : (H<260 ? 54 : 44)));
     var rr=(r+pad)*(r+pad);
     for(var i=0;i<traceSamples.length;i++){
       var sm=traceSamples[i];
@@ -1537,7 +1837,8 @@ window.__HOOT_SELF_COACH__=true;
       var dx=sm.x-x, dy=sm.y-y;
       if(dx*dx+dy*dy<=rr){ sm.hit=true; traceHits++; grew=true; }
     }
-    var goal=IS_RILEY ? 0.36 : 0.50;
+    if(grew) drawGuide();
+    var goal=STAGE<=1 ? 0.10 : (STAGE===2 ? 0.16 : (STAGE===3 ? 0.22 : 0.24));
     if(grew && traceHits/traceSamples.length>=goal){
       traceDone=true;
       addStar();
@@ -1559,6 +1860,7 @@ window.__HOOT_SELF_COACH__=true;
       setTimeout(function(){
         if(dead || mode!=="trace") return;
         traceIdx=(traceIdx+1)%TRACE_SETS[traceKind].length;
+        traceSamples=[]; traceHits=0; traceDone=false;
         pctx.clearRect(0,0,W,H);
         drawGuide();
       }, 1700);
@@ -1567,7 +1869,7 @@ window.__HOOT_SELF_COACH__=true;
 
   function checkColorProgress(){
     if(mode!=="colour" || picStarred[picture]) return;
-    var threshold=IS_RILEY ? 26 : 44;
+    var threshold=YOUNG_MODE ? 26 : 44;
     if(colourDabs>=threshold){
       picStarred[picture]=true;
       addStar();
@@ -1658,6 +1960,7 @@ window.__HOOT_SELF_COACH__=true;
     var p=getPt(e);
     if(Math.abs(p.x-lastX)+Math.abs(p.y-lastY)<2) return;
     paintStroke(p.x,p.y,lastX,lastY,false);
+    paintGlideSfx(p.y);
     lastX=p.x; lastY=p.y;
   });
   function stopDraw(){ drawing=false; armIdle(); }
@@ -1736,6 +2039,7 @@ window.__HOOT_SELF_COACH__=true;
         b.addEventListener("click",function(){
           audio(); popSfx();
           traceKind=tab.id; traceIdx=0;
+          traceSamples=[]; traceHits=0; traceDone=false;
           clearCanvasData();
           drawGuide();
           renderSubStrip();
@@ -1751,6 +2055,7 @@ window.__HOOT_SELF_COACH__=true;
       nxt.addEventListener("click",function(){
         audio(); popSfx();
         traceIdx=(traceIdx+1)%TRACE_SETS[traceKind].length;
+        traceSamples=[]; traceHits=0; traceDone=false;
         clearCanvasData();
         drawGuide();
       });
@@ -1868,7 +2173,7 @@ window.__HOOT_SELF_COACH__=true;
       var arr=raw?JSON.parse(raw):[];
       galleryItems=Array.isArray(arr)?arr:[];
     }catch(e){ galleryItems=[]; }
-    galleryBtn.style.display=galleryItems.length?"grid":"none";
+    galleryBtn.style.display="grid";
   }
   function persistGallery(){
     try{ localStorage.setItem(galleryKey(), JSON.stringify(galleryItems)); }catch(e){
@@ -1877,7 +2182,7 @@ window.__HOOT_SELF_COACH__=true;
         try{ localStorage.setItem(galleryKey(), JSON.stringify(galleryItems)); break; }catch(e2){}
       }
     }
-    galleryBtn.style.display=galleryItems.length?"grid":"none";
+    galleryBtn.style.display="grid";
   }
   function flattenArt(){
     var out=document.createElement("canvas");
@@ -1915,6 +2220,15 @@ window.__HOOT_SELF_COACH__=true;
       galleryGrid.appendChild(d);
     });
   }
+  function setPaintModalHidden(hideBg){
+    document.body.classList.toggle("modal-open", !!hideBg);
+    ["topbar", "subStrip", "workspace"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(!el) return;
+      if(hideBg) el.setAttribute("aria-hidden", "true");
+      else el.removeAttribute("aria-hidden");
+    });
+  }
   saveBtn.addEventListener("click",function(){
     unlockAudioOnce(); hasInteracted=true; idleVoiceReminded=false;
     audio();
@@ -1927,16 +2241,28 @@ window.__HOOT_SELF_COACH__=true;
     burstSparkles(W/2,H/2,null,22);
     $("savedPreviewImg").src=url;
     $("savedDownloadBtn").href=url;
-    $("savedModal").hidden=false;
+    $("savedModal").hidden=true;
+    addStar();
+    renderGalleryGrid();
+    galleryModal.hidden=false;
+    setPaintModalHidden(true);
     playPaintGuide("hoot-pnt-save", "hoot-amazing", false);
   });
   $("closeSavedBtn").addEventListener("click",function(){
     audio(); popSfx();
     $("savedModal").hidden=true;
+    galleryModal.hidden=true;
+    setPaintModalHidden(false);
     armIdle();
   });
+  $("savedDoneBtn").addEventListener("click",function(){
+    audio(); starSfx();
+    galleryModal.hidden=true;
+    $("savedModal").hidden=true;
+    showPaintCheer();
+  });
   $("savedModal").addEventListener("click",function(e){
-    if(e.target===$("savedModal")){ $("savedModal").hidden=true; armIdle(); }
+    if(e.target===$("savedModal")){ $("savedModal").hidden=true; setPaintModalHidden(false); armIdle(); }
   });
 
   galleryBtn.addEventListener("click",function(){
@@ -1944,14 +2270,22 @@ window.__HOOT_SELF_COACH__=true;
     audio(); popSfx();
     renderGalleryGrid();
     galleryModal.hidden=false;
+    setPaintModalHidden(true);
   });
   $("closeGalleryBtn").addEventListener("click",function(){
     audio(); popSfx();
     galleryModal.hidden=true;
+    setPaintModalHidden(false);
     armIdle();
   });
+  $("galleryDoneBtn").addEventListener("click",function(){
+    audio(); starSfx();
+    galleryModal.hidden=true;
+    $("savedModal").hidden=true;
+    showPaintCheer();
+  });
   galleryModal.addEventListener("click",function(e){
-    if(e.target===galleryModal){ galleryModal.hidden=true; armIdle(); }
+    if(e.target===galleryModal){ galleryModal.hidden=true; setPaintModalHidden(false); armIdle(); }
   });
 
   /* Direct tap on Artist Hoot -> cute hop + sparkles + repeats current spoken Hoot guide! */
@@ -1967,6 +2301,7 @@ window.__HOOT_SELF_COACH__=true;
 
   function teardown(){
     dead=true;
+    stopPaintBed();
     if(fxRaf) cancelAnimationFrame(fxRaf);
     if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
     if(idleVoiceTimer){ clearTimeout(idleVoiceTimer); idleVoiceTimer=null; }
@@ -1976,15 +2311,109 @@ window.__HOOT_SELF_COACH__=true;
   document.addEventListener("visibilitychange",function(){ if(document.hidden) clearVoice(false); });
 
   /* ================= INIT ================= */
-  /* Sync age-adaptive default brush size dot (Giant 48px for Riley age 2!) */
+  /* Sync age-adaptive default brush size dot */
   document.querySelectorAll(".sz-btn").forEach(function(x){
     x.classList.toggle("on", Number(x.getAttribute("data-sz"))===brushSize);
   });
   buildPots();
   loadSavedGallery();
+  setPaintModalHidden(true);
   requestAnimationFrame(function(){ fitCanvases(false); });
-  speakModeGuide(true);
-  armIdle();
+  function showPaintCheer(){
+    var cheer=document.getElementById("paintCheer");
+    var stEl=document.getElementById("paintCheerStars");
+    var msgEl=document.getElementById("paintCheerMsg");
+    var thumbEl=document.getElementById("paintCheerThumb");
+    var iconEl=document.getElementById("paintCheerIcon");
+    if(thumbEl){
+      try{
+        thumbEl.src=flattenArt();
+        thumbEl.style.display="block";
+        if(iconEl) iconEl.style.display="none";
+      }catch(e){}
+    }
+    if(stEl){
+      var count=Math.max(0, stars);
+      if(count > 5){
+        stEl.textContent="⭐ × " + count;
+      } else {
+        var totalSlots=Math.max(3, count);
+        var row="";
+        for(var i=0;i<totalSlots;i++) row+=i<count ? "⭐" : "☆";
+        stEl.textContent=row;
+      }
+    }
+    if(msgEl){
+      msgEl.textContent=stars>0 ? ("You earned " + stars + (stars===1 ? " star!" : " stars!")) : "Hoot loved your picture!";
+    }
+    if(cheer) cheer.hidden=false;
+    setPaintModalHidden(true);
+    clearVoice(true);
+    speakPraise();
+  }
+  function startPaintFromTap(){
+    if(paintStarted) return;
+    paintStarted=true;
+    var gate=document.getElementById("tapGate");
+    if(gate) gate.hidden=true;
+    setPaintModalHidden(false);
+    audio();
+    startPaintBed();
+    if(STAGE===3){ mode="trace"; traceKind="letters"; traceIdx=0; }
+    if(STAGE===4){ mode="trace"; traceKind="numbers"; traceIdx=0; }
+    document.querySelectorAll(".mode-btn").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-mode")===mode); });
+    renderSubStrip();
+    speakModeGuide(true);
+    drawGuide();
+    armIdle();
+  }
+  var tapGateBtn=document.getElementById("tapGateBtn");
+  if(tapGateBtn){
+    tapGateBtn.addEventListener("pointerdown", function(e){ e.preventDefault(); startPaintFromTap(); });
+    tapGateBtn.addEventListener("click", startPaintFromTap);
+  }
+  var donePaint=document.createElement("button");
+  donePaint.type="button";
+  donePaint.id="paintDoneBtn";
+  donePaint.className="studio-btn";
+  donePaint.setAttribute("aria-label","Finish and celebrate");
+  donePaint.innerHTML="⭐<span class=\"mode-word\">Done</span>";
+  donePaint.addEventListener("click", function(){
+    audio(); starSfx();
+    galleryModal.hidden=true;
+    $("savedModal").hidden=true;
+    showPaintCheer();
+  });
+  var paintHomeTop=document.getElementById("paintHomeBtnTop");
+  if(paintHomeTop) paintHomeTop.addEventListener("click", function(){
+    try{
+      if(window.parent && window.parent!==window){
+        window.parent.postMessage({hootGameNav:"homeschooling-app-mockup"}, "*");
+        return;
+      }
+    }catch(e){}
+    window.location.href="../index.html";
+  });
+  var topGroups=document.querySelectorAll("#topbar .bar-group");
+  if(topGroups[0]) topGroups[0].appendChild(donePaint);
+  document.getElementById("paintAgainBtn").addEventListener("click", function(){
+    document.getElementById("paintCheer").hidden=true;
+    setPaintModalHidden(false);
+    stars=0; dirty=false; colourDabs=0; picStarred={}; traceDone=false; traceHits=0;
+    if($("starCount")) $("starCount").textContent="0";
+    clearCanvasData();
+    drawGuide();
+    speakModeGuide(false);
+  });
+  document.getElementById("paintHomeBtn").addEventListener("click", function(){
+    try{
+      if(window.parent && window.parent!==window){
+        window.parent.postMessage({hootGameNav:"homeschooling-app-mockup"}, "*");
+        return;
+      }
+    }catch(e){}
+    window.location.href="../index.html";
+  });
 
   window.__paintGame={
     snapshot:function(){
@@ -1992,7 +2421,7 @@ window.__HOOT_SELF_COACH__=true;
         mode:mode, tool:tool, colour:colour, brushSize:brushSize, mirror:mirror,
         nightPaper:nightPaper, stars:stars, dirty:dirty, galleryCount:galleryItems.length,
         picture:picture, traceKind:traceKind, traceItem:TRACE_SETS[traceKind][traceIdx],
-        undoDepth:undoStack.length, isRiley:IS_RILEY
+        undoDepth:undoStack.length, youngMode:YOUNG_MODE
       };
     }
   };

@@ -6,6 +6,8 @@
 <script src="js/hoot-game-head.js?v=llprev3e161"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" href="assets/icon-192.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 <title>Town Rescue Patrol</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -67,13 +69,7 @@
     background:linear-gradient(90deg, #22c55e 0%, #facc15 50%, #ef4444 100%);
     transition:width .08s linear;
   }
-  .zone-badge{
-    margin-top:16px;
-    background:#fff; color:#141e30;
-    border:3px solid #141e30; border-radius:999px;
-    padding:2px 11px; font-family:"Fredoka",sans-serif; font-weight:800; font-size:13px;
-    box-shadow:0 3px 0 #141e30; white-space:nowrap;
-  }
+  .zone-badge{ display:none; }
 
   /* =========================================================
      2. DOCTOR SCENE — Giant Full-Stage Teddy Bear & Big Tools
@@ -185,8 +181,11 @@
     animation:truckIdle .7s ease-in-out infinite alternate;
   }
   #vehicleStage.giant-bus{
-    left:10%; bottom:24%;
-    width:clamp(330px, 54vw, 590px); height:clamp(210px, 35vw, 355px);
+    left:4%; bottom:24%;
+    width:clamp(310px, 46vw, 540px); height:clamp(195px, 30vw, 330px);
+  }
+  @media (min-width:541px) and (max-width:900px){
+    #vehicleStage.giant-bus{ left:2%; width:350px; height:224px; }
   }
   #vehicleStage.drive-in{
     animation:driveBounce .55s cubic-bezier(.34,1.6,.5,1);
@@ -225,16 +224,16 @@
   /* Top HUD */
   #hud{
     position:relative; z-index:10;
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding:max(10px, env(safe-area-inset-top)) 14px 0 64px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:max(8px, env(safe-area-inset-top)) 10px 0 10px;
     pointer-events:none;
   }
   .hud-left{
-    display:flex; align-items:center; gap:10px; pointer-events:auto;
-    max-width:min(70vw, 660px);
+    display:flex; align-items:center; gap:8px; pointer-events:auto;
+    min-width:0;
   }
   #hootBtn{
-    width:70px; height:70px; flex:0 0 70px;
+    width:68px; height:68px; flex:0 0 68px;
     border-radius:50%; border:4px solid var(--outline);
     background:radial-gradient(circle at 35% 30%, #fff4b8, #ffc93c 65%, #f09800 100%);
     box-shadow:0 6px 0 var(--outline), 0 10px 20px rgba(0,0,0,.3);
@@ -246,29 +245,30 @@
   #bubble{
     background:#fffef8; color:var(--ink);
     border:4px solid var(--outline); border-radius:22px;
-    padding:10px 16px; font-family:"Fredoka",sans-serif; font-weight:700;
-    font-size:clamp(14px, 2.2vw, 18.5px); line-height:1.22;
+    padding:6px 14px; font-family:"Fredoka",sans-serif; font-weight:700;
+    font-size:clamp(22px, 3vw, 28px); line-height:1.1;
     box-shadow:0 6px 0 var(--outline), 0 10px 20px rgba(0,0,0,.22);
+    display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
   }
-  #bubble b{ color:#e11d48; }
+  #bubble b{ color:#b91c1c; }
 
   .hud-right{ display:flex; align-items:center; gap:8px; pointer-events:auto; }
   #starBar{
     display:flex; align-items:center; gap:5px;
     background:#fffef8; border:4px solid var(--outline);
-    border-radius:999px; padding:6px 14px;
+    border-radius:999px; padding:6px 12px;
     box-shadow:0 6px 0 var(--outline);
   }
-  .wstar{ font-size:24px; filter:grayscale(1) opacity(.28); transition:transform .3s cubic-bezier(.34,1.8,.5,1), filter .3s; }
+  .wstar{ font-size:24px; filter:grayscale(1) opacity(.55); transition:transform .3s cubic-bezier(.34,1.8,.5,1), filter .3s; }
   .wstar.on{ filter:none; transform:scale(1.22); }
   #doneBtn{
-    min-width:64px; min-height:64px;
-    border:4px solid var(--outline); border-radius:999px;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-    color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:17px;
-    padding:8px 16px; cursor:pointer; white-space:nowrap;
+    width:64px; height:64px; min-width:64px; min-height:64px;
+    border:4px solid var(--outline); border-radius:20px;
+    background:linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+    color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:28px;
+    padding:0; cursor:pointer; white-space:nowrap;
     box-shadow:0 6px 0 var(--outline); text-shadow:0 2px 0 rgba(0,0,0,.35);
-    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    display:inline-flex; align-items:center; justify-content:center;
   }
   #doneBtn:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--outline); }
 
@@ -306,8 +306,9 @@
   .action-pill-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #141e30; }
 
   #garageRow{
-    display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;
+    display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; width:100%;
   }
+  .bay-btn{ width:100%; }
   .bay-btn{
     position:relative; min-height:104px;
     border:4px solid var(--outline); border-radius:22px;
@@ -328,16 +329,14 @@
   .bay-btn[data-role="police"]{ --bay-bg:linear-gradient(180deg, #e0e7ff 0%, #818cf8 100%); }
   .bay-btn[data-role="teacher"]{ --bay-bg:linear-gradient(180deg, #fef9c3 0%, #fde047 100%); }
 
-  .bay-svg{ width:62px; height:48px; display:block; overflow:visible; filter:drop-shadow(0 3px 0 rgba(20,30,48,.22)); }
+  .bay-svg{ width:76px; height:58px; display:block; overflow:visible; filter:drop-shadow(0 3px 0 rgba(20,30,48,.22)); }
   .bay-title{
-    font-family:"Fredoka",sans-serif; font-weight:800; font-size:clamp(12.5px, 1.9vw, 16px);
-    color:#141e30; background:#fff; border:3px solid #141e30; border-radius:999px;
-    padding:2px 10px; box-shadow:0 3px 0 #141e30; white-space:nowrap;
+    display:none !important;
   }
 
   /* Win Overlay */
   #winOverlay{
-    position:fixed; inset:0; z-index:40;
+    position:fixed; inset:0; z-index:85;
     background:rgba(15,23,42,.72); backdrop-filter:blur(8px);
     display:flex; align-items:center; justify-content:center; padding:18px;
   }
@@ -356,14 +355,29 @@
   .big-play, .win-btn{
     min-width:168px; min-height:68px;
     border:4px solid var(--outline); border-radius:999px;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    background:linear-gradient(180deg, #16a34a 0%, #15803d 100%);
     color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:22px;
     padding:12px 28px; cursor:pointer; box-shadow:0 7px 0 var(--outline);
   }
 
   /* ---------- Expanded gameplay UI ---------- */
   .drag-ghost{ position:fixed; z-index:60; font-size:84px; line-height:1; transform:translate(-50%,-50%) rotate(-8deg); pointer-events:none; filter:drop-shadow(0 10px 0 rgba(0,0,0,.28)); }
-  .doc-tool-btn:not(.active):not(.done){ opacity:.5; }
+  .doc-tool-btn:not(.active):not(.done){ opacity:1; }
+  .doc-tool-btn .doc-tool-name{ display:none !important; }
+  .doc-tool-btn{ justify-content:center; min-width:76px; }
+  .doc-tool-ic{ font-size:40px; }
+  #hoseBtn, #sirenBtn, #missionPill{ display:none !important; }
+  body.in-mission #garageRow{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); width:100%; }
+  #homePlayBtn{
+    width:64px; height:64px; min-width:64px; min-height:64px; border-radius:20px; border:4px solid #141e30;
+    background:linear-gradient(180deg,#0284c7,#0369a1); color:#fff;
+    font-family:"Fredoka",sans-serif; font-weight:800; font-size:28px; cursor:pointer;
+    box-shadow:0 6px 0 #141e30; display:inline-flex; align-items:center; justify-content:center; padding:0;
+  }
+  #jobCheerStars, #winStars{ font-size:32px; letter-spacing:3px; margin:4px 0 10px; }
+  .doc-tool-btn{ min-width:76px; min-height:76px; }
+  .job-card .job-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+  #jobCheerHome, #jobCheerAgain{ background:linear-gradient(180deg,#0284c7,#0369a1); color:#fff; }
   .doc-tool-btn.active{ border-color:#fde047; box-shadow:0 0 0 5px #fde047, 0 7px 0 #141e30, 0 0 26px rgba(253,224,71,.9); transform:translateX(-6px); animation:toolNudge .9s ease-in-out infinite alternate; touch-action:none; }
   @keyframes toolNudge{ from{ transform:translateX(-4px); } to{ transform:translateX(-14px); } }
   #targetRing{ z-index:3; pointer-events:auto; cursor:pointer; font-size:40px; display:grid; touch-action:none; }
@@ -377,49 +391,56 @@
   .beat-ring{ position:absolute; left:50%; top:50%; width:112px; height:112px; border-radius:50%; border:7px solid #e11d48; pointer-events:none; transform:translate(-50%,-50%) scale(2); }
 
   /* police */
-  #stopBtn{ position:absolute; right:3%; top:44%; width:118px; height:118px; border-radius:50%; border:6px solid #141e30; background:radial-gradient(circle at 35% 30%, #fecaca, #ef4444 65%, #b91c1c 100%); box-shadow:0 8px 0 #141e30, 0 14px 24px rgba(0,0,0,.35); cursor:pointer; pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0; color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; touch-action:none; }
+  #stopBtn{ position:absolute; right:3%; top:20%; z-index:14; width:114px; height:114px; border-radius:50%; border:6px solid #141e30; background:radial-gradient(circle at 35% 30%, #ef4444, #dc2626 65%, #991b1b 100%); box-shadow:0 8px 0 #141e30, 0 14px 24px rgba(0,0,0,.35); cursor:pointer; pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0; color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; touch-action:none; }
   #stopBtn.on{ box-shadow:0 0 0 7px #fde047, 0 8px 0 #141e30, 0 0 30px rgba(253,224,71,.9); }
-  #stopBtn .stop-hand{ font-size:40px; line-height:1; } #stopBtn .stop-word{ font-size:24px; text-shadow:0 2px 0 rgba(0,0,0,.4); }
-  #stopBtn .stop-bar{ width:76px; height:10px; border-radius:99px; background:#141e30; overflow:hidden; margin-top:3px; }
+  #stopBtn .stop-hand{ font-size:48px; line-height:1; } #stopBtn .stop-word{ display:none !important; }
+  #stopBtn .stop-bar{ width:72px; height:10px; border-radius:99px; background:#141e30; overflow:hidden; margin-top:4px; }
   #stopBtn .stop-bar i{ display:block; height:100%; width:0; background:#4ade80; }
   .traffic-car{ position:absolute; left:0; top:0; width:150px; height:76px; pointer-events:none; filter:drop-shadow(0 6px 0 rgba(20,30,48,.3)); will-change:transform; }
   .traffic-car svg{ width:100%; height:100%; display:block; }
-  .pet-walker{ position:absolute; transform:translate(-50%,-50%); width:128px; border:none; background:transparent; cursor:pointer; pointer-events:auto; display:flex; flex-direction:column-reverse; align-items:center; filter:drop-shadow(0 8px 0 rgba(20,30,48,.3)); animation:walkerBob 1.1s ease-in-out infinite alternate; padding:0; touch-action:none; }
-  .pet-walker svg{ width:92px; height:92px; display:block; overflow:visible; }
+  .pet-walker{ position:absolute; transform:translate(-50%,-50%); width:104px; border:none; background:transparent; cursor:pointer; pointer-events:auto; display:flex; flex-direction:column-reverse; align-items:center; filter:drop-shadow(0 8px 0 rgba(20,30,48,.3)); animation:walkerBob 1.1s ease-in-out infinite alternate; padding:0; touch-action:none; }
+  .pet-walker svg{ width:86px; height:86px; display:block; overflow:visible; }
   .pet-walker.walking{ animation:walkerBob .3s ease-in-out infinite alternate; }
   .pet-walker.crossed .walker-tag{ background:#4ade80; }
   .pet-walker.crossed{ animation:none; }
-  .pet-walker .walker-tag{ margin:0 0 -6px; font-size:13px; padding:2px 10px; }
+  .pet-walker .walker-tag{ margin:0 0 -6px; font-size:18px; padding:3px 10px; background:#fef08a; color:#0f172a; }
   .shake{ animation:shakeX .4s ease-in-out !important; }
   @keyframes shakeX{ 0%,100%{ transform:translate(-50%,-50%); } 20%{ transform:translate(calc(-50% - 12px),-50%); } 40%{ transform:translate(calc(-50% + 12px),-50%); } 60%{ transform:translate(calc(-50% - 8px),-50%); } 80%{ transform:translate(calc(-50% + 8px),-50%); } }
-  #vehicleStage.curb-car{ left:2%; bottom:23%; width:clamp(150px, 20vw, 200px); height:clamp(96px, 13vw, 128px); }
+  #vehicleStage.curb-car{ left:2%; bottom:23%; width:clamp(112px, 18vw, 190px); height:clamp(72px, 12vw, 122px); }
 
   /* school bus */
-  #stopZone{ position:absolute; transform:translate(-50%,-100%); width:150px; height:46px; border:5px dashed #fde047; border-radius:16px; background:rgba(253,224,71,.28); display:none; pointer-events:none; animation:zonePulse .8s ease-in-out infinite alternate; text-align:center; font-family:"Fredoka",sans-serif; font-weight:800; font-size:13px; color:#141e30; line-height:36px; }
+  #stopZone{ position:absolute; z-index:2; transform:translate(-50%,-100%); width:128px; height:42px; border:5px dashed #fde047; border-radius:16px; background:rgba(253,224,71,.28); display:none; pointer-events:none; animation:zonePulse .8s ease-in-out infinite alternate; text-align:center; font-family:"Fredoka",sans-serif; font-weight:800; font-size:20px; color:#141e30; line-height:32px; }
   @keyframes zonePulse{ from{ opacity:.55; } to{ opacity:1; } }
-  #driveBtn{ position:absolute; right:3%; top:44%; width:122px; height:122px; border-radius:50%; border:6px solid #141e30; cursor:pointer; pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:"Fredoka",sans-serif; font-weight:800; font-size:23px; color:#fff; box-shadow:0 8px 0 #141e30, 0 14px 24px rgba(0,0,0,.35); text-shadow:0 2px 0 rgba(0,0,0,.4); padding:0; touch-action:none; }
-  #driveBtn.brake{ background:radial-gradient(circle at 35% 30%, #fecaca, #ef4444 65%, #b91c1c 100%); }
-  #driveBtn.go{ background:radial-gradient(circle at 35% 30%, #bbf7d0, #22c55e 65%, #15803d 100%); animation:zonePulse .7s ease-in-out infinite alternate; }
-  .d-ic{ font-size:40px; line-height:1; }
-  .bus-sign{ position:absolute; transform:translate(-50%,-100%); width:104px; height:164px; pointer-events:none; filter:drop-shadow(0 8px 0 rgba(20,30,48,.28)); }
+  #driveBtn{ position:absolute; right:3%; top:20%; z-index:14; width:114px; height:114px; border-radius:50%; border:6px solid #141e30; cursor:pointer; pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:"Fredoka",sans-serif; font-weight:800; font-size:21px; color:#fff; box-shadow:0 8px 0 #141e30, 0 14px 24px rgba(0,0,0,.35); text-shadow:0 2px 0 rgba(0,0,0,.4); padding:0; touch-action:none; }
+  #driveBtn.brake{ background:radial-gradient(circle at 35% 30%, #ef4444, #dc2626 65%, #991b1b 100%); }
+  #driveBtn.go{ background:radial-gradient(circle at 35% 30%, #16a34a, #15803d 65%, #166534 100%); animation:zonePulse .7s ease-in-out infinite alternate; }
+  .d-ic{ font-size:48px; line-height:1; }
+  #driveBtn .d-lbl{ display:none !important; }
+  .bus-sign{ position:absolute; z-index:1; transform:translate(-50%,-100%); width:104px; height:164px; pointer-events:none; filter:drop-shadow(0 8px 0 rgba(20,30,48,.28)); }
   .bus-sign svg, .school-bldg svg{ width:100%; height:100%; display:block; }
-  .school-bldg{ position:absolute; transform:translate(-50%,-100%); width:min(300px, 40vw); height:min(250px, 33vw); pointer-events:none; filter:drop-shadow(0 8px 0 rgba(20,30,48,.28)); }
-  .bus-kid{ position:absolute; transform:translate(-50%,-50%); width:128px; border:none; background:transparent; cursor:pointer; pointer-events:auto; display:flex; flex-direction:column; align-items:center; filter:drop-shadow(0 8px 0 rgba(20,30,48,.3)); animation:walkerBob 1.1s ease-in-out infinite alternate; padding:0; touch-action:none; }
+  .school-bldg{ position:absolute; z-index:1; transform:translate(-50%,-100%); width:min(300px, 40vw); height:min(250px, 33vw); pointer-events:none; filter:drop-shadow(0 8px 0 rgba(20,30,48,.28)); }
+  .bus-kid{ position:absolute; z-index:6; transform:translate(-50%,-50%); width:128px; border:none; background:transparent; cursor:pointer; pointer-events:auto; display:flex; flex-direction:column; align-items:center; filter:drop-shadow(0 8px 0 rgba(20,30,48,.3)); animation:walkerBob 1.1s ease-in-out infinite alternate; padding:0; touch-action:none; }
   .bus-kid svg{ width:108px; height:108px; display:block; overflow:visible; }
+  .bus-kid.compact-3{ width:68px; }
+  .bus-kid.compact-3 svg{ width:60px; height:60px; }
+  .bus-kid.compact-3 .letter-badge{ min-width:50px; height:50px; font-size:30px; margin-top:-6px; }
+  .bus-kid.compact-mid{ width:92px; }
+  .bus-kid.compact-mid svg{ width:80px; height:80px; }
+  .bus-kid.compact-mid .letter-badge{ min-width:54px; height:54px; font-size:34px; margin-top:-8px; }
   .bus-kid.boarding, .bus-kid.out{ animation:none !important; pointer-events:none; }
   .bus-kid.out{ width:100px; }
   .letter-badge{ margin-top:-12px; min-width:62px; height:62px; border-radius:18px; background:#fff; border:5px solid #141e30; box-shadow:0 5px 0 #141e30; display:grid; place-items:center; font-family:"Fredoka",sans-serif; font-weight:800; font-size:42px; color:#e11d48; line-height:1; }
 
   /* firefighter tank, hydrant, ladder */
-  #tankWrap{ display:flex; align-items:center; gap:6px; flex:0 0 auto; }
-  .tank-ic{ font-size:22px; }
+  #tankWrap{ display:flex; align-items:center; gap:6px; flex:0 0 auto; background:#141e30; border-radius:999px; padding:3px 10px 3px 8px; }
+  .tank-ic{ font-size:20px; color:#ffffff; }
   #tankBar{ width:clamp(70px, 14vw, 130px); height:18px; border-radius:99px; background:#141e30; border:3px solid #fff; overflow:hidden; }
   #tankFill{ display:block; height:100%; width:100%; background:linear-gradient(90deg, #0284c7, #38bdf8); transition:width .08s linear; }
-  #hydrantBtn{ position:absolute; left:33%; bottom:35%; z-index:8; width:108px; border:none; background:transparent; cursor:pointer; display:flex; flex-direction:column; align-items:center; padding:0; filter:drop-shadow(0 8px 0 rgba(20,30,48,.3)); touch-action:none; animation:truckIdle .8s ease-in-out infinite alternate; }
-  #hydrantBtn svg{ width:78px; height:94px; display:block; }
-  #hydrantBtn span{ background:#fff; border:3px solid #141e30; border-radius:99px; padding:1px 8px; font-family:"Fredoka",sans-serif; font-weight:800; font-size:11.5px; color:#141e30; margin-top:-4px; white-space:nowrap; }
-  #ladderBtn{ position:absolute; left:6%; top:44%; width:150px; min-height:116px; border-radius:26px; border:5px solid #141e30; background:linear-gradient(180deg, #fde68a, #f59e0b); box-shadow:0 8px 0 #141e30, 0 0 26px rgba(253,224,71,.9); cursor:pointer; pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:"Fredoka",sans-serif; font-weight:800; font-size:15px; color:#141e30; padding:8px; animation:zonePulse .8s ease-in-out infinite alternate; touch-action:none; }
-  #friendStage.on-roof{ left:63%; right:auto; top:20%; bottom:auto; }
+  #hydrantBtn{ position:absolute; left:4%; bottom:48%; z-index:8; width:88px; border:none; background:transparent; cursor:pointer; display:flex; flex-direction:column; align-items:center; padding:0; filter:drop-shadow(0 8px 0 rgba(20,30,48,.3)); touch-action:none; animation:truckIdle .8s ease-in-out infinite alternate; }
+  #hydrantBtn svg{ width:66px; height:80px; display:block; }
+  #hydrantBtn span{ background:#fff; border:3px solid #141e30; border-radius:99px; padding:1px 8px; font-family:"Fredoka",sans-serif; font-weight:800; font-size:16px; color:#141e30; margin-top:-4px; white-space:nowrap; }
+  #ladderBtn{ position:absolute; left:6%; top:44%; z-index:15; width:116px; min-height:112px; border-radius:26px; border:5px solid #141e30; background:linear-gradient(180deg, #fde68a, #f59e0b); box-shadow:0 8px 0 #141e30, 0 0 26px rgba(253,224,71,.9); cursor:pointer; pointer-events:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:"Fredoka",sans-serif; font-weight:800; font-size:15px; color:#141e30; padding:8px; animation:zonePulse .8s ease-in-out infinite alternate; touch-action:none; }
+  #friendStage.on-roof{ left:auto; right:12px; top:14%; bottom:auto; }
   #friendStage.sliding{ right:auto; bottom:auto; z-index:9; animation:none; transition:none; }
   #friendStage.rescued-ground{ right:auto; bottom:auto; z-index:6; transition:none; }
   #friendStage{ transition:left .9s ease, top .9s ease; }
@@ -479,8 +500,9 @@
   .rbadge{
     width:36px; height:36px; border-radius:50%;
     border:3px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12);
+    color:#ffffff;
     display:grid; place-items:center; font-size:19px; cursor:pointer; padding:0;
-    filter:grayscale(1) opacity(.38); transition:transform .35s cubic-bezier(.34,1.8,.5,1), filter .3s;
+    filter:grayscale(1) opacity(.55); transition:transform .35s cubic-bezier(.34,1.8,.5,1), filter .3s;
   }
   .rbadge.earned{
     filter:none; border-color:#141e30;
@@ -519,7 +541,7 @@
   #dispGoBtn{
     min-width:190px; min-height:66px;
     border:4px solid #141e30; border-radius:999px;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    background:linear-gradient(180deg, #16a34a 0%, #15803d 100%);
     color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:21px;
     padding:11px 28px; cursor:pointer; box-shadow:0 6px 0 #141e30;
     text-shadow:0 2px 0 rgba(0,0,0,.3);
@@ -593,35 +615,185 @@
   }
 
   @media (max-width: 620px){
-    #hud{ padding:max(8px, env(safe-area-inset-top)) 8px 0 8px; gap:6px; }
+    #hud{ padding:max(6px, env(safe-area-inset-top)) 8px 0 8px; gap:6px; flex-wrap:nowrap; }
     #hootBtn{ width:64px; height:64px; flex:0 0 64px; }
-    #bubble{ display:none; }
-    #starBar{ padding:5px 10px; gap:3px; min-height:64px; }
+    #bubble{ display:inline-flex; font-size:20px; max-width:none; padding:6px 10px; }
+    #starBar{ display:none; }
     .wstar{ font-size:20px; }
-    #doneBtn{ padding:6px 12px; font-size:15px; }
+    #doneBtn{ width:64px; height:64px; min-width:64px; min-height:64px; font-size:26px; }
     #rescueDeck{ padding:7px 8px 10px; border-radius:24px; }
     .deck-header{ flex-wrap:wrap; justify-content:center; gap:6px; margin-bottom:6px; }
     .siren-pill{ display:none; }
     .action-pill-btn{ font-size:14px; padding:8px 12px; }
     #garageRow{ gap:6px; }
-    .bay-title{ font-size:11px; padding:2px 6px; }
-    #vehicleStage{ left:2%; bottom:24.5%; width:190px; height:120px; }
-    #vehicleStage.giant-bus{ left:3%; bottom:25%; width:255px; height:160px; }
-    #friendStage{ right:3%; bottom:26%; width:98px; height:108px; }
-    #doctorStageWrap{ flex-direction:row; gap:8px; top:43%; }
-    #giantTeddyWrap{ width:176px; height:226px; }
-    .teddy-spot{ width:64px; height:64px; font-size:28px; }
-    .doc-tool-btn{ min-width:148px; min-height:64px; font-size:14px; padding:5px 8px; gap:6px; }
-    .doc-tool-ic{ font-size:26px; }
+    #vehicleStage{ left:2%; bottom:24.5%; width:180px; height:114px; }
+    #vehicleStage.curb-car{ left:2px; bottom:23%; width:96px; height:66px; min-height:64px; }
+    #vehicleStage.giant-bus{ left:4px; bottom:34%; width:146px; height:92px; }
+    #driveBtn, #stopBtn{ width:86px; height:86px; top:16%; bottom:auto; right:8px; font-size:18px; }
+    .bus-sign{ width:76px; height:118px; }
+    .bus-kid{ width:84px; }
+    .bus-kid svg{ width:72px; height:72px; }
+    .bus-kid .letter-badge{ min-width:54px; height:54px; font-size:34px; margin-top:-8px; }
+    #stopBtn .stop-hand, #driveBtn .d-ic{ font-size:36px; }
+    #friendStage{ right:8px; bottom:26%; width:84px; height:92px; }
+    #friendStage.on-roof{ left:auto; right:8px; top:12%; }
+    #doctorStageWrap{ flex-direction:column; gap:10px; width:96vw; }
+    #giantTeddyWrap{ width:min(76vw, 280px); height:min(38dvh, 300px); }
+    .teddy-spot{ width:54px; height:54px; font-size:26px; }
+    .doc-tool-tray{ flex-direction:row; flex-wrap:wrap; justify-content:center; width:94vw; gap:6px; }
+    .doc-tool-btn, body.stage-1 .doc-tool-btn{ min-width:64px; min-height:64px; font-size:13px; padding:4px 8px; }
+    .doc-tool-ic{ font-size:32px; }
     .crosswalk-walker, .bus-student{ width:115px; height:130px; }
     .crosswalk-walker svg, .bus-student svg{ width:96px; height:96px; }
-    .bay-btn{ min-height:88px; padding:4px; }
-    .bay-svg{ width:48px; height:38px; }
-    .fire-zone{ width:96px; height:96px; }
+    .pet-walker{ width:78px; }
+    .pet-walker svg{ width:64px; height:64px; }
+    .bay-btn{ min-height:76px; padding:4px; }
+    .bay-svg{ width:60px; height:46px; }
+    .fire-zone{ width:92px; height:92px; }
+    #doctorStageWrap{ top:auto; }
+  }
+
+  /* Picture-first prompts, tap gate, celebrations, and growth stages */
+  #bubble{
+    max-width:min(72vw, 520px);
+    font-size:clamp(20px, 2.8vw, 26px);
+  }
+  .fire-zone{ width:112px; height:118px; }
+  .zone-badge{ margin-top:8px; font-size:14px; }
+  .fire-zone[data-zone="top"]{ justify-content:flex-start; height:96px; }
+  .fire-zone[data-zone="top"] .zone-badge{ order:-1; margin-top:0; margin-bottom:6px; }
+  .fire-zone[data-zone="top"] .zone-meter{ order:1; }
+  @media (max-width:540px){
+    .fire-zone, body.stage-1 .fire-zone{ width:92px; height:100px; }
+    .fire-zone[data-zone="top"]{ height:84px; }
+    #hydrantBtn{ left:auto; right:12px; bottom:25%; }
+  }
+  #friendStage.on-roof{ left:auto; right:12px; top:12%; }
+  #tapGate{
+    position:fixed; inset:0; z-index:90;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(14, 48, 84, .38);
+    padding:18px;
+  }
+  #tapGate[hidden]{ display:none !important; }
+  #tapGateBtn{
+    min-width:min(86vw, 440px); min-height:128px;
+    border-radius:40px; border:6px solid #141e30;
+    background:linear-gradient(180deg, #ffe66d 0%, #f5b400 100%);
+    box-shadow:0 10px 0 #141e30, 0 18px 32px rgba(0,0,0,.28);
+    font-family:"Fredoka",sans-serif; font-weight:800; font-size:clamp(32px, 7vw, 48px);
+    color:#141e30; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    cursor:pointer;
+  }
+  #tapGateBtn .tap-hoot{ font-size:54px; line-height:1; }
+  #jobCheer{
+    position:fixed; inset:0; z-index:70;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(20,30,48,.42); padding:16px;
+  }
+  #jobCheer[hidden]{ display:none !important; }
+  .job-card{
+    width:min(92vw, 440px); background:#fffef8; border:6px solid #141e30; border-radius:32px;
+    box-shadow:0 12px 0 #141e30; padding:22px 18px 18px; text-align:center;
+  }
+  .job-card .job-pic{ font-size:64px; line-height:1; }
+  .job-card h2{ margin:8px 0 6px; font-family:"Fredoka",sans-serif; font-size:32px; color:#141e30; }
+  .job-card p{ margin:0 0 14px; font-weight:800; font-size:18px; color:#334155; }
+  .job-card button, .win-btn.home, #againBtn{
+    min-width:168px; min-height:68px; margin:6px;
+    border-radius:999px; border:4px solid #141e30;
+    font-family:"Fredoka",sans-serif; font-weight:800; font-size:22px; cursor:pointer;
+  }
+  .job-card button{ background:linear-gradient(180deg,#16a34a,#15803d); color:#fff; }
+  .win-btns{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+  .win-btn.home{ background:linear-gradient(180deg,#0284c7,#0369a1); color:#fff; }
+  .doc-tool-btn.hint-glow, .fire-zone.hint-glow, #ladderBtn.hint-glow{
+    box-shadow:0 0 0 6px #fde047, 0 0 28px rgba(253,224,71,.95);
+  }
+  .doc-tool-btn.wiggle, .bay-btn.wiggle{ animation:softWiggle .45s ease; }
+  @keyframes softWiggle{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-7px) rotate(-3deg); }
+    75%{ transform:translateX(7px) rotate(3deg); }
+  }
+  #promptPic{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:42px; height:42px; margin-right:6px; font-size:28px; vertical-align:middle;
+  }
+  body.stage-1 .fire-zone{ width:124px; height:128px; }
+  @media (max-width:540px){
+    body.stage-1 .fire-zone{ width:96px; height:104px; }
+    #doctorStageWrap{ flex-direction:column; width:96vw; height:auto; gap:8px; top:auto; }
+    #giantTeddyWrap{ width:min(78vw, 300px); height:min(40dvh, 330px); }
+    #targetRing{ font-size:26px; width:48px; height:48px; }
+    .doc-tool-tray{ margin-top:4px; }
+    .doc-tool-tray{ flex-direction:row; flex-wrap:wrap; justify-content:center; width:94vw; gap:6px; }
+    .doc-tool-btn, body.stage-1 .doc-tool-btn{ min-width:108px; min-height:64px; font-size:13px; padding:4px 8px; }
+  }
+  body.stage-1 .doc-tool-btn, body.stage-1 .bay-btn{ min-height:76px; }
+  @media (max-height: 500px){
+    #hud{ padding-top:4px; }
+    #bubble{ max-width:none; font-size:18px; padding:5px 10px; }
+    #badgeRibbon, .deck-header{ display:none; }
+    #starBar{ display:flex; padding:4px 8px; min-width:148px; }
+    .wstar{ font-size:22px; filter:none; opacity:.72; }
+    .wstar.on{ opacity:1; }
+    #rescueDeck{ padding:4px 8px 6px; margin-bottom:4px; border-radius:18px; }
+    .bay-btn{ min-height:64px; }
+    .bay-svg{ width:50px; height:38px; }
+    #vehicleStage{ width:140px; height:86px; bottom:27%; }
+    #friendStage{ width:84px; height:92px; z-index:8; }
+    #friendStage.on-roof{ top:20%; right:12px; left:auto; }
+    .fire-zone, body.stage-1 .fire-zone{ width:64px; height:64px; }
+    .fire-zone[data-zone="top"]{ height:64px; }
+    .zone-meter{ width:54px; height:11px; margin-bottom:-6px; }
+    .zone-badge{ margin-top:6px; font-size:11px; padding:1px 6px; }
+    .fire-zone[data-zone="top"] .zone-badge{ margin-bottom:3px; }
+    #sceneFire{ transform:translateY(36px); }
+    #hydrantBtn{ left:auto; right:12px; bottom:28%; width:68px; }
+    #hydrantBtn svg{ width:46px; height:54px; }
+    #hydrantBtn span{ font-size:13px; padding:1px 6px; }
+    #doctorStageWrap{ flex-direction:row; width:96vw; height:auto; max-height:58%; gap:8px; }
+    #giantTeddyWrap{ width:132px; height:148px; }
+    .teddy-spot{ width:46px; height:46px; font-size:22px; }
+    .doc-tool-tray{ flex-direction:row; flex-wrap:nowrap; justify-content:center; max-width:none; gap:6px; }
+    .doc-tool-btn, body.stage-1 .doc-tool-btn{ min-width:74px; width:74px; min-height:64px; height:64px; font-size:12px; padding:2px 6px; }
+    #vehicleStage.giant-bus{ left:3%; bottom:34%; width:230px; height:118px; }
+    #driveBtn, #stopBtn{ width:82px; height:82px; top:82px; bottom:auto; right:10px; }
+    .bus-sign{ width:84px; height:132px; }
+    .doc-tool-btn span{ white-space:nowrap; }
+    .pet-walker{ width:90px; }
+    .pet-walker svg{ width:64px; height:64px; }
+  }
+  body.modal-open #hud,
+  body.modal-open #rescueDeck,
+  body.modal-open #rescueLayer,
+  body.modal-open #vehicleStage,
+  body.modal-open #hydrantBtn,
+  body.modal-open #friendStage{ visibility:hidden !important; }
   }
 </style>
 </head>
 <body>
+<div id="tapGate">
+  <button id="tapGateBtn" type="button" aria-label="Tap to Play">
+    <span class="tap-hoot" aria-hidden="true">🦉</span>
+    <span>Tap to Play</span>
+  </button>
+</div>
+<div id="jobCheer" hidden>
+  <div class="job-card">
+    <div class="job-pic" id="jobCheerPic" aria-hidden="true">🚒</div>
+    <h2 id="jobCheerTitle">Kitten is safe!</h2>
+    <p id="jobCheerMsg">You helped the town!</p>
+        <div id="jobCheerStars" aria-label="Stars earned">☆☆☆☆</div>
+        <div class="job-actions">
+          <button id="jobCheerNext" type="button">➡️ Next Job</button>
+          <button id="jobCheerAgain" type="button">🔁 Play Again</button>
+          <button id="jobCheerHome" type="button">🏠 Home</button>
+        </div>
+  </div>
+</div>
 <div id="stage">
 
   <!-- ===================================================================
@@ -644,8 +816,12 @@
     <g transform="translate(720,235)">
       <rect x="-185" y="35" width="370" height="275" rx="16" fill="#fef3c7" stroke="#141e30" stroke-width="7"/>
       <polygon points="-210,42 0,-75 210,42" fill="#ef4444" stroke="#141e30" stroke-width="7" stroke-linejoin="round"/>
-      <rect x="-125" y="-15" width="250" height="44" rx="12" fill="#ffffff" stroke="#141e30" stroke-width="5.5"/>
+      <rect id="bakerySign" x="-125" y="-15" width="250" height="44" rx="12" fill="#ffffff" stroke="#141e30" stroke-width="5.5"/>
       <text x="0" y="15" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="800" font-size="23" fill="#141e30">TOWN BAKERY</text>
+      <circle id="markRoof" cx="0" cy="-48" r="8" fill="none"/>
+      <circle id="markWinL" cx="-98" cy="104" r="8" fill="none"/>
+      <circle id="markWinR" cx="98" cy="104" r="8" fill="none"/>
+      <circle id="markDoor" cx="28" cy="248" r="8" fill="none"/>
       <rect id="winLeft" x="-140" y="65" width="84" height="78" rx="10" fill="#7f1d1d" stroke="#141e30" stroke-width="6"/>
       <line x1="-98" y1="65" x2="-98" y2="143" stroke="#141e30" stroke-width="5"/>
       <line x1="-140" y1="104" x2="-56" y2="104" stroke="#141e30" stroke-width="5"/>
@@ -684,15 +860,17 @@
       <path d="M-104 40 Q0 10 104 40 L104 75 L-104 75 Z" fill="#4ade80"/>
       <line x1="0" y1="-110" x2="0" y2="80"/><line x1="-110" y1="-15" x2="110" y2="-15"/>
     </g>
-    <!-- Doctor Red Cross Crest & Heartbeat Monitor on Right Wall -->
-    <g transform="translate(1240,220)" stroke="#141e30" stroke-width="6">
+    <!-- Doctor Red Cross Crest on Right Wall (below HUD) -->
+    <g transform="translate(1240,380)" stroke="#141e30" stroke-width="6">
       <circle cx="0" cy="0" r="64" fill="#ffffff"/>
       <rect x="-14" y="-38" width="28" height="76" rx="6" fill="#ef4444"/>
       <rect x="-38" y="-14" width="76" height="28" rx="6" fill="#ef4444"/>
     </g>
-    <!-- Big Cozy Exam Table Cushion in Center for Giant Teddy Bear -->
-    <ellipse cx="620" cy="610" rx="280" ry="52" fill="#f472b6" stroke="#141e30" stroke-width="7"/>
-    <ellipse cx="620" cy="598" rx="255" ry="38" fill="#fbcfe8" stroke="#141e30" stroke-width="5"/>
+    <!-- Cozy Clinic Floor Rug + Centered Exam Table Cushion for Giant Teddy Bear -->
+    <ellipse cx="720" cy="700" rx="430" ry="72" fill="#bae6fd" stroke="#38bdf8" stroke-width="6"/>
+    <ellipse cx="720" cy="700" rx="370" ry="54" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="4" stroke-dasharray="16 12"/>
+    <ellipse cx="720" cy="596" rx="300" ry="54" fill="#f472b6" stroke="#141e30" stroke-width="7"/>
+    <ellipse cx="720" cy="584" rx="272" ry="38" fill="#fbcfe8" stroke="#141e30" stroke-width="5"/>
   </svg>
 
   <!-- ===================================================================
@@ -706,11 +884,11 @@
     </defs>
     <rect width="1440" height="900" fill="url(#skyPol)" fill-opacity="0.28"/>
     <path d="M0 230 Q420 170 920 220 T1440 200 L1440 900 L0 900 Z" fill="#4ade80" fill-opacity="0.58" stroke="#141e30" stroke-width="6"/>
-    <g transform="translate(1210,120)" stroke="#141e30" stroke-width="6">
+    <g transform="translate(980,120)" stroke="#141e30" stroke-width="6">
       <rect x="-16" y="40" width="32" height="90" rx="6" fill="#b45309"/>
       <circle cx="0" cy="0" r="58" fill="#22c55e"/><circle cx="-38" cy="22" r="42" fill="#16a34a"/><circle cx="38" cy="22" r="42" fill="#16a34a"/>
     </g>
-    <g transform="translate(1010,190)" stroke="#141e30" stroke-width="5.5">
+    <g transform="translate(260,195)" stroke="#141e30" stroke-width="5.5">
       <rect x="-8" y="10" width="16" height="60" fill="#78350f"/>
       <rect x="-92" y="-36" width="184" height="52" rx="16" fill="#4ade80"/>
       <text x="0" y="-2" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="800" font-size="22" fill="#141e30" stroke="none">SAFE PARK</text>
@@ -753,12 +931,12 @@
   <!-- Active Rescue Vehicle on the Road -->
   <div id="vehicleStage" role="button" tabindex="0" aria-label="Rescue vehicle"></div>
 
-  <button id="hydrantBtn" type="button" aria-label="Fire hydrant refill"><svg viewBox="0 0 90 110"><g stroke="#141e30" stroke-width="5" stroke-linejoin="round"><rect x="22" y="40" width="46" height="60" rx="8" fill="#ef4444"/><path d="M16 42 A29 29 0 0 1 74 42 Z" fill="#dc2626"/><rect x="10" y="52" width="70" height="14" rx="5" fill="#fde047"/><rect x="14" y="92" width="62" height="12" rx="5" fill="#b91c1c"/><circle cx="45" cy="18" r="8" fill="#94a3b8"/></g></svg><span>HOLD to refill 💧</span></button>
+  <button id="hydrantBtn" type="button" aria-label="Fire hydrant refill"><svg viewBox="0 0 90 110"><g stroke="#141e30" stroke-width="5" stroke-linejoin="round"><rect x="22" y="40" width="46" height="60" rx="8" fill="#ef4444"/><path d="M16 42 A29 29 0 0 1 74 42 Z" fill="#dc2626"/><rect x="10" y="52" width="70" height="14" rx="5" fill="#fde047"/><rect x="14" y="92" width="62" height="12" rx="5" fill="#b91c1c"/><circle cx="45" cy="18" r="8" fill="#94a3b8"/></g></svg><span aria-hidden="true">💧👆</span></button>
 
   <!-- Town Animal Friend (Shown in Firefighter mode) -->
   <div id="friendStage" role="button" tabindex="0" aria-label="Animal friend">
     <div id="friendSvgWrap"></div>
-    <div id="friendBadge">Kitten!</div>
+    <div id="friendBadge" aria-hidden="true">😿</div>
   </div>
 
   <!-- 60fps Canvas (Firefighter Roaring Flames & Water Hose Stream + Confetti) -->
@@ -773,22 +951,23 @@
       <button id="hootBtn" type="button" aria-label="Hoot the Owl">
         <svg viewBox="0 0 200 210" aria-hidden="true"><path d="M82 178 L100 205 L118 178 Z" fill="#8a5a33"/><ellipse cx="34" cy="128" rx="17" ry="40" fill="#8a5a33" transform="rotate(14 34 128)"/><ellipse cx="166" cy="128" rx="17" ry="40" fill="#8a5a33" transform="rotate(-14 166 128)"/><ellipse cx="100" cy="118" rx="66" ry="72" fill="#a06a3b"/><ellipse cx="100" cy="140" rx="44" ry="46" fill="#fdeed3"/><path d="M52 44 Q40 14 62 22 Q74 27 70 48 Z" fill="#8a5a33"/><path d="M148 44 Q160 14 138 22 Q126 27 130 48 Z" fill="#8a5a33"/><circle cx="100" cy="72" r="52" fill="#a06a3b"/><ellipse cx="78" cy="74" rx="24" ry="26" fill="#fdeed3"/><ellipse cx="122" cy="74" rx="24" ry="26" fill="#fdeed3"/><circle cx="78" cy="72" r="11" fill="#17324f"/><circle cx="122" cy="72" r="11" fill="#17324f"/><circle cx="82" cy="68" r="4" fill="#fff"/><circle cx="126" cy="68" r="4" fill="#fff"/><circle cx="56" cy="94" r="8" fill="#ffb59d" opacity=".85"/><circle cx="144" cy="94" r="8" fill="#ffb59d" opacity=".85"/><path d="M90 88 Q100 84 110 88 Q106 102 100 104 Q94 102 90 88 Z" fill="#ff9f1c" stroke="#e07f00" stroke-width="1.5"/></svg>
       </button>
-      <div id="bubble" aria-live="polite">🚒 <b>FIREFIGHTER!</b> Hold or drag your finger across the <b>burning windows &amp; roof</b> to spray the <b>Water Hose</b> and put out the fire!</div>
+      <div id="bubble" aria-live="polite"><span id="promptPic" aria-hidden="true">🚒</span><span aria-hidden="true">💦🔥👆</span></div>
     </div>
     <div class="hud-right">
-      <div id="badgeRibbon" aria-label="Rescue badges"><span class="rbadge" data-badge="firefighter" title="Fire Chief Badge">🔥</span><span class="rbadge" data-badge="doctor" title="Super Doctor Badge">🩺</span><span class="rbadge" data-badge="police" title="Safety Officer Badge">⭐</span><span class="rbadge" data-badge="teacher" title="Bus Captain Badge">🚌</span></div>
+      <div id="badgeRibbon" aria-label="Rescue badges"><span class="rbadge" data-badge="firefighter" aria-hidden="true" title="Fire Chief Badge">🔥</span><span class="rbadge" data-badge="doctor" aria-hidden="true" title="Super Doctor Badge">🩺</span><span class="rbadge" data-badge="police" aria-hidden="true" title="Safety Officer Badge">⭐</span><span class="rbadge" data-badge="teacher" aria-hidden="true" title="Bus Captain Badge">🚌</span></div>
       <div id="starBar" aria-label="Rescue stars">
-        <span class="wstar">⭐</span><span class="wstar">⭐</span><span class="wstar">⭐</span><span class="wstar">⭐</span><span class="wstar">⭐</span>
+        <span class="wstar" aria-hidden="true">⭐</span><span class="wstar" aria-hidden="true">⭐</span><span class="wstar" aria-hidden="true">⭐</span><span class="wstar" aria-hidden="true">⭐</span><span class="wstar" aria-hidden="true">⭐</span>
       </div>
-      <button id="doneBtn" type="button">🏆 Done</button>
+      <button id="homePlayBtn" type="button" aria-label="Home"><span aria-hidden="true">🏠</span></button>
+      <button id="doneBtn" type="button" aria-label="Done"><span aria-hidden="true">🏆</span></button>
     </div>
   </div>
 
   <!-- Bottom 4-Vehicle Rescue Patrol Console -->
   <div id="rescueDeck" role="group" aria-label="Town Rescue Patrol Vehicles">
     <div class="deck-header">
-      <span class="siren-pill" id="missionPill">💦 HOLD &amp; AIM THE FIRE TRUCK WATER HOSE ON THE FLAMES!</span>
-      <div id="tankWrap"><span class="tank-ic">💧</span><div id="tankBar"><i id="tankFill"></i></div></div>
+      <span class="siren-pill" id="missionPill" aria-hidden="true">💦🔥</span>
+      <div id="tankWrap"><span class="tank-ic" aria-hidden="true">💧</span><div id="tankBar"><i id="tankFill"></i></div></div>
       <div id="busModeRow" role="group" aria-label="School bus topic"><button type="button" class="bmode-btn on" data-bm="abc">🔤 ABC</button><button type="button" class="bmode-btn" data-bm="num">🔢 123</button><button type="button" class="bmode-btn" data-bm="col">🎨 Colors</button></div>
       <div class="deck-actions">
         <button id="hoseBtn" class="action-pill-btn" type="button">💦 Spray Water Hose!</button>
@@ -839,9 +1018,11 @@
     <div class="win-card">
       <div class="win-trophy" aria-hidden="true">🚒🚑🚓🚌</div>
       <h2>Rescue Hero!</h2>
-      <p>You sprayed out the fires, gave Giant Teddy Bear a checkup, walked pets across the street, and loaded the School Bus!</p>
+      <p id="winMsg">You helped every friend in town!</p>
+      <div id="winStars" aria-label="Stars earned">⭐⭐⭐⭐</div>
       <div class="win-btns">
-        <button id="againBtn" class="big-play" type="button">↻ Keep Playing</button>
+        <button id="againBtn" class="big-play" type="button">🔁 Play Again</button>
+        <button id="homeBtn" class="win-btn home" type="button">🏠 Home</button>
       </div>
     </div>
   </div>
@@ -878,10 +1059,14 @@
     canvas.width = W * DPR; canvas.height = H * DPR;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", function(){
+    resize();
+    placeFireZones();
+    placeDoctorOnTable();
+  });
   resize();
 
-  /* ---------- Kid Profile Detection (Riley age 2 vs Zane age 3) ---------- */
+  /* ---------- Kid Profile Detection ---------- */
   var urlKid = "";
   try{ urlKid = String(new URLSearchParams(window.location.search).get("kid") || "").toLowerCase(); }catch(e){}
   function isKidB(){
@@ -891,7 +1076,22 @@
       return !!(window.parent && window.parent.__llNameKey && window.parent.__llNameKey() === "kidb");
     }catch(e){ return urlKid === "kidb"; }
   }
-  var RILEY_MODE = isKidB();
+  var YOUNG_MODE = isKidB();
+  function readStage(){
+    var n = 0;
+    try{ n = parseInt(new URLSearchParams(window.location.search).get("stage") || "", 10); }catch(e){}
+    if(!(n >= 1 && n <= 4)){
+      try{ n = parseInt(localStorage.getItem("hootworld.gameStage.v1") || "", 10); }catch(e2){ n = 0; }
+    }
+    if(n >= 1 && n <= 4) return n;
+    if(urlKid === "kidb") return 1;
+    if(urlKid === "kida") return 2;
+    return YOUNG_MODE ? 1 : 2;
+  }
+  var STAGE = readStage();
+  YOUNG_MODE = STAGE <= 2;
+  document.body.classList.add("stage-" + STAGE);
+  var gameStarted = false;
 
   /* ---------- Voice Engine (Strictly Verified Real Hoot Clips Only!) ---------- */
   var voiceA = new Audio();
@@ -899,11 +1099,12 @@
   var audioUnlocked = false, pendingBootClips = null, dead = false;
   var lastStepClips = null, idleHelpTimer = null, idleHelpReminded = false;
   function hasClip(id){
+    if(!id) return false;
     try{
       if(window.parent && window.parent.HOOT_HAVE && window.parent.HOOT_HAVE[id]) return true;
       if(window.HOOT_HAVE && window.HOOT_HAVE[id]) return true;
     }catch(e){}
-    return false;
+    return true;
   }
   function stopParentVoice(){
     try{
@@ -955,9 +1156,20 @@
     idleHelpReminded = false;
     armIdleHelp();
   }, true);
-  var voiceGen = 0;
-  function playVoice(clips, isBoot){
+  var voiceGen = 0, voiceActiveSeq = null;
+  function setDucking(talking){
+    try{
+      if(sfxDuckGain && actx){
+        sfxDuckGain.gain.setTargetAtTime(talking ? 0.25 : 0.92, actx.currentTime, 0.03);
+      }
+    }catch(e){}
+  }
+  function playVoice(clips, isBoot, queueIfBusy){
     if(dead || !clips || !clips.length) return;
+    if(queueIfBusy && voiceActiveSeq && !voiceA.paused && !voiceA.ended){
+      for(var q = 0; q < clips.length; q++) voiceActiveSeq.push(clips[q]);
+      return;
+    }
     if(isBoot){
       var bootId = clips[0];
       if(bootId){
@@ -970,18 +1182,23 @@
     }
     stopParentVoice();
     var myGen = ++voiceGen;
+    var seq = clips.slice();
+    voiceActiveSeq = seq;
     var i = 0;
     voiceA.onended = null; voiceA.onerror = null;
     try{ voiceA.pause(); }catch(e){}
     function step(){
-      if(dead || myGen !== voiceGen || i >= clips.length) return;
-      var id = clips[i++];
+      if(dead || myGen !== voiceGen){ return; }
+      if(i >= seq.length){ voiceActiveSeq = null; setDucking(false); return; }
+      var id = seq[i++];
       if(!id) { step(); return; }
       voiceA.muted = false;
       voiceA.src = "assets/voice/" + id + ".mp3";
       voiceA.onended = step; voiceA.onerror = step;
+      setDucking(true);
       var p = voiceA.play();
       if(p && p.catch) p.catch(function(){
+        setDucking(false);
         if(!audioUnlocked && !pendingBootClips) pendingBootClips = clips.slice();
       });
     }
@@ -1004,12 +1221,68 @@
     }
   }
 
-  /* ---------- WebAudio Siren, Water Spray, Stethoscope Heartbeat & School Bell ---------- */
-  var actx = null;
+  /* ---------- WebAudio Siren, Water Spray, Stethoscope Heartbeat, School Bell & Warm Musical Bed ---------- */
+  var actx = null, masterBus = null, sfxDuckGain = null;
+  var bgMusicTimer = null, bgMusicStep = 0;
+  var BG_MELODY = [523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 880.00, 659.25];
+  var BG_BASS   = [261.63, 261.63, 329.63, 329.63, 293.66, 293.66, 392.00, 392.00];
   function ac(){
-    if(!actx){ var A = window.AudioContext || window.webkitAudioContext; if(A) actx = new A(); }
+    if(!actx){
+      var A = window.AudioContext || window.webkitAudioContext;
+      if(A){
+        actx = new A();
+        try{
+          var duck = actx.createGain();
+          duck.gain.value = 0.92;
+          var comp = actx.createDynamicsCompressor();
+          comp.threshold.value = -10;
+          comp.knee.value = 12;
+          comp.ratio.value = 10;
+          comp.attack.value = 0.004;
+          comp.release.value = 0.12;
+          duck.connect(comp);
+          comp.connect(actx.destination);
+          sfxDuckGain = duck;
+          masterBus = duck;
+        }catch(e){ masterBus = actx.destination; }
+      }
+    }
     if(actx && actx.state === "suspended") actx.resume();
     return actx;
+  }
+  function destNode(c){ return masterBus || c.destination; }
+  function startPlayBed(){
+    if(bgMusicTimer || dead) return;
+    bgMusicTimer = setInterval(function(){
+      if(dead || !gameStarted || document.hidden) return;
+      try{
+        var c = ac(); if(!c || c.state !== "running") return;
+        var talking = !voiceA.paused && !voiceA.ended && voiceA.currentTime > 0;
+        var duck = talking ? 0.14 : 1.0;
+        var t = c.currentTime;
+        var idx = bgMusicStep % BG_MELODY.length;
+        bgMusicStep++;
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(BG_MELODY[idx], t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.068 * duck, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.34);
+        o.connect(g); g.connect(destNode(c));
+        o.start(t); o.stop(t + 0.36);
+        if(idx % 2 === 0){
+          var b = c.createOscillator(), bg = c.createGain();
+          b.type = "sine"; b.frequency.setValueAtTime(BG_BASS[idx], t);
+          bg.gain.setValueAtTime(0.0001, t);
+          bg.gain.linearRampToValueAtTime(0.052 * duck, t + 0.02);
+          bg.gain.exponentialRampToValueAtTime(0.0008, t + 0.40);
+          b.connect(bg); bg.connect(destNode(c));
+          b.start(t); b.stop(t + 0.42);
+        }
+      }catch(e){}
+    }, 340);
+  }
+  function stopPlayBed(){
+    if(bgMusicTimer){ clearInterval(bgMusicTimer); bgMusicTimer = null; }
   }
   function sfxSiren(){
     try{
@@ -1020,9 +1293,9 @@
       o.frequency.linearRampToValueAtTime(860, t + 0.22);
       o.frequency.linearRampToValueAtTime(520, t + 0.44);
       o.frequency.linearRampToValueAtTime(860, t + 0.66);
-      g.gain.setValueAtTime(0.11, t);
+      g.gain.setValueAtTime(0.14, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
-      o.connect(g); g.connect(c.destination);
+      o.connect(g); g.connect(destNode(c));
       o.start(t); o.stop(t + 0.72);
     }catch(e){}
   }
@@ -1034,9 +1307,9 @@
         var o = c.createOscillator(), g = c.createGain();
         o.type = "sine";
         o.frequency.setValueAtTime(i % 2 === 0 ? 115 : 95, t + dt);
-        g.gain.setValueAtTime(0.22, t + dt);
+        g.gain.setValueAtTime(0.24, t + dt);
         g.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.13);
-        o.connect(g); g.connect(c.destination);
+        o.connect(g); g.connect(destNode(c));
         o.start(t + dt); o.stop(t + dt + 0.14);
       });
     }catch(e){}
@@ -1048,9 +1321,9 @@
       [1046, 1318, 1567, 2093].forEach(function(f, i){
         var o = c.createOscillator(), g = c.createGain();
         o.type = "sine"; o.frequency.value = f;
-        g.gain.setValueAtTime(0.11, t + i * 0.06);
+        g.gain.setValueAtTime(0.13, t + i * 0.06);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.45 + i * 0.06);
-        o.connect(g); g.connect(c.destination);
+        o.connect(g); g.connect(destNode(c));
         o.start(t + i * 0.06); o.stop(t + 0.48 + i * 0.06);
       });
     }catch(e){}
@@ -1058,21 +1331,21 @@
   var lastSpraySfx = 0;
   function sfxWaterSpray(){
     var now = Date.now();
-    if(now - lastSpraySfx < 110) return;
+    if(now - lastSpraySfx < 120) return;
     lastSpraySfx = now;
     try{
       var c = ac(); if(!c) return;
       var t = c.currentTime;
-      var len = Math.floor(c.sampleRate * 0.14);
+      var len = Math.floor(c.sampleRate * 0.16);
       var buf = c.createBuffer(1, len, c.sampleRate);
       var d = buf.getChannelData(0);
-      for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
+      for(var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.85;
       var src = c.createBufferSource(); src.buffer = buf;
-      var flt = c.createBiquadFilter(); flt.type = "bandpass"; flt.frequency.value = 1150; flt.Q.value = 1.2;
+      var flt = c.createBiquadFilter(); flt.type = "bandpass"; flt.frequency.value = 1150; flt.Q.value = 0.9;
       var g = c.createGain();
-      g.gain.setValueAtTime(0.1, t);
-      g.gain.exponentialRampToValueAtTime(0.01, t + 0.13);
-      src.connect(flt); flt.connect(g); g.connect(c.destination);
+      g.gain.setValueAtTime(0.32, t);
+      g.gain.exponentialRampToValueAtTime(0.02, t + 0.15);
+      src.connect(flt); flt.connect(g); g.connect(destNode(c));
       src.start(t);
     }catch(e){}
   }
@@ -1083,9 +1356,9 @@
       [587, 784, 987, 1174].forEach(function(f, i){
         var o = c.createOscillator(), g = c.createGain();
         o.type = "triangle"; o.frequency.value = f;
-        g.gain.setValueAtTime(0.09, t + i * 0.055);
+        g.gain.setValueAtTime(0.13, t + i * 0.055);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.28 + i * 0.055);
-        o.connect(g); g.connect(c.destination);
+        o.connect(g); g.connect(destNode(c));
         o.start(t + i * 0.055); o.stop(t + 0.3 + i * 0.055);
       });
     }catch(e){}
@@ -1111,44 +1384,44 @@
       nameClip: "name-firefighter",
       teachClip: "hoot-tap-big-btn",
       friend: "kitten",
-      friendName: "Kitten!",
+      friendName: "😿",
       friendClip: "word-kitten",
-      btnText: "💦 Spray Water Hose!",
-      pill: "💦 SPRAY THE FLAMES (WATCH YOUR TANK!) · REFILL AT THE HYDRANT · RESCUE KITTEN!",
-      prompt: "🚒 <b>FIREFIGHTER!</b> The Town Bakery is on fire! <b>Hold or drag your finger on the flames</b> to spray the <b>Water Hose</b> and put out every fire!"
+      btnText: "💦🔥",
+      pill: "💦🔥",
+      prompt: "<span id=\"promptPic\" aria-hidden=\"true\">🚒</span><span aria-hidden=\"true\">💦🔥👆</span>"
     },
     doctor: {
       title: "DOCTOR",
       nameClip: "name-doctor",
       teachClip: "hoot-tap-big-btn",
       friend: "bear",
-      friendName: "Teddy Bear!",
+      friendName: "🧸",
       friendClip: "word-teddy-bear",
-      btnText: "💡 Show Me!",
-      pill: "🩺 DRAG EACH TOOL ONTO TEDDY: ICE · HEARTBEAT · SCRUB · BAND-AID · MEDICINE!",
-      prompt: "🚑 <b>DOCTOR'S CLINIC!</b> Help Giant <b>Teddy Bear</b> feel better! Tap the <b>🧊 Ice Pack</b>, <b>🩺 Stethoscope</b>, and <b>🩹 Band-Aid</b>!"
+      btnText: "💡",
+      pill: "🩺🧸",
+      prompt: "<span id=\"promptPic\" aria-hidden=\"true\">🧊</span><span aria-hidden=\"true\">➡️🧸👆</span>"
     },
     police: {
       title: "POLICE OFFICER",
       nameClip: "name-police-officer",
       teachClip: "hoot-tap-big-btn",
       friend: "puppy",
-      friendName: "Puppy!",
+      friendName: "🐶",
       friendClip: "word-dog",
-      btnText: "✋ STOP Cars!",
-      pill: "🚓 PRESS STOP · WAIT FOR CARS TO CLEAR · WALK PETS ACROSS!",
-      prompt: "🚓 <b>POLICE OFFICER!</b> The Walk light is green! Tap <b>Puppy</b>, <b>Kitten</b>, and <b>Bunny</b> to walk them across the <b>Crosswalk</b> to the park!"
+      btnText: "✋🛑",
+      pill: "✋🛑",
+      prompt: "<span id=\"promptPic\" aria-hidden=\"true\">✋</span><span aria-hidden=\"true\">🛑🚗👆</span>"
     },
     teacher: {
       title: "TEACHER",
       nameClip: "name-teacher",
       teachClip: "hoot-tap-big-btn",
       friend: "bunny",
-      friendName: "Bunny!",
+      friendName: "🐰",
       friendClip: "word-bunny",
-      btnText: "🛑 Brake!",
-      pill: "🚌 BRAKE AT THE BUS STOP · PICK THE KID WITH HOOT'S LETTER · DRIVE TO SCHOOL!",
-      prompt: "🚌 <b>SCHOOL BUS STOP!</b> Tap <b>Bunny</b>, <b>Kitten</b>, and <b>Puppy</b> so they hop aboard the <b>Giant Yellow School Bus</b>!"
+      btnText: "🛑🚌",
+      pill: "🛑🚌",
+      prompt: "<span id=\"promptPic\" aria-hidden=\"true\">🛑</span><span aria-hidden=\"true\">🚌👆</span>"
     }
   };
   var ROLE_KEYS = ["firefighter", "doctor", "police", "teacher"];
@@ -1166,6 +1439,13 @@
     if(won) return;
     stars = Math.min(5, stars + 1);
     starEls.forEach(function(el, i){ el.classList.toggle("on", i < stars); });
+  }
+  function paintWinStars(){
+    var winStars = document.getElementById("winStars");
+    if(!winStars) return;
+    var marks = "";
+    for(var wi = 0; wi < 4; wi++) marks += wi < stars ? "⭐" : "☆";
+    winStars.textContent = marks;
   }
 
   function spawnCelebration(x, y){
@@ -1222,11 +1502,22 @@
     teacher:     { friend: "bunny",  cmd: "hoot-disp-bus",    fb: ["name-teacher", "hoot-tap-big-btn"],     title: "🎒 School Bus Route!", msg: "Time for school! Tap the green button or the 🚌 School Bus!", btn: "🚌 Drive School Bus!" }
   };
 
+  function setBgModalHidden(hiddenModal){
+    document.body.classList.toggle("modal-open", !!hiddenModal);
+    var ids = ["hud", "rescueDeck", "rescueLayer", "vehicleStage", "friendStage", "hydrantBtn"];
+    ids.forEach(function(id){
+      var el = document.getElementById(id);
+      if(!el) return;
+      if(hiddenModal) el.setAttribute("aria-hidden", "true");
+      else el.removeAttribute("aria-hidden");
+    });
+  }
   function hideDispatch(){
     if(dispatchTimer){ clearTimeout(dispatchTimer); dispatchTimer = null; }
     dispatchOverlay.hidden = true;
     pendingDispatchRole = null;
     bayBtns.forEach(function(b){ b.classList.remove("dispatch-pulse"); });
+    if(jobCheer.hidden && winOverlay.hidden && document.getElementById("tapGate").hidden) setBgModalHidden(false);
   }
   dispGoBtn.addEventListener("click", function(){
     var target = pendingDispatchRole || "firefighter";
@@ -1251,6 +1542,7 @@
     if(dispGoLabel) dispGoLabel.textContent = dc.btn;
     else dispGoBtn.textContent = dc.btn;
     dispatchOverlay.hidden = false;
+    setBgModalHidden(true);
     sfxSiren();
     bayBtns.forEach(function(b){
       b.classList.toggle("dispatch-pulse", b.getAttribute("data-role") === nextRole);
@@ -1265,6 +1557,22 @@
     if(el) el.classList.add("earned");
   }
 
+  var jobCheer = document.getElementById("jobCheer");
+  var JOB_CHEERS = {
+    firefighter: { pic: "🐱", title: "Kitten is safe!", msg: "You helped the town!" },
+    doctor: { pic: "🧸", title: "All better!", msg: "The checkup is done!" },
+    police: { pic: "🐶", title: "Safe crossing!", msg: "Every friend crossed safely!" },
+    teacher: { pic: "🏫", title: "School time!", msg: "Everyone made it to school!" }
+  };
+  function goHome(){
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({ hootGameNav: "homeschooling-app-mockup" }, "*");
+        return;
+      }
+    }catch(e){}
+    window.location.href = "../index.html";
+  }
   function finishMissionWave(msg, clip){
     if(waveDone) return;
     waveDone = true;
@@ -1273,16 +1581,48 @@
     awardStar();
     earnBadge(currentRole);
     sfxSiren();
-    bubble.innerHTML = msg;
-    playVoice([clip, "hoot-rescue-praise"]);
+    var shortCheer = JOB_CHEERS[currentRole] || JOB_CHEERS.firefighter;
+    bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">" + shortCheer.pic + "</span><span aria-hidden=\"true\">✨⭐</span>";
+    var cheer = JOB_CHEERS[currentRole] || JOB_CHEERS.firefighter;
+    document.getElementById("jobCheerPic").textContent = cheer.pic;
+    document.getElementById("jobCheerTitle").textContent = cheer.title;
+    document.getElementById("jobCheerMsg").textContent = cheer.msg;
+    var starLine = "";
+    for(var si = 0; si < 4; si++) starLine += si < stars ? "⭐" : "☆";
+    document.getElementById("jobCheerStars").textContent = starLine;
+    jobCheer.hidden = false;
+    setBgModalHidden(true);
+    var allDone = ROLE_KEYS.every(function(k){ return earnedBadges[k]; });
+    document.getElementById("jobCheerNext").hidden = allDone;
+    if(allDone){
+      won = true;
+      jobCheer.hidden = true;
+      paintWinStars();
+      winOverlay.hidden = false;
+      playVoice(resolveCmd("hoot-real-win", ["hoot-win-yay"]), false, true);
+    } else {
+      playVoice([clip, "hoot-rescue-praise"], false, true);
+    }
     if(dispatchTimer) clearTimeout(dispatchTimer);
-    dispatchTimer = setTimeout(function(){
-      if(!won){
-        var nextIdx = (ROLE_KEYS.indexOf(currentRole) + 1) % ROLE_KEYS.length;
-        showDispatchCall(ROLE_KEYS[nextIdx]);
-      }
-    }, 2600);
   }
+  document.getElementById("jobCheerHome").addEventListener("click", goHome);
+  document.getElementById("jobCheerAgain").addEventListener("click", function(){
+    document.getElementById("againBtn").click();
+  });
+  document.getElementById("homePlayBtn").addEventListener("click", goHome);
+  document.getElementById("jobCheerNext").addEventListener("click", function(){
+    jobCheer.hidden = true;
+    var doneCount = ROLE_KEYS.filter(function(k){ return earnedBadges[k]; }).length;
+    if(doneCount >= ROLE_KEYS.length){
+      won = true;
+      paintWinStars();
+      winOverlay.hidden = false;
+      playVoice(resolveCmd("hoot-real-win", ["hoot-win-yay"]), false);
+      return;
+    }
+    var nextIdx = (ROLE_KEYS.indexOf(currentRole) + 1) % ROLE_KEYS.length;
+    showDispatchCall(ROLE_KEYS[nextIdx]);
+  });
 
   /* =========================================================================
      MISSION 1: FIREFIGHTER — Roaring Building Fires & Pressurized Water Hose
@@ -1296,35 +1636,47 @@
     tank = 100; ladderPhase = false; refilling = false;
     ladderSlide = null; savedLadderTop = null; tankEmptySpoken = false;
     hydrantBtn.classList.remove("needs-refill");
+    hydrantBtn.style.display = (STAGE > 2) ? "flex" : "none";
     friendStage.classList.remove("sliding", "rescued-ground");
     friendStage.style.left = ""; friendStage.style.top = "";
     friendStage.style.right = ""; friendStage.style.bottom = "";
     friendStage.style.transform = "";
     friendStage.classList.add("on-roof");
-    friendBadge.textContent = "Help!";
+    friendBadge.textContent = "😿";
     setStepVoice("hoot-fire-spray", ["hoot-tap-big-btn"], speakIntro !== false, speakIntro !== false ? "name-firefighter" : null, !!isBoot);
 
     var spots = [
-      { id: "left", xPct: 43, yPct: 37, label: "🔥 Window Fire!" },
-      { id: "top",  xPct: 50, yPct: 22, label: "🔥 Roof Fire!" },
-      { id: "right",xPct: 57, yPct: 37, label: "🔥 Bakery Fire!" }
+      { id: "left", sx: 622, sy: 339, mark: "markWinL", label: "🔥 Window!" },
+      { id: "top",  sx: 720, sy: 187, mark: "markRoof", label: "🔥 Roof!" },
+      { id: "right",sx: 818, sy: 339, mark: "markWinR", label: "🔥 Window!" }
     ];
+    if(STAGE <= 1) spots = [spots[0], spots[2]];
+    if(STAGE >= 4) spots.push({ id: "door", sx: 748, sy: 483, mark: "markDoor", label: "🔥 Door!" });
+    if(STAGE >= 3){
+      spots = spots.slice().sort(function(){ return Math.random() - 0.5; });
+    } else if(Math.random() < 0.5){
+      spots = spots.slice().reverse();
+    }
 
     spots.forEach(function(sp, spIdx){
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "fire-zone choice-btn" + (spIdx === 0 ? " cue-first" : "");
-      btn.style.left = sp.xPct + "%";
-      btn.style.top = sp.yPct + "%";
+      var placed = fireScreen(sp.sx, sp.sy, sp.mark);
+      btn.style.left = placed.x + "px";
+      btn.style.top = placed.y + "px";
+      btn.setAttribute("data-sx", String(sp.sx));
+      btn.setAttribute("data-sy", String(sp.sy));
+      btn.setAttribute("data-mark", sp.mark || "");
+      btn.setAttribute("data-zone", sp.id);
       btn.innerHTML =
         (spIdx === 0 ? '<span class="cue-hand" aria-hidden="true">👆</span>' : '') +
-        '<div class="zone-meter"><div class="zone-fill"></div></div>' +
-        '<span class="zone-badge">' + sp.label + '</span>';
+        '<div class="zone-meter"><div class="zone-fill"></div></div>';
 
       var z = {
         id: sp.id,
-        xPct: sp.xPct,
-        yPct: sp.yPct,
+        xPct: sp.sx,
+        yPct: sp.sy,
         hp: 100,
         el: btn,
         fillEl: btn.querySelector(".zone-fill"),
@@ -1339,20 +1691,21 @@
         aimX = r.left + r.width / 2;
         aimY = r.top + r.height / 2;
         spraying = true;
-        applyWaterToFire(z, RILEY_MODE ? 40 : 22);
+        applyWaterToFire(z, YOUNG_MODE ? 40 : 22);
       });
       btn.addEventListener("click", function(e){
         if(e.detail === 0){
           var r = btn.getBoundingClientRect();
           aimX = r.left + r.width / 2;
           aimY = r.top + r.height / 2;
-          applyWaterToFire(z, RILEY_MODE ? 50 : 34);
+          applyWaterToFire(z, YOUNG_MODE ? 50 : 34);
         }
       });
 
       rescueLayer.appendChild(btn);
       activeZones.push(z);
     });
+    placeFireZones();
   }
 
   function applyWaterToFire(z, amount){
@@ -1361,7 +1714,7 @@
       hydrantBtn.classList.add("needs-refill");
       if(!tankEmptySpoken){
         tankEmptySpoken = true;
-        bubble.innerHTML = "💧 <b>Out of water!</b> HOLD the 🚰 red fire hydrant to fill up!";
+        bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">💧</span><span aria-hidden=\"true\">➡️🚒👆</span>";
         setStepVoice("hoot-fire-refill", ["hoot-tap-big-btn"], true);
       }
       return;
@@ -1369,18 +1722,21 @@
     z.hit = tick;
     var r = z.el.getBoundingClientRect();
     var zx = r.left + r.width / 2, zy = r.top + r.height / 2;
-    z.hp = Math.max(0, z.hp - (RILEY_MODE ? amount * 1.65 : amount));
+    z.hp = Math.max(0, z.hp - (YOUNG_MODE ? amount * 1.65 : amount));
     z.fillEl.style.width = Math.round(z.hp) + "%";
     spawnSteam(zx, zy, 5);
     sfxWaterSpray();
 
     if(z.hp <= 0){
       z.el.style.pointerEvents = "none";
-      z.badgeEl.textContent = "✨ Fire Out!";
-      z.badgeEl.style.background = "#4ade80";
+      if(z.badgeEl){
+        z.badgeEl.textContent = "✨ Fire Out!";
+        z.badgeEl.style.background = "#4ade80";
+      }
       if(z.id === "left") winLeft.setAttribute("fill", "#bae6fd");
       if(z.id === "right") winRight.setAttribute("fill", "#bae6fd");
       if(z.id === "top") winTop.setAttribute("fill", "#fde047");
+      if(z.id === "door"){ /* door fire is its own target */ }
       spawnCelebration(zx, zy);
       sfxChime();
       setTimeout(function(){ z.el.style.opacity = "0"; }, 350);
@@ -1396,26 +1752,36 @@
     if(ladderPhase) return;
     ladderPhase = true;
     spraying = false;
+    refilling = false;
     hydrantBtn.classList.remove("needs-refill");
+    hydrantBtn.style.display = "none";
     if(autoSprayTimer){ clearTimeout(autoSprayTimer); autoSprayTimer = null; }
     canvas.style.pointerEvents = "none";
     hoseDrops = [];
     sfxSiren();
-    hoseBtn.textContent = "🪜 Rescue Kitten!";
-    bubble.innerHTML = "🪜 <b>ALL FIRES OUT!</b> Kitten is on the roof! <b>Drag the Yellow Ladder</b> up to Kitten!";
-    friendBadge.textContent = "Help!";
+    hoseBtn.textContent = "🪜🐱";
+    bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🪜</span><span aria-hidden=\"true\">➡️🐱👆</span>";
+    savedLadderTop = null;
+    friendBadge.textContent = "😿";
     setStepVoice("hoot-fire-ladder", ["word-kitten", "hoot-try-this-one"], true);
     var lb = document.createElement("button");
     lb.type = "button"; lb.id = "ladderBtn"; lb.className = "choice-btn";
-    lb.innerHTML = '<span class="d-ic">🪜</span><span>Drag me to Kitten! <b class="tap-finger" style="font-size:20px;margin-left:2px;">👆</b></span>';
+    lb.setAttribute("aria-label", "Rescue Kitten with Ladder");
+    lb.innerHTML = '<span class="d-ic" aria-hidden="true">🪜</span><span class="tap-finger" style="font-size:26px;margin:0;" aria-hidden="true">👆</span>';
+    function ladderFoot(){
+      var orig = getNozzleOrigin();
+      var ox = (orig && isFinite(orig.x)) ? orig.x : W * 0.28;
+      var oy = (orig && isFinite(orig.y)) ? orig.y : H * 0.62;
+      return { x: ox, y: oy };
+    }
     function rescueKitten(x, y){
       if(waveDone || ladderSlide) return;
       lb.remove();
       sfxChime();
-      bubble.innerHTML = "🪜 <b>HOLD ON KITTEN!</b> Watch Kitten climb down the yellow ladder!";
+      bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🐱</span><span aria-hidden=\"true\">⬇️🪜✨</span>";
       sayCmd("hoot-fire-slide", ["word-kitten"]);
       var fr = friendStage.getBoundingClientRect();
-      var orig = getNozzleOrigin();
+      var orig = ladderFoot();
       var sx = fr.left + fr.width / 2;
       var sy = fr.top + fr.height / 2;
       var gx = Math.min(W * 0.44, orig.x + 110);
@@ -1425,7 +1791,7 @@
         sx: sx, sy: sy,
         lx: orig.x, ly: orig.y,
         gx: gx, gy: gy,
-        fw: fr.width, fh: fr.height,
+        fw: Math.max(40, fr.width), fh: Math.max(40, fr.height),
         t: 0
       };
       /* Lock Kitten to exact roof pixel coordinates BEFORE removing .on-roof so Kitten NEVER jumps! */
@@ -1435,10 +1801,10 @@
       friendStage.style.bottom = "auto";
       friendStage.classList.remove("on-roof");
       friendStage.classList.add("sliding");
-      friendBadge.textContent = "Climbing! 🪜";
+      friendBadge.textContent = "🪜";
       missionTick = function(dt){
         if(!ladderSlide) return;
-        ladderSlide.t = Math.min(1, ladderSlide.t + dt * 0.62);
+        ladderSlide.t = Math.min(1, ladderSlide.t + dt * 0.78);
         var u = ladderSlide.t;
         var cx, cy, rot = 0;
         if(u <= 0.84){
@@ -1468,7 +1834,7 @@
           friendStage.style.left = finalLeft;
           friendStage.style.top = finalTop;
           friendStage.style.transform = "";
-          friendBadge.textContent = "Safe! 🎉";
+          friendBadge.textContent = "🎉";
           finishMissionWave("🚒 <b>KITTEN IS SAFE!</b> You put out every fire and Kitten climbed right down the yellow ladder!", "word-kitten");
         }
       };
@@ -1477,23 +1843,26 @@
       var sx0 = e.clientX, sy0 = e.clientY;
       startToolDrag(e, "🪜", {
         move: function(x, y){
-          if(hitEl(friendStage, x, y, RILEY_MODE ? 110 : 70)){
+          if(hitEl(friendStage, x, y, YOUNG_MODE ? 110 : 70)){
             endDrag();
             rescueKitten(x, y);
           }
         },
         drop: function(x, y){
-          var tapped = Math.hypot(x - sx0, y - sy0) < 18;
-          if((RILEY_MODE && tapped) || hitEl(friendStage, x, y, RILEY_MODE ? 220 : 140)){
+          var tapped = Math.hypot(x - sx0, y - sy0) < 28;
+          if(tapped || hitEl(friendStage, x, y, STAGE <= 2 ? 220 : 140)){
             rescueKitten(x, y);
           } else {
-            bubble.innerHTML = "🪜 Drag the ladder right up to <b>Kitten on the roof</b>!";
+            bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🪜</span><span aria-hidden=\"true\">➡️🐱👆</span>";
             sayCmd("hoot-fire-ladder", ["word-kitten", "hoot-tap-big-btn"]);
+            lb.classList.add("hint-glow");
           }
         }
       });
     });
     rescueLayer.appendChild(lb);
+    var roof = friendStage.getBoundingClientRect();
+    savedLadderTop = { x: roof.left + roof.width / 2, y: roof.top + roof.height / 2 };
     missionAction = function(){
       var fr = friendStage.getBoundingClientRect();
       rescueKitten(fr.left + fr.width / 2, fr.top + fr.height / 2);
@@ -1506,6 +1875,16 @@
   function svgToScreen(x, y){
     var sc = Math.max(W / 1440, H / 900);
     return { x: (W - 1440 * sc) / 2 + x * sc, y: (H - 900 * sc) / 2 + y * sc, s: sc };
+  }
+  function fireScreen(x, y, markId){
+    var mark = markId ? document.getElementById(markId) : null;
+    if(mark){
+      var r = mark.getBoundingClientRect();
+      if(r.width || r.height) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    var p = svgToScreen(x, y);
+    if(H < 520) p.y += 36;
+    return p;
   }
   var missionTick = null, missionCleanup = null, missionAction = null, lastT = performance.now();
   function endMission(){
@@ -1642,13 +2021,13 @@
     var mouth = document.getElementById("teddyMouth");
 
     var STEPS = [
-      { k: "ice",     cmd: "hoot-doc-ice",      fb: ["hoot-tap-big-btn"],   icon: "🧊", label: "Ice Pack",    zone: "head",  mode: "rub",  need: RILEY_MODE ? 320 : 700, msg: "🧊 <b>Rub the Ice Pack</b> on " + pat.name + "'s hot forehead to cool the fever!" },
-      { k: "heart",   cmd: "hoot-doc-heart",    fb: ["hoot-tap-big-btn"],   icon: "🩺", label: "Stethoscope", zone: "chest", mode: "drop", msg: "🩺 <b>Drag the Stethoscope</b> onto " + pat.name + "'s chest to listen to the heart!" },
-      { k: "xray",    cmd: "hoot-doc-xray",     fb: ["hoot-tap-big-btn"],   icon: "🩻", label: "X-Ray Scan",  zone: "chest", mode: "drop", msg: "🩻 <b>Slide the X-Ray Scanner</b> onto " + pat.name + "'s tummy to see inside!" },
-      { k: "bandaid", cmd: "hoot-doc-bandaid",  fb: ["hoot-tap-big-btn"],   icon: "🩹", label: "Band-Aid",    zone: "knee",  mode: "drop", msg: "🩹 <b>Put the Band-Aid</b> onto the hurt knee!" },
-      { k: "spoon",   cmd: "hoot-doc-medicine", fb: ["hoot-tap-big-btn"],   icon: "🥄", label: "Medicine",    zone: "mouth", mode: "drop", msg: "🥄 <b>Give the Medicine Spoon</b> to " + pat.name + "'s mouth — open wide!" }
+      { k: "ice",     cmd: "hoot-doc-ice",      fb: ["hoot-tap-big-btn"],   icon: "🧊", cue: "➡️🧸👆", label: "Ice Pack",    zone: "head",  mode: "rub",  need: YOUNG_MODE ? 320 : 700, msg: "🧊➡️🧸" },
+      { k: "heart",   cmd: "hoot-doc-heart",    fb: ["hoot-tap-big-btn"],   icon: "🩺", cue: "➡️💓👆", label: "Stethoscope", zone: "chest", mode: "drop", msg: "🩺➡️💓" },
+      { k: "xray",    cmd: "hoot-doc-xray",     fb: ["hoot-tap-big-btn"],   icon: "🩻", cue: "➡️🧸👆", label: "X-Ray Scan",  zone: "chest", mode: "drop", msg: "🩻➡️🧸" },
+      { k: "bandaid", cmd: "hoot-doc-bandaid",  fb: ["hoot-tap-big-btn"],   icon: "🩹", cue: "➡️🦵👆", label: "Band-Aid",    zone: "knee",  mode: "drop", msg: "🩹➡️🦵" },
+      { k: "spoon",   cmd: "hoot-doc-medicine", fb: ["hoot-tap-big-btn"],   icon: "🥄", cue: "➡️🧸👆", label: "Medicine",    zone: "mouth", mode: "drop", msg: "🥄➡️🧸" }
     ];
-    var ZONES = { head: [0.5, 0.2], chest: [0.5, 0.66], knee: [0.27, 0.86], mouth: [0.5, 0.43] };
+    var ZONES = { head: [0.5, H < 500 ? -0.02 : 0.05], chest: [0.5, 0.66], knee: [0.27, 0.86], mouth: [0.5, 0.43] };
     var idx = 0, progress = 0, inRhythm = false, beatCount = 0, beatT = 0, lastPhase = 0, lastRubOK = false;
 
     STEPS.forEach(function(st, i){
@@ -1656,9 +2035,23 @@
       b.type = "button";
       b.className = "doc-tool-btn choice-btn";
       b.setAttribute("data-i", String(i));
-      b.innerHTML = '<span class="doc-tool-ic">' + st.icon + '</span><span>' + (i + 1) + '. ' + st.label + '</span>';
+      b.setAttribute("aria-label", st.label);
+      b.innerHTML = '<span class="doc-tool-ic" aria-hidden="true">' + st.icon + '</span><span class="doc-tool-name">' + st.label + '</span>';
       b.addEventListener("pointerdown", function(e){
-        if(i !== idx || inRhythm) return;
+        if(inRhythm) return;
+        if(i !== idx){
+          e.preventDefault(); e.stopPropagation();
+          b.classList.remove("wiggle"); void b.offsetWidth; b.classList.add("wiggle");
+          sfxChime();
+          var want = STEPS[idx];
+          bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">" + want.icon + "</span><span aria-hidden=\"true\">" + want.cue + "</span>";
+          sayCmd(want.cmd, want.fb);
+          setTimeout(function(){
+            var active = tray.querySelector(".doc-tool-btn.active");
+            if(active){ active.classList.add("hint-glow"); ring.classList.add("hint-glow"); }
+          }, 700);
+          return;
+        }
         beginDrag(e);
       });
       tray.appendChild(b);
@@ -1667,16 +2060,12 @@
       if(inRhythm || idx >= STEPS.length) return;
       var st = STEPS[idx];
       if(st.mode === "rub"){
-        beginDrag(e);
-        progress = Math.min(1, progress + 0.34);
-        if(st.k === "ice") fever.setAttribute("opacity", String(0.6 * (1 - progress)));
-        if(st.k === "sponge"){ scrape.setAttribute("opacity", String(1 - 0.75 * progress)); spawnSteam(e.clientX, e.clientY, 3); }
-        sfxWaterSpray();
-        bubble.innerHTML = st.msg + " <b>" + Math.round(progress * 100) + "%</b>";
-        if(progress >= 1){ endDrag(); completeStep(); }
+        e.preventDefault(); e.stopPropagation();
+        completeStep();
+        return;
       } else {
         e.preventDefault(); e.stopPropagation();
-        if(st.k === "heart") beginRhythm(); else completeStep();
+        if(st.k === "heart" && STAGE > 2) beginRhythm(); else completeStep();
       }
     });
 
@@ -1696,7 +2085,7 @@
         ring.style.top = (z[1] * 100) + "%";
         ring.style.display = inRhythm ? "none" : "grid";
         ring.textContent = st.icon;
-        bubble.innerHTML = st.msg;
+        bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">" + st.icon + "</span><span aria-hidden=\"true\">" + st.cue + "</span>";
         if(speakStep) setStepVoice(st.cmd, st.fb, true, prefixClip || null);
       }
     }
@@ -1747,18 +2136,22 @@
           var zc = zoneCenter(st.zone);
           var inside = Math.hypot(x - zc.x, y - zc.y) < zc.rad * 1.15;
           if(st.mode === "rub"){
-            if(progress < 1) bubble.innerHTML = "💪 Keep rubbing on the glowing spot! " + st.msg;
+            if(progress < 1) bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">" + st.icon + "</span> Keep going!";
             return;
           }
-          if(!inside){ bubble.innerHTML = "👆 Drag it right onto the <b>glowing spot</b> on Teddy! " + st.msg; return; }
-          if(st.k === "heart"){ beginRhythm(); }
+          if(!inside){
+            bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">" + st.icon + "</span> Put it on the glowing spot!";
+            ring.classList.add("hint-glow");
+            return;
+          }
+          if(st.k === "heart" && STAGE > 2){ beginRhythm(); }
           else completeStep();
         }
       });
     }
 
     function beginRhythm(){
-      var beatNeed = RILEY_MODE ? 2 : 4;
+      var beatNeed = YOUNG_MODE ? 2 : 4;
       inRhythm = true; beatCount = 0; beatT = 0; lastPhase = 0;
       var zc = zoneCenter("chest");
       var tr = rectOf(teddy);
@@ -1766,7 +2159,7 @@
       beatBtn.style.top = ((zc.y - tr.top) / tr.height * 100) + "%";
       beatBtn.hidden = false;
       refreshUI();
-      bubble.innerHTML = "💓 <b>Listen to the heartbeat!</b> Tap the heart <b>when the ring shrinks onto it</b>! (0/" + beatNeed + ")";
+      bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">💓</span><span aria-hidden=\"true\">👆</span>";
       setStepVoice("hoot-doc-beat", ["hoot-tap-big-btn"], true);
       missionTick = function(dt){
         beatT += dt;
@@ -1776,7 +2169,7 @@
         var sc = 2.1 - 1.1 * phase;
         beatRing.style.transform = "translate(-50%,-50%) scale(" + sc.toFixed(3) + ")";
         beatRing.style.opacity = String(0.35 + 0.65 * phase);
-        var inWin = RILEY_MODE ? (phase > 0.42 || phase < 0.25) : (phase > 0.68 || phase < 0.1);
+        var inWin = YOUNG_MODE ? (phase > 0.42 || phase < 0.25) : (phase > 0.68 || phase < 0.1);
         beatBtn.setAttribute("data-ok", inWin ? "1" : "0");
         beatRing.style.borderColor = inWin ? "#4ade80" : "#e11d48";
       };
@@ -1784,24 +2177,95 @@
     beatBtn.addEventListener("pointerdown", function(e){
       e.preventDefault(); e.stopPropagation();
       if(!inRhythm) return;
-      var beatNeed = RILEY_MODE ? 2 : 4;
+      var beatNeed = YOUNG_MODE ? 2 : 4;
       if(beatBtn.getAttribute("data-ok") === "1"){
         beatCount++;
         sfxHeartbeat();
         var zc = zoneCenter("chest"); spawnCelebration(zc.x, zc.y);
-        bubble.innerHTML = "💓 <b>Lub-dub!</b> Great timing! (" + beatCount + "/" + beatNeed + ")";
+        bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">💓</span><span aria-hidden=\"true\">✨</span>";
         if(beatCount >= beatNeed){
           inRhythm = false; missionTick = null; beatBtn.hidden = true;
           completeStep();
         }
       } else {
-        bubble.innerHTML = "💓 Wait for it… tap when the <b>ring shrinks onto the heart</b>! (" + beatCount + "/" + beatNeed + ")";
+        bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">💓</span><span aria-hidden=\"true\">⏳👆</span>";
       }
     });
 
     missionAction = function(){ refreshUI(true); ring.classList.remove("flash"); void ring.offsetWidth; ring.classList.add("flash"); };
     missionCleanup = function(){ missionTick = null; };
     refreshUI(speakIntro !== false, speakIntro !== false ? "name-doctor" : null);
+    placeDoctorOnTable();
+  }
+
+  function placeDoctorOnTable(){
+    var wrap = document.getElementById("doctorStageWrap");
+    if(!wrap) return;
+    var deck = document.getElementById("rescueDeck");
+    var deckTop = deck ? deck.getBoundingClientRect().top : H;
+    var w = wrap.offsetWidth || Math.min(W * 0.96, 880);
+    var h = wrap.offsetHeight || 280;
+    var x = W / 2;
+    var botMax = deckTop - 8 - h / 2;
+    var topMin = 72 + h / 2;
+    var y = botMax;
+    x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x));
+    wrap.style.left = x + "px";
+    wrap.style.top = y + "px";
+    wrap.style.transform = "translate(-50%, -50%)";
+  }
+
+  function placeFireZones(){
+    var sign = document.getElementById("bakerySign");
+    var signBox = sign ? sign.getBoundingClientRect() : null;
+    var deck = document.getElementById("rescueDeck");
+    var deckBox = deck ? deck.getBoundingClientRect() : null;
+    activeZones.forEach(function(z){
+      if(!z.el) return;
+      var sx = Number(z.el.getAttribute("data-sx"));
+      var sy = Number(z.el.getAttribute("data-sy"));
+      if(!isFinite(sx) || !isFinite(sy)) return;
+      var p = fireScreen(sx, sy, z.el.getAttribute("data-mark"));
+      var halfW = (z.el.offsetWidth || 120) / 2;
+      var halfH = (z.el.offsetHeight || 120) / 2;
+      var hud = document.getElementById("hud");
+      var hudBox = hud ? hud.getBoundingClientRect() : null;
+      var topSafe = halfH + 4;
+      if(z.id !== "top" && hudBox && hudBox.bottom > 20) topSafe = Math.max(topSafe, hudBox.bottom + halfH + 2);
+      if(z.id === "top" && hudBox && hudBox.bottom > 20) topSafe = Math.max(topSafe, Math.min(hudBox.bottom, 168) + 8);
+      var botSafe = H - halfH - 4;
+      if(deckBox && deckBox.top > 40) botSafe = Math.min(botSafe, deckBox.top - 4 - halfH);
+      if(signBox && signBox.width > 8){
+        if(z.id === "top"){
+          p.y = Math.min(p.y, signBox.top - halfH - 10);
+        } else if(z.id === "left" || z.id === "right"){
+          p.y = Math.max(p.y, signBox.bottom + halfH + 14);
+        } else if(z.id === "door" && H < 500){
+          p.y = Math.max(p.y, signBox.bottom + halfH * 2 + 24);
+        }
+      }
+      if(H < 500){
+        if(z.id === "left") p.x -= 22;
+        if(z.id === "right") p.x += 22;
+      }
+      p.x = Math.max(halfW + 4, Math.min(W - halfW - 4, p.x));
+      p.y = Math.max(topSafe, Math.min(botSafe, p.y));
+      if(signBox && z.id === "top" && p.y + halfH > signBox.top - 2){
+        p.y = Math.max(topSafe, signBox.top - halfH - 4);
+      }
+      z.el.style.left = p.x + "px";
+      z.el.style.top = p.y + "px";
+    });
+    if(hydrantBtn && vehicleStage && currentRole === "firefighter"){
+      hydrantBtn.style.bottom = "";
+      if(W > 540 && H >= 500){
+        var vr = vehicleStage.getBoundingClientRect();
+        var hr = hydrantBtn.getBoundingClientRect();
+        if(vr.height > 10 && hr.height > 10 && hr.bottom > vr.top - 16){
+          hydrantBtn.style.bottom = Math.ceil(H - vr.top + 18) + "px";
+        }
+      }
+    }
   }
 
   /* =========================================================================
@@ -1816,17 +2280,23 @@
     spraying = false;
 
     var COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#a855f7", "#f97316", "#ec4899"];
-    var cars = [], pets = [], spawnT = 0.4, stopLeft = 0, STOP_TIME = RILEY_MODE ? 13.5 : 8.5, crossedCount = 0, hurt = 0;
+    var cars = [], pets = [], spawnT = 0.4, stopLeft = 0, STOP_TIME = STAGE <= 2 ? 999 : (YOUNG_MODE ? 13.5 : 8.5), crossedCount = 0, hurt = 0;
     var polRed = document.getElementById("polRed"), polGreen = document.getElementById("polGreen");
 
     function geo(){
       var a = svgToScreen(590, 0), b = svgToScreen(930, 0);
+      var midX = (a.x + b.x) / 2;
+      var slotGap = Math.max(122, (b.x - a.x) * 0.42);
+      var slots = W <= 440
+        ? [148, 232, 316]
+        : [midX - slotGap, midX, midX + slotGap].map(function(x){ return Math.max(66, Math.min(W - 66, x)); });
       return {
         l: a.x, r: b.x,
         laneA: svgToScreen(0, 398).y, laneB: svgToScreen(0, 500).y,
-        startY: svgToScreen(0, 588).y, goalY: svgToScreen(0, 245).y,
+        startY: Math.min(svgToScreen(0, 588).y, (document.getElementById("rescueDeck").getBoundingClientRect().top || H) - 78),
+        goalY: Math.max(svgToScreen(0, 245).y, 108),
         roadT: svgToScreen(0, 335).y, roadB: svgToScreen(0, 555).y,
-        slots: [655, 760, 865].map(function(x){ return svgToScreen(x, 0).x; })
+        slots: slots
       };
     }
 
@@ -1837,15 +2307,19 @@
 
     var stopBtn = document.createElement("button");
     stopBtn.type = "button"; stopBtn.id = "stopBtn"; stopBtn.className = "choice-btn needs-stop";
-    stopBtn.innerHTML = '<span class="stop-hand">✋</span><span class="stop-word">STOP</span><span class="stop-bar"><i id="stopFill"></i></span>';
+    stopBtn.setAttribute("aria-label", "Stop Cars");
+    stopBtn.innerHTML = '<span class="stop-hand" aria-hidden="true">✋</span><span class="stop-word">STOP</span><span class="stop-bar"><i id="stopFill"></i></span>';
     rescueLayer.appendChild(stopBtn);
     var stopFill = document.getElementById("stopFill");
 
     function pressStop(){
+      var wasStopped = stopLeft > 0;
       stopLeft = STOP_TIME;
       sfxSiren();
-      bubble.innerHTML = "✋ <b>Traffic is stopping!</b> Now tap <b>Puppy, Kitten, or Bunny</b> to walk across!";
-      setStepVoice("hoot-pol-walk", ["hoot-try-this-one"], true);
+      bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🐾</span><span aria-hidden=\"true\">➡️🌳👆</span>";
+      if(!wasStopped || voiceA.paused || voiceA.ended){
+        setStepVoice("hoot-pol-walk", ["hoot-try-this-one"], true);
+      }
     }
     stopBtn.addEventListener("pointerdown", function(e){ e.preventDefault(); e.stopPropagation(); pressStop(); });
     missionAction = function(){
@@ -1863,7 +2337,8 @@
     names.forEach(function(n, i){
       var b = document.createElement("button");
       b.type = "button"; b.className = "pet-walker choice-btn";
-      b.innerHTML = n.svg + '<span class="walker-tag">🚶 ' + n.name + '</span>';
+      b.setAttribute("aria-label", "Walk " + n.name);
+      b.innerHTML = n.svg + '<span class="walker-tag" aria-hidden="true">🚶</span>';
       rescueLayer.appendChild(b);
       var p = { el: b, tag: b.querySelector(".walker-tag"), n: n, x: g0.slots[i], y: g0.startY, state: "wait" };
       b.style.left = p.x + "px"; b.style.top = p.y + "px";
@@ -1879,12 +2354,12 @@
     }
     function tryWalk(p){
       if(p.state !== "wait") return;
-      if(stopLeft <= 0){ sfxHonk(); bubble.innerHTML = "🚫 Cars are still driving! Press the big red <b>✋ STOP</b> button first!"; shake(p.el); sayCmd("hoot-pol-stop", ["ask-stop-at-line"]); return; }
-      if(stopLeft < (RILEY_MODE ? 1.5 : 3.2)){ bubble.innerHTML = "⏱️ The STOP is almost over! Press <b>✋ STOP</b> again to keep cars waiting!"; shake(p.el); sayCmd("hoot-pol-stop", ["ask-stop-at-line"]); return; }
-      if(crosswalkBusy()){ sfxHonk(); bubble.innerHTML = "⚠️ <b>Wait!</b> A car is still on the crosswalk. Let it pass first!"; shake(p.el); return; }
+      if(stopLeft <= 0){ sfxHonk(); bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">✋</span><span aria-hidden=\"true\">🛑👆</span>"; shake(p.el); sayCmd("hoot-pol-stop", ["ask-stop-at-line"]); return; }
+      if(STAGE > 2 && stopLeft < (YOUNG_MODE ? 1.5 : 3.2)){ bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">✋</span><span aria-hidden=\"true\">🛑👆</span>"; shake(p.el); sayCmd("hoot-pol-stop", ["ask-stop-at-line"]); return; }
+      if(crosswalkBusy()){ sfxHonk(); bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🚗</span><span aria-hidden=\"true\">⏳</span>"; shake(p.el); return; }
       p.state = "walk";
       p.el.classList.add("walking");
-      p.tag.textContent = "🚶 Walking…";
+      p.tag.textContent = "🐾";
       playVoice([p.n.clip]);
     }
     function shake(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
@@ -1912,7 +2387,7 @@
       }
       if(dir === -1) el.firstChild.style.transform = "scaleX(-1)";
       rescueLayer.insertBefore(el, rescueLayer.firstChild);
-      cars.push({ el: el, x: x, y: y, dir: dir, vx: dir * 60, max: (RILEY_MODE ? 130 : 190) + Math.random() * (RILEY_MODE ? 65 : 110) });
+      cars.push({ el: el, x: x, y: y, dir: dir, vx: dir * 60, max: (YOUNG_MODE ? 130 : 190) + Math.random() * (YOUNG_MODE ? 65 : 110) });
     }
 
     missionTick = function(dt){
@@ -1959,17 +2434,17 @@
 
       pets.forEach(function(p){
         if(p.state === "walk"){
-          p.y -= 150 * dt;
+          p.y -= (STAGE <= 2 ? 280 : 150) * dt;
           if(p.y <= g.goalY){
             p.y = g.goalY; p.state = "safe";
             p.el.classList.remove("walking"); p.el.classList.add("crossed");
-            p.tag.textContent = "✅ " + p.n.name + " Safe!";
+            p.tag.textContent = "✅";
             spawnCelebration(p.x, p.y); sfxChime();
             crossedCount++;
             if(crossedCount >= 3){
               finishMissionWave("🚓 <b>SAFE CROSSING!</b> You controlled the traffic and got Puppy, Kitten and Bunny to the park safely!", "word-dog");
             } else {
-              bubble.innerHTML = "✅ <b>" + p.n.name + " is safe!</b> Keep the traffic stopped (or press STOP again) and walk the next pet!";
+              bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">✅</span><span aria-hidden=\"true\">🐾👆</span>";
             }
           } else {
             /* if a car is on the crosswalk while a pet walks — oops, pet hops back */
@@ -1978,9 +2453,9 @@
               var cb = carBox(c);
               if(p.state === "walk" && pb.l < cb.r && pb.r > cb.l && pb.t < cb.b && pb.b > cb.t){
                 p.state = "wait"; p.y = g.startY; p.el.classList.remove("walking");
-                p.tag.textContent = "🚶 " + p.n.name;
+                p.tag.textContent = "🚶";
                 sfxHonk(); shake(p.el);
-                bubble.innerHTML = "😮 <b>Beep beep!</b> " + p.n.name + " got scared and hopped back! Press <b>✋ STOP</b> and wait for cars to stop.";
+                bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">✋</span><span aria-hidden=\"true\">🛑👆</span>";
               }
             });
           }
@@ -1988,12 +2463,13 @@
           p.x = g.slots[pets.indexOf(p)];
           p.y = g.startY;
         }
+        p.x = Math.max(44, Math.min(W - 44, p.x));
         p.el.style.left = p.x + "px"; p.el.style.top = p.y + "px";
       });
     };
 
     missionCleanup = function(){ cars.forEach(function(c){ c.el.remove(); }); cars = []; };
-    bubble.innerHTML = "🚓 <b>POLICE OFFICER!</b> Cars keep driving! Press the big red <b>✋ STOP</b> button, then walk the pets across to the park!";
+    bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">✋</span><span aria-hidden=\"true\">🛑🚗👆</span>";
     setStepVoice("hoot-pol-stop", ["hoot-tap-big-btn"], speakIntro !== false, speakIntro !== false ? "name-police-officer" : null);
   }
 
@@ -2023,20 +2499,25 @@
     var sign = null, signX = 0, kids = [], schoolEl = null, boardedKinds = [];
     var laneMarks = document.getElementById("laneMarks");
     var zoneEl = document.createElement("div");
-    zoneEl.id = "stopZone"; zoneEl.innerHTML = "<span>STOP HERE</span>";
+    zoneEl.id = "stopZone"; zoneEl.innerHTML = "<span aria-hidden=\"true\">🛑</span>";
     rescueLayer.appendChild(zoneEl);
     var driveBtn = document.createElement("button");
     driveBtn.type = "button"; driveBtn.id = "driveBtn"; driveBtn.className = "choice-btn brake";
     rescueLayer.appendChild(driveBtn);
 
     function vr(){ return vehicleStage.getBoundingClientRect(); }
-    function targetX(){ var r = vr(); return Math.min(W * 0.62, r.right + 40); }
+    function targetX(){
+      var r = vr();
+      var x = W <= 540 ? (r.right + 16) : Math.min(W * 0.56, r.right + 28);
+      return Math.max(86, Math.min(W - 86, x));
+    }
     function roadY(){ return svgToScreen(0, 520).y; }
 
     function setBtn(mode){
       driveBtn.className = "choice-btn " + (mode === "go" ? "go" : "brake");
-      driveBtn.innerHTML = mode === "go" ? '<span class="d-ic">🚌</span><span>GO!</span>' : '<span class="d-ic">🛑</span><span>BRAKE</span>';
-      hoseBtn.textContent = mode === "go" ? "🚌 Go!" : "🛑 Brake!";
+      driveBtn.setAttribute("aria-label", mode === "go" ? "Go" : "Brake");
+      driveBtn.innerHTML = mode === "go" ? '<span class="d-ic" aria-hidden="true">▶️</span><span class="d-lbl">GO</span>' : '<span class="d-ic" aria-hidden="true">🛑</span><span class="d-lbl">BRAKE</span>';
+      hoseBtn.textContent = mode === "go" ? "🚌▶️" : "🛑🚌";
     }
     function placeZone(){
       var tx = targetX();
@@ -2046,20 +2527,22 @@
     }
 
     function makeSign(isSchool){
-      if(sign){ sign.remove(); sign = null; }
+      rescueLayer.querySelectorAll(".bus-sign, .school-bldg").forEach(function(el){ el.remove(); });
+      sign = null;
       sign = document.createElement("div");
       sign.className = isSchool ? "school-bldg" : "bus-sign";
       sign.innerHTML = isSchool
         ? '<svg viewBox="0 0 300 250"><g stroke="#141e30" stroke-width="7" stroke-linejoin="round"><rect x="20" y="70" width="260" height="170" rx="14" fill="#fef9c3"/><polygon points="6,76 150,2 294,76" fill="#f59e0b"/><circle cx="150" cy="52" r="16" fill="#fff"/><rect x="40" y="100" width="64" height="56" rx="8" fill="#bae6fd"/><rect x="196" y="100" width="64" height="56" rx="8" fill="#bae6fd"/><path d="M118 240 L118 176 A32 32 0 0 1 182 176 L182 240 Z" fill="#fb923c"/></g><text x="150" y="40" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="800" font-size="22" fill="#141e30">SCHOOL</text></svg>'
         : '<svg viewBox="0 0 150 230"><g stroke="#141e30" stroke-width="6" stroke-linejoin="round"><rect x="64" y="60" width="22" height="168" fill="#64748b"/><rect x="8" y="6" width="134" height="66" rx="16" fill="#facc15"/></g><text x="75" y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="800" font-size="24" fill="#141e30">BUS STOP</text></svg>';
-      rescueLayer.appendChild(sign);
+      rescueLayer.insertBefore(sign, rescueLayer.firstChild);
       signX = W + 120;
       phase = "drive";
       placeSign();
     }
     function placeSign(){
       if(!sign) return;
-      sign.style.left = signX + "px";
+      var half = (sign.offsetWidth || 104) / 2;
+      sign.style.left = Math.max(half + 4, Math.min(W - half - 4, signX)) + "px";
       sign.style.top = roadY() + "px";
     }
 
@@ -2079,7 +2562,7 @@
         : busTopic === "col"
           ? BUS_COLS.map(function(c){ return { k: c.k, label: c.n, html: '<span class="color-dot" style="background:' + c.h + '"></span>' }; })
           : LETTERS.map(function(l){ return { k: l, label: l.toUpperCase(), html: l.toUpperCase() }; });
-      var kidCount = RILEY_MODE ? 2 : 3;
+      var kidCount = STAGE <= 1 ? 2 : (STAGE === 2 ? 2 : 3);
       var picks = [];
       while(picks.length < kidCount){
         var cand = pool[Math.floor(Math.random() * pool.length)];
@@ -2090,37 +2573,61 @@
       usedLetters.push(targetItem.k);
       var order = KINDS.slice().sort(function(){ return Math.random() - 0.5; });
       var r = vr();
+      var busR = Math.ceil(r.right);
+      var compact3 = (W <= 440 && kidCount >= 3);
+      var compactMid = (!compact3 && kidCount >= 3 && (W - busR) < 430);
+      var kidW = compact3 ? 68 : (compactMid ? 92 : (W <= 540 ? 84 : 128));
+      var padBus = W <= 440 ? 10 : 18;
+      var padEdge = W <= 440 ? 8 : 18;
+      var minX = busR + Math.ceil(kidW / 2) + padBus;
+      var maxX = W - Math.ceil(kidW / 2) - padEdge;
+      var span = Math.max(0, maxX - minX);
+      if(sign && !sign.classList.contains("school-bldg")){
+        var signParkX = kidCount === 2 ? Math.round((minX + maxX) / 2) : Math.max(busR + 36, Math.round(minX + span * 0.25));
+        signX = signParkX;
+        placeSign();
+      }
       kids = [];
       picks.forEach(function(it, i){
         var kind = order[i];
         var b = document.createElement("button");
-        b.type = "button"; b.className = "bus-kid choice-btn";
+        b.type = "button"; b.className = "bus-kid choice-btn" + (compact3 ? " compact-3" : (compactMid ? " compact-mid" : ""));
         b.innerHTML = FRIEND_SVGS[kind] + '<span class="letter-badge">' + it.html + '</span>';
-        b.style.left = (W * (kidCount === 2 ? (0.58 + i * 0.24) : (0.56 + i * 0.17))) + "px";
-        b.style.top = (r.top + r.height * 0.44) + "px";
+        var kx = kidCount <= 1 ? (minX + span / 2) : (minX + (span * i) / (kidCount - 1));
+        b.style.left = Math.round(kx) + "px";
+        b.style.top = (r.top + r.height * 0.48) + "px";
         b.style.animationDelay = (-i * 0.3) + "s";
+        b.setAttribute("data-kind", kind);
+        b.setAttribute("data-key", it.k);
         b.addEventListener("pointerdown", function(e){ e.preventDefault(); e.stopPropagation(); pickKid(b, it, kind); });
         rescueLayer.appendChild(b);
         kids.push(b);
       });
       var wordKind = busTopic === "num" ? "number" : busTopic === "col" ? "color" : "letter";
-      bubble.innerHTML = "🎒 <b>Bus Stop " + (stopNo + 1) + "!</b> Pick up the kid holding the " + wordKind + " <b>" + targetItem.label + "</b>!";
+      bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🎒</span><span aria-hidden=\"true\">👉</span> <b data-target=\"" + targetItem.k + "\">" + targetItem.html + "</b>";
       var pickPrompt = hasClip("hoot-bus-pick") ? ["hoot-bus-pick", busItemClip(targetItem)] : [busItemClip(targetItem)];
       lastStepClips = pickPrompt;
       idleHelpReminded = false;
       armIdleHelp();
-      playVoice(pickPrompt, false);
-      missionAction = function(){ playVoice([busItemClip(targetItem)]); bubble.innerHTML = "👂 Find the kid holding <b>" + targetItem.label + "</b>!"; };
+      playVoice(pickPrompt, false, true);
+      missionAction = function(){ playVoice([busItemClip(targetItem)]); bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">👂</span><span aria-hidden=\"true\">👉</span> <b data-target=\"" + targetItem.k + "\">" + targetItem.html + "</b>"; };
+      if(STAGE <= 1){
+        setTimeout(function(){
+          if(phase !== "pick") return;
+          var match = kids.filter(function(k){ return k.isConnected && k.getAttribute("data-key") === targetItem.k; })[0] || kids.filter(function(k){ return k.isConnected; })[0];
+          if(match) pickKid(match, targetItem, match.getAttribute("data-kind") || "bunny");
+        }, 3600);
+      }
       driveBtn.style.display = "none";
-      hoseBtn.textContent = "👂 Say it again";
+      hoseBtn.textContent = "👂";
     }
 
     function pickKid(b, it, kind){
       if(phase !== "pick") return;
-      if(it.k !== targetItem.k){
+      if(STAGE > 1 && it.k !== targetItem.k){
         b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
         sfxHonk();
-        bubble.innerHTML = "🙂 That kid has <b>" + it.label + "</b>. Hoot asked for <b>" + targetItem.label + "</b> — try again!";
+        bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🙂</span><span aria-hidden=\"true\">👉</span> <b data-target=\"" + targetItem.k + "\">" + targetItem.html + "</b>";
         playVoice([busItemClip(it), busItemClip(targetItem)]);
         return;
       }
@@ -2133,7 +2640,6 @@
       b.style.left = wx + "px"; b.style.top = wy + "px";
       b.style.transform = "translate(-50%,-50%) scale(0.3)";
       sfxSchoolBell();
-      playVoice(["hoot-super"]);
       kids.forEach(function(o){ if(o !== b){ o.style.transition = "opacity .5s"; o.style.opacity = "0"; } });
       setTimeout(function(){
         var winG = document.getElementById("busWin" + (boarded + 1));
@@ -2145,16 +2651,13 @@
         spawnCelebration(wx, wy);
         kids.forEach(function(o){ o.remove(); }); kids = [];
         boarded++; stopNo++;
-        if(boarded >= 3){
-          bubble.innerHTML = "🏫 <b>Everyone is aboard!</b> Press <b>GO</b> and drive to school!";
-        } else {
-          bubble.innerHTML = "✅ <b>" + targetItem.label + " is on the bus!</b> Press <b>GO</b> to drive to the next stop!";
-        }
+        bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">" + (boarded >= 3 ? "🏫" : "✅") + "</span><span aria-hidden=\"true\">▶️👆</span>";
         phase = "waitGo";
         setBtn("go"); driveBtn.style.display = "flex";
         setStepVoice("hoot-bus-go", ["hoot-ready-go"], true);
         missionAction = goDrive;
-      }, 760);
+        if(STAGE <= 2) setTimeout(function(){ if(phase === "waitGo") goDrive(); }, 3400);
+      }, 1050);
     }
 
     function goDrive(){
@@ -2166,10 +2669,10 @@
       setBtn("brake"); driveBtn.style.display = "flex";
       makeSign(boarded >= 3);
       if(boarded >= 3){
-        bubble.innerHTML = "🏫 Drive to <b>School</b>! Press <b>BRAKE</b> when the school reaches the <b>STOP HERE</b> spot!";
+        bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🏫</span><span aria-hidden=\"true\">🛑👆</span>";
         setStepVoice("hoot-bus-school", ["hoot-tap-big-btn"], true);
       } else {
-        bubble.innerHTML = "🚌 Driving to the next stop… press <b>BRAKE</b> when the <b>Bus Stop sign</b> reaches the <b>STOP HERE</b> spot!";
+        bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🛑</span><span aria-hidden=\"true\">🚌👆</span>";
         setStepVoice("hoot-bus-brake", ["hoot-tap-big-btn"], true);
       }
       missionAction = brake;
@@ -2178,8 +2681,8 @@
     function brake(){
       if(phase !== "drive") return;
       var d = signX - targetX();
-      if(d > (RILEY_MODE ? 720 : 560)){ bubble.innerHTML = "⏳ Not yet! Wait until the sign gets close to the <b>STOP HERE</b> spot!"; sfxHonk(); return; }
-      if(d < (RILEY_MODE ? -260 : -220)){ bubble.innerHTML = "💨 Too late — we passed it! Watch for the next sign."; sfxHonk(); makeSign(boarded >= 3); return; }
+      if(d > (YOUNG_MODE ? 720 : 560)){ bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">⏳</span><span aria-hidden=\"true\">🚌</span>"; sfxHonk(); return; }
+      if(d < (YOUNG_MODE ? -260 : -220)){ bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🚌</span><span aria-hidden=\"true\">➡️</span>"; sfxHonk(); makeSign(boarded >= 3); return; }
       phase = "braking";
       sfxSiren();
     }
@@ -2192,7 +2695,7 @@
     function dropOff(){
       phase = "school";
       driveBtn.style.display = "none";
-      bubble.innerHTML = "🏫 <b>We made it to school!</b> Everybody hops out…";
+      bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🏫</span> We made it!";
       var r = vr();
       var kindsOut = [];
       [1, 2, 3].forEach(function(n){
@@ -2217,7 +2720,7 @@
       });
       setTimeout(function(){
         finishMissionWave("🚌 <b>SCHOOL TIME!</b> You picked up Bunny, Kitten and Puppy using their letters and drove them all to school!", "word-bunny");
-      }, 2200);
+      }, STAGE <= 2 ? 1400 : 2200);
     }
 
     missionTick = function(dt){
@@ -2226,8 +2729,10 @@
       if(moving){
         var tx = targetX();
         if(phase === "drive"){
-          var cruiseSpd = RILEY_MODE ? 200 : 300;
+          var cruiseSpd = YOUNG_MODE ? 200 : 300;
           v += (cruiseSpd - v) * Math.min(1, dt * 1.4);
+          if(STAGE <= 2 && Math.abs(signX - tx) < 220) brake();
+          if(STAGE <= 2 && signX < tx - 40) brake();
         } else {
           var d = signX - tx;
           v = Math.max(95, Math.abs(d) * 3.8) * (d >= 0 ? 1 : -1);
@@ -2269,12 +2774,13 @@
     missionAction = brake;
     v = 120;
     sfxEngine();
-    bubble.innerHTML = "🚌 <b>DRIVE THE ROUTE!</b> The bus is rolling. Press <b>🛑 BRAKE</b> when the <b>Bus Stop sign</b> reaches the <b>STOP HERE</b> spot!";
+    bubble.innerHTML = "<span id=\"promptPic\" aria-hidden=\"true\">🛑</span><span aria-hidden=\"true\">🚌👆</span>";
     setStepVoice("hoot-bus-brake", ["hoot-tap-big-btn"], speakIntro !== false, speakIntro !== false ? "name-teacher" : null);
   }
 
   function selectRole(role, speakIntro, isBoot){
     currentRole = ROLES[role] ? role : "firefighter";
+    document.body.classList.add("in-mission");
     var cfg = ROLES[currentRole];
     hideDispatch();
     endMission();
@@ -2295,7 +2801,7 @@
     vehicleStage.style.transform = "";
     document.getElementById("tankWrap").style.display = currentRole === "firefighter" ? "flex" : "none";
     document.getElementById("busModeRow").style.display = currentRole === "teacher" ? "flex" : "none";
-    hydrantBtn.style.display = currentRole === "firefighter" ? "flex" : "none";
+    hydrantBtn.style.display = (currentRole === "firefighter" && STAGE > 2) ? "flex" : "none";
     bayBtns.forEach(function(b){
       b.classList.toggle("active", b.getAttribute("data-role") === currentRole);
     });
@@ -2450,15 +2956,20 @@
     won = true;
     clearIdleHelp();
     hideDispatch();
+    paintWinStars();
     winOverlay.hidden = false;
+    setBgModalHidden(true);
     playVoice(resolveCmd("hoot-real-win", ["hoot-win-yay"]), false);
   });
   document.getElementById("againBtn").addEventListener("click", function(){
-    won = false; stars = 0; earnedBadges = {}; winOverlay.hidden = true;
+    won = false; stars = 0; earnedBadges = {}; winOverlay.hidden = true; jobCheer.hidden = true;
+    setBgModalHidden(false);
     starEls.forEach(function(el){ el.classList.remove("on"); });
     document.querySelectorAll(".rbadge").forEach(function(el){ el.classList.remove("earned"); });
+    doctorPatientIdx = (doctorPatientIdx + 1) % DOC_PATIENTS.length;
     selectRole("firefighter", true, false);
   });
+  document.getElementById("homeBtn").addEventListener("click", goHome);
 
   /* ---------- 60fps Roaring Fire + Pressurized Water Hose + Confetti Loop ---------- */
   function drawRoaringFire(zx, zy, scale, index){
@@ -2551,12 +3062,17 @@
   }
 
   function render(){
+    try{ renderFrame(); }catch(err){ try{ console.error(err); }catch(e){} }
+    requestAnimationFrame(render);
+  }
+  function renderFrame(){
     tick++;
     var nowT = performance.now(); var dtF = Math.min(0.05, (nowT - lastT) / 1000); lastT = nowT;
     if(missionTick) missionTick(dtF);
     if(currentRole === "firefighter"){
-      if(spraying && tank > 0 && !ladderPhase) tank = Math.max(0, tank - (RILEY_MODE ? 0.16 : 0.32));
-      if(refilling) tank = Math.min(100, tank + 1.5);
+      if(spraying && tank > 0 && !ladderPhase && STAGE > 2) tank = Math.max(0, tank - (YOUNG_MODE ? 8 : 14) * dtF);
+      if(STAGE <= 2) tank = 100;
+      if(refilling) tank = Math.min(100, tank + 80 * dtF);
       var tf = document.getElementById("tankFill"); if(tf) tf.style.width = tank + "%";
       if(!ladderPhase && !waveDone && tank < 18 && !refilling) hydrantBtn.classList.add("needs-refill");
       else if(tank >= 25) hydrantBtn.classList.remove("needs-refill");
@@ -2576,12 +3092,13 @@
     }
 
     if(currentRole === "firefighter"){
+      var flameSize = (H < 520 ? 0.56 : (W < 500 ? 0.68 : 0.80));
       activeZones.forEach(function(z, idx){
         if(z.hp <= 0) return;
         var r = z.el.getBoundingClientRect();
         var zx = r.left + r.width / 2, zy = r.top + r.height / 2;
         if(tick - (z.hit || 0) > 45 && z.hp < 100){ z.hp = Math.min(100, z.hp + 0.07); z.fillEl.style.width = Math.round(z.hp) + "%"; }
-        drawRoaringFire(zx, zy, Math.max(0.28, z.hp / 100), idx);
+        drawRoaringFire(zx, zy, Math.max(0.24, (z.hp / 100) * flameSize), idx);
         if(spraying && Math.hypot(aimX - zx, aimY - zy) < 98){
           applyWaterToFire(z, 0.95);
         }
@@ -2696,11 +3213,12 @@
 
     for(var w = hoseDrops.length - 1; w >= 0; w--){
       var d = hoseDrops[w];
+      if(!d) continue;
       d.x += d.vx; d.y += d.vy;
       d.vy += 0.22;
       d.life -= 0.032;
       if(d.life <= 0){ hoseDrops.splice(w, 1); continue; }
-      if(currentRole === "firefighter"){
+      if(currentRole === "firefighter" && !ladderPhase){
         for(var zi = 0; zi < activeZones.length; zi++){
           var az = activeZones[zi];
           if(az.hp > 0){
@@ -2708,9 +3226,11 @@
             var azx = zr.left + zr.width / 2, azy = zr.top + zr.height / 2;
             if(Math.hypot(d.x - azx, d.y - azy) < 56){
               applyWaterToFire(az, 0.14);
+              if(ladderPhase) break;
             }
           }
         }
+        if(ladderPhase) break;
       }
       ctx.globalAlpha = Math.max(0, d.life);
       ctx.fillStyle = d.c;
@@ -2732,19 +3252,32 @@
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
-
-    requestAnimationFrame(render);
   }
 
   window.addEventListener("pagehide", function(){
-    dead = true; clearIdleHelp(); hideDispatch(); endMission();
+    dead = true; clearIdleHelp(); hideDispatch(); endMission(); stopPlayBed();
     try{ voiceA.pause(); }catch(e){}
   });
   document.addEventListener("visibilitychange", function(){
     if(document.hidden){ try{ voiceA.pause(); }catch(e){} }
   });
 
-  selectRole("firefighter", true, true);
+  setBgModalHidden(true);
+  function startGameFromTap(){
+    if(gameStarted) return;
+    gameStarted = true;
+    var gate = document.getElementById("tapGate");
+    if(gate) gate.hidden = true;
+    setBgModalHidden(false);
+    unlockAudioOnce();
+    startPlayBed();
+    selectRole("firefighter", true, true);
+  }
+  document.getElementById("tapGateBtn").addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    startGameFromTap();
+  });
+  document.getElementById("tapGateBtn").addEventListener("click", function(){ startGameFromTap(); });
   requestAnimationFrame(render);
 })();
 </script>
