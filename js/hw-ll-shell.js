@@ -3560,11 +3560,11 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     if (!(opts && opts.keepGreet)) {
       try { if (window.__govStopAll) window.__govStopAll(); } catch (e) {}
       try { if (window.__hwStop) window.__hwStop(); } catch (e) {}
+      try { if (window.__hootKidcVoice) window.__hootKidcVoice.stop(); } catch (e) {}
     }
     try { if (window.__hwStopIntro) window.__hwStopIntro(); } catch (e) {}
     try { if (window.__hwStopLittleTutor) window.__hwStopLittleTutor(); } catch (e) {}
     try { if (window.__hwStopOlderTutor) window.__hwStopOlderTutor(); } catch (e) {}
-    try { if (window.__hootKidcVoice) window.__hootKidcVoice.stop(); } catch (e) {}
     try { if (window.HootStudy) window.HootStudy.stop(); } catch (e) {}
     try { if (HL()) HL().stop(); } catch (e) {}
     try { if (window.HootGames) window.HootGames.stop(); } catch (e) {}
@@ -6400,12 +6400,12 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
         bedtimeCase = libCaseHtml("🌙 Bedtime Stories", bed, read);
       }
     }
-    /* Author shelf (Kaitlyn): her published books on their own case, plus
-       the Writing Studio entry card on her profile (kidc) only. The case is
+    /* Author shelf: published stories on their own case, plus
+       the Writing Studio entry card on Profile C (kidc) only. The case is
        band-gated by libCatalog, so little profiles never see it. */
     var kaitlynCase = "", studioCard = "", echoCard = "";
     if (libBand() === "teen") {
-      kaitlynCase = libCaseHtml("✍️ By Kaitlyn", libCatalog("kaitlyn"), read);
+      kaitlynCase = libCaseHtml("✍️ My Published Stories", libCatalog("kaitlyn"), read);
       if (p.id === "kidc") {
         var wsList = wsMineDrafts();
         var wsNOpen = wsList.filter(function (d) { return d.status === "draft"; }).length;
@@ -6916,7 +6916,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
   var WS_ENC = [
     "I love where this is going. Keep building, one page at a time.",
     "That is a strong page. You are thinking like a real author now.",
-    "You are building something real here, Kaitlyn. Your reader is going to feel this story."
+    "You are building something real here. Your reader is going to feel this story."
   ];
   var WS_HELP = [
     { id: "beginning", title: "The beginning", moves: ["Start in the middle of a moment — your character already doing something.", "Let the reader catch up; explain the rest as you go.", "Give us one detail that makes us ask: what happens next?"] },
@@ -6998,13 +6998,25 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
         '<small>' + d.pages.length + (d.pages.length === 1 ? " page" : " pages") + " · " + d.pages.reduce(function (a, p) { return a + wsWords(p); }, 0) + " words</small></div>" +
         chip + '<div class="ws-draftbtns">' + btns + "</div></div>";
     }).join("");
+    var sparkPreview = WS_SEEDS.slice(0, 3).map(function (s) {
+      return '<div class="ws-seed ws-spark-mini"><b>' + esc(s.title) + '</b><p>' + esc(s.hook) + '</p>' +
+        '<p class="ws-seedfirst">“' + esc(s.first) + '”</p>' +
+        '<button type="button" class="ll-btn sm pri" data-ws-act="useseed" data-seed="' + s.id + '">Start from this spark</button></div>';
+    }).join("");
     return '<section class="ws-wrap">' +
       (wsState.banner ? '<p class="ws-banner">' + esc(wsState.banner) + "</p>" : "") +
-      '<p class="ws-intro">This is your studio, Kaitlyn. Write your own stories, one page at a time — your tutor is here with sparks, tips and help whenever you want them.</p>' +
+      '<div class="ws-panel"><p class="tc-kicker">Writing Studio</p>' +
+      '<p class="ws-intro">This is your studio. Write your own stories, one page at a time — your tutor is here with sparks, tips, and help whenever you want them.</p>' +
       '<div class="ws-topbtns"><button type="button" class="ll-btn pri" data-ws-act="new">✨ Start a new story — guided</button>' +
       '<button type="button" class="ll-btn" data-ws-act="example">📖 Tutor\'s example book</button>' +
       '<button type="button" class="ll-btn" data-ws-act="seeds">🌱 Story sparks</button></div>' +
-      (rows ? '<div class="ws-list">' + rows + "</div>" : '<p class="ws-none">No stories yet. Tap “Start a new story”, or pick a spark and let it pull you in.</p>') +
+      (rows ? '<div class="ws-list">' + rows + "</div>" : '<p class="ws-none">No stories yet. Tap “Start a new story”, or pick a spark below to jump straight into page one.</p>') +
+      '</div>' +
+      '<div class="ws-panel ws-sparks-home"><p class="tc-kicker">Quick story sparks</p>' +
+      '<div class="ws-spark-grid">' + sparkPreview + '</div></div>' +
+      '<div class="ws-panel ws-coach-card"><p class="tc-kicker">Author craft note</p>' +
+      '<p class="ws-coach-tip">' + esc(WS_TIPS[0]) + '</p>' +
+      '<p class="ws-coach-sub">Every story has three beats: meet your hero, hit the trouble, and show how things change.</p></div>' +
       '<div class="ws-foot"><button type="button" class="ll-btn" data-ws-act="done">✓ Done for now</button></div></section>';
   }
   function wsSeedsHtml() {
@@ -7345,6 +7357,12 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     h += '<div class="ec-btnrow ec-nav">' + nav +
       '<button type="button" class="ll-btn" data-ec-act="sets">↩ All practice sets</button>' +
       '<button type="button" class="ll-btn" data-ec-act="done">✓ Done for now</button></div>' +
+      '<div class="ec-guide-card"><p class="tc-kicker">How Echo Practice works</p>' +
+      '<ol class="ec-steps"><li><b>Listen first:</b> tap “Hear your tutor” as many times as you like.</li>' +
+      '<li><b>Break it down:</b> tap “Piece by piece” for shorter chunks at a steady pace.</li>' +
+      '<li><b>Echo back:</b> record yourself and listen back — no scores, no timer, completely private.</li></ol>' +
+      '<p class="ec-upnext"><b>Set progress:</b> ' + (ecState.line + 1) + ' of ' + set.lines.length +
+      (ecState.line < set.lines.length - 1 ? ' · Up next: “' + esc(set.lines[ecState.line + 1].t) + '”' : ' · Last item in this set!') + '</p></div>' +
       '<p class="ec-privacy">Your recordings stay on this device and are never saved or sent anywhere.</p></section>';
     return h;
   }
@@ -7604,7 +7622,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
         ws2OwnHtml("trouble", "tut-ws2-trouble-own", "Your trouble", "e.g. The bridge washes away", "What goes wrong?", "e.g. Now nobody can cross the river");
     } else {
       var h = plan.hero || {}, p = plan.place || {}, t = plan.trouble || {};
-      body = '<p class="ws-intro">Look at that, Kaitlyn. You have a story map. This is your whole book in three pieces:</p>' +
+      body = '<p class="ws-intro">Look at that — you have a story map. This is your whole book in three pieces:</p>' +
         '<div class="ws2-map">' +
         '<button type="button" class="ws2-mapcard" data-ws-act="mapchip" data-part="beginning"><b>🌅 Beginning</b><span>We meet <b>' + esc(h.name || "your hero") + '</b> in <b>' + esc(p.name || "your place") + '</b>, doing something they love.</span><small>🔊 Hear your tutor explain</small></button>' +
         '<button type="button" class="ws2-mapcard" data-ws-act="mapchip" data-part="middle"><b>⛈️ Middle</b><span>The trouble: <b>' + esc(t.name || "something goes wrong") + '</b>. Your hero tries to fix it, maybe more than once.</span><small>🔊 Hear your tutor explain</small></button>' +
