@@ -6,6 +6,7 @@
 <script src="js/hoot-game-head.js?v=llprev3e161"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>🍓</text></svg>" />
 <meta name="color-scheme" content="light" />
 <title>Feed Hoot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,6 +22,7 @@
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   [hidden]{ display:none !important; }
+  #hwWinExitBtn, .hoot-belly-hit{ display:none !important; }
   html,body{ height:100%; margin:0; overflow:hidden; }
   body{
     font-family:"Fredoka","Nunito",system-ui,sans-serif;
@@ -73,7 +75,7 @@
   @keyframes cloudDrift{ from{ transform:translateX(-150px); } to{ transform:translateX(112vw); } }
 
   #bflyBtn{
-    right:17%; top:21%; width:66px; height:66px; z-index:3;
+    right:24%; top:24%; width:66px; height:66px; z-index:3;
     display:grid; place-items:center; animation:bflyFloat 6.5s ease-in-out infinite alternate;
   }
   #bflyBtn svg{ width:50px; height:40px; overflow:visible; }
@@ -387,7 +389,7 @@
     display:inline-flex; align-items:center; justify-content:center; gap:10px;
     min-width:184px; min-height:72px; padding:10px 28px; border-radius:999px;
     border:5px solid #17324f;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    background:linear-gradient(180deg, #15803d 0%, #14532d 100%);
     color:#fff; font-size:32px; font-weight:800;
     box-shadow:0 6px 0 #14532d; text-shadow:0 2px 0 rgba(0,0,0,.3);
   }
@@ -407,16 +409,21 @@
   #winStars{ font-size:40px; letter-spacing:6px; color:#dbe7f3; line-height:1; }
   #winStars span.lit{ color:#ffc93c; text-shadow:0 0 18px rgba(255,201,60,.95); display:inline-block; animation:slotFed .45s cubic-bezier(.34,1.8,.5,1); }
   #winTitle{ font-size:clamp(26px, 6.5vw, 34px); margin:10px 0 8px; color:#17324f; }
+  #winCheer{ margin:0 0 8px; font-weight:800; font-size:17px; color:#17324f; }
   #winPlates{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:10px 0 18px; }
   .win-mini{ width:54px; height:54px; border-radius:50%; background:#fff6dd; border:3px solid #17324f; padding:6px; }
   .win-mini svg{ width:100%; height:100%; display:block; }
   .win-btns{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; }
   #againBtn, .win-btn{
-    min-width:190px; min-height:72px; padding:12px 28px; border-radius:999px;
+    min-width:176px; min-height:68px; padding:12px 24px; border-radius:999px;
     border:5px solid #17324f;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-    color:#fff; font-family:inherit; font-size:26px; font-weight:800; cursor:pointer;
+    background:linear-gradient(180deg, #15803d 0%, #14532d 100%);
+    color:#fff; font-family:inherit; font-size:24px; font-weight:800; cursor:pointer;
     box-shadow:0 7px 0 #14532d; text-shadow:0 2px 0 rgba(0,0,0,.3);
+  }
+  #homeBtn{
+    background:linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
+    box-shadow:0 7px 0 #1e3a8a;
   }
   #againBtn:active, .win-btn:active{ transform:translateY(4px); box-shadow:0 3px 0 #14532d; }
 
@@ -424,17 +431,38 @@
     #hud{ padding:max(8px, env(safe-area-inset-top)) 8px 0; gap:4px; }
     .hud-group{ gap:5px; }
     .mode-pill{ min-width:64px; height:64px; padding:0 8px; font-size:22px; border-radius:18px; gap:3px; }
+    .mp-word{ font-size:12px; font-weight:800; }
     .mode-pill .mp-num{ font-size:17px; }
     #soundBtn{ width:64px; height:64px; }
     #starPill{ height:64px; padding:0 11px 0 9px; gap:5px; font-size:22px; }
     #starPill svg{ width:24px; height:24px; }
+    #hud{ flex-wrap:wrap; justify-content:center; }
+    .mode-pill{ min-width:64px; height:64px; padding:0 6px; }
+    .mp-word{ display:none; }
+    #hootArea{ gap:8px; max-width:96vw; }
+    #hootBtn{ width:clamp(132px, 36vw, 174px); }
+    #blenderBox{ width:clamp(120px, 34vw, 156px); }
+    #smoothieCupBtn{ width:112px; height:136px; }
   }
   @media (max-height:640px){
-    #hootBtn{ width:clamp(138px, 26vh, 186px); }
-    #picnicTable{ padding-top:10px; padding-bottom:10px; }
-    .plate-btn{ width:clamp(78px, 18vw, 96px); height:clamp(78px, 18vw, 96px); padding:9px; }
+    #hootBtn{ width:clamp(110px, 22vh, 160px); }
+    #blenderBox{ width:clamp(108px, 24vh, 148px); }
+    #smoothieCupBtn{ width:100px; height:122px; }
+    #picnicTable{ padding-top:6px; padding-bottom:6px; }
+    .plate-btn{ width:64px; height:64px; padding:7px; }
+    #plateGrid{ min-height:72px; gap:8px; }
     #orderCloud{ padding:7px 12px; margin-bottom:2px; }
     .oslot{ width:48px; height:48px; }
+  }
+  @media (max-height:450px){
+    #winOverlay{ padding:8px; }
+    #winCard{ padding:12px 16px; max-width:520px; }
+    #winStars{ font-size:28px; }
+    #winTitle{ font-size:24px; margin:4px 0; }
+    #winCheer{ font-size:14px; margin:0 0 6px; }
+    #winPlates{ margin:6px 0 10px; gap:6px; }
+    .win-mini{ width:42px; height:42px; padding:4px; }
+    #againBtn, .win-btn{ min-height:64px; min-width:154px; font-size:20px; padding:8px 18px; }
   }
   @media (prefers-reduced-motion:reduce){
     .cloud, #bflyBtn, #sunBtn .rays{ animation:none !important; }
@@ -445,12 +473,12 @@
 <div id="stage">
   <!-- Living Storybook Sunny Orchard Backdrop -->
   <div id="scenery" aria-hidden="true">
-    <button class="decor cloud" type="button" style="top:10%;animation-duration:82s;animation-delay:-28s" tabindex="-1">
+    <div class="decor cloud" role="presentation" style="top:14%;animation-duration:82s;animation-delay:-28s">
       <svg viewBox="0 0 124 56"><ellipse cx="40" cy="39" rx="31" ry="14" fill="#fff"/><ellipse cx="68" cy="28" rx="27" ry="19" fill="#fff"/><ellipse cx="92" cy="39" rx="24" ry="13" fill="#fff"/></svg>
-    </button>
-    <button class="decor cloud" type="button" style="top:17%;animation-duration:105s;animation-delay:-68s;transform:scale(.82)" tabindex="-1">
+    </div>
+    <div class="decor cloud" role="presentation" style="top:20%;animation-duration:105s;animation-delay:-68s;transform:scale(.82)">
       <svg viewBox="0 0 124 56"><ellipse cx="40" cy="39" rx="31" ry="14" fill="#fff"/><ellipse cx="68" cy="28" rx="27" ry="19" fill="#fff"/><ellipse cx="92" cy="39" rx="24" ry="13" fill="#fff"/></svg>
-    </button>
+    </div>
 
     <button class="decor" id="sunBtn" type="button" aria-label="Tap Mr. Sun">
       <svg viewBox="0 0 100 100">
@@ -512,13 +540,13 @@
   <div id="hud">
     <div class="hud-group" role="group" aria-label="Game modes">
       <button type="button" class="mode-pill on" data-mode="number" aria-label="Count and feed">
-        <span class="mp-num">123</span><span aria-hidden="true">🍓</span>
+        <span aria-hidden="true">🍓🍓🍓</span>
       </button>
       <button type="button" class="mode-pill" data-mode="color" aria-label="Rainbow color picnic">
         <span aria-hidden="true">🌈</span>
       </button>
       <button type="button" class="mode-pill" data-mode="blender" aria-label="Magic smoothie blender">
-        <span aria-hidden="true">🍹</span>
+        <span aria-hidden="true">🥤</span>
       </button>
     </div>
     <div class="hud-group">
@@ -657,18 +685,20 @@
         <path d="M12 44 L108 44" stroke="#ff6b7a" stroke-width="9" stroke-linecap="round"/>
         <path d="M36 56 v28 M60 56 v28 M84 56 v28 M24 68 h72" stroke="#a66c2e" stroke-width="3.5" stroke-linecap="round"/>
       </svg>
-      <span class="go-play-pill">▶ <span class="nudge-hand" style="position:static;font-size:28px;margin-left:4px" aria-hidden="true">👆</span></span>
+      <span class="go-play-pill">🦉 Tap to Play</span>
     </button>
   </div>
 
   <!-- Picture-First Win Celebration -->
   <div id="winOverlay" hidden>
     <div id="winCard" role="dialog" aria-modal="true" aria-labelledby="winTitle">
-      <div id="winStars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+      <div id="winStars" aria-hidden="true"></div>
       <h2 id="winTitle">Yummy Picnic!</h2>
+      <p id="winCheer">You fed Hoot a yummy picnic. Great job!</p>
       <div id="winPlates"></div>
       <div class="win-btns">
-        <button type="button" id="againBtn" aria-label="Play again">▶ 🍓</button>
+        <button type="button" id="againBtn" aria-label="Play Again">↻ Play Again</button>
+        <button type="button" id="homeBtn" class="win-btn" aria-label="Home">🏠 Home</button>
       </div>
     </div>
   </div>
@@ -734,13 +764,35 @@
   function isKidB(){
     return urlKid === "kidb" || childKey() === "kidb";
   }
-  function blendTargetCount(){ return isKidB() ? 2 : 3; }
+  function detectStage(){
+    try{
+      var s = parseInt(new URLSearchParams(window.location.search).get("stage") || "", 10);
+      if(s >= 1 && s <= 4) return s;
+    }catch(e){}
+    return isKidB() ? 1 : 2;
+  }
+  var GAME_STAGE = detectStage();
+  function blendTargetCount(){ return GAME_STAGE <= 1 ? 2 : (GAME_STAGE >= 4 ? 4 : 3); }
+  function goHome(){
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({ hootGameNav: "homeschooling-app-mockup" }, "*");
+        return;
+      }
+    }catch(e){}
+    window.location.href = "index.html";
+  }
 
   /* ================= WEBAUDIO SOUND EFFECTS ================= */
   var AC = null;
   function audio(){
     if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; } }
     if(AC && AC.state === "suspended"){ try{ AC.resume(); }catch(e){} }
+    if(AC && !AC._sfxBus){
+      AC._sfxBus = AC.createGain();
+      AC._sfxBus.gain.value = 0.22;
+      AC._sfxBus.connect(AC.destination);
+    }
     return AC;
   }
   function tone(f0, f1, dur, type, vol, delay){
@@ -753,7 +805,7 @@
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol || 0.13, t + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(ac.destination);
+    o.connect(g); g.connect(ac._sfxBus || ac.destination);
     o.start(t); o.stop(t + dur + 0.04);
   }
   function sfxChomp(){ tone(320, 135, 0.09, "square", 0.12); tone(370, 150, 0.09, "square", 0.11, 0.12); tone(290, 130, 0.11, "square", 0.12, 0.24); }
@@ -796,23 +848,16 @@
     audioUnlocked = true;
     audio();
     try{
-      var el = getVoiceEl();
-      if(!vPlaying){
-        el.muted = true;
-        var p = el.play();
-        if(p && p.then){
-          p.then(function(){
-            el.pause(); el.currentTime = 0; el.muted = false;
-            if(pendingBootClip){
-              var c = pendingBootClip; pendingBootClip = null;
-              sayClips([c], true);
-            }
-          }).catch(function(){ el.muted = false; });
-        } else {
-          el.muted = false;
-        }
-      }
-    }catch(e){ if(voiceEl) voiceEl.muted = false; }
+      var unlockEl = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=");
+      unlockEl.muted = true;
+      var p = unlockEl.play();
+      if(p && p.catch) p.catch(function(){});
+    }catch(e){}
+    if(pendingBootClip && !vPlaying){
+      var pending = pendingBootClip;
+      pendingBootClip = null;
+      sayClips([pending], true);
+    }
   }
   document.addEventListener("pointerdown", unlockAudioOnce, { passive: true, capture: true });
   document.addEventListener("pointerdown", function(){ idleVoiceReminded = false; }, true);
@@ -842,6 +887,7 @@
     if(vPlaying || dead) return;
     var file = vQueue.shift();
     if(!file) return;
+    if(!hasVoice(file.replace(/\.mp3$/, ""))){ pumpVoice(); return; }
     if(!soundOn || hubMuted()){ pumpVoice(); return; }
     var el = getVoiceEl();
     vPlaying = true;
@@ -878,12 +924,29 @@
       return window.parent && window.parent.__llNameKey ? window.parent.__llNameKey() : null;
     }catch(e){ return urlKid || null; }
   }
+  var FEED_KNOWN_VOICE = {
+    "feed-hungry-for":1,"hi-kida":1,"hi-kidb":1,"great-job-kida":1,"great-job-kidb":1,
+    "hoot-game-hello":1,"hoot-giggle":1,"hoot-got-it":1,"hoot-nice-2":1,"hoot-amazing":1,
+    "hoot-super":1,"hoot-tap-big-btn":1,"hoot-ready-go":1,"hoot-try-again":1,"hoot-win-yay":1,
+    "hoot-feed-welcome":1,"hoot-feed-idle":1,"hoot-feed-bite-1":1,"hoot-feed-bite-2":1,"hoot-feed-bite-3":1,
+    "hoot-feed-blend-go":1,"hoot-feed-blend-start":1,"hoot-feed-smoothie-ready":1,"hoot-feed-smoothie-yum":1,
+    "hoot-feed-color-red":1,"hoot-feed-color-yellow":1,"hoot-feed-color-orange":1,"hoot-feed-color-green":1,"hoot-feed-color-purple":1,
+    "call-color-red":1,"call-color-yellow":1,"call-color-orange":1,"call-color-green":1,"call-color-purple":1
+  };
+  ["apple","banana","broccoli","carrot","cheese","corn","egg","grapes","orange","pear","strawberry","watermelon"].forEach(function(id){
+    FEED_KNOWN_VOICE["food-" + id] = 1;
+    FEED_KNOWN_VOICE["food-" + id + "-one"] = 1;
+    FEED_KNOWN_VOICE["hoot-feed-" + id + "-1"] = 1;
+    FEED_KNOWN_VOICE["hoot-feed-" + id + "-2"] = 1;
+    FEED_KNOWN_VOICE["hoot-feed-" + id + "-3"] = 1;
+  });
   function hasVoice(id){
+    if(!id) return false;
     try{
       if(window.parent && window.parent.HOOT_HAVE && window.parent.HOOT_HAVE[id]) return true;
       if(window.HOOT_HAVE && window.HOOT_HAVE[id]) return true;
     }catch(e){}
-    return false;
+    return !!FEED_KNOWN_VOICE[id];
   }
   function foodClip(food, qty){
     return qty === 1 ? ("food-" + food.id + "-one.mp3") : ("food-" + food.id + ".mp3");
@@ -1373,19 +1436,20 @@
     state = "playing";
     inputLock = false;
     idleVoiceReminded = false;
-    var riley = isKidB();
     var pool = FOODS.filter(function(f){ return !reqFood || f.id !== reqFood.id; });
     reqFood = pool[Math.floor(Math.random() * pool.length)];
-    if(riley){
+    if(GAME_STAGE <= 1){
       reqNeed = ordersDone === 0 ? 1 : 2;
+    } else if(GAME_STAGE === 2){
+      reqNeed = ordersDone === 0 ? 1 : 2;
+    } else if(GAME_STAGE === 3){
+      reqNeed = ordersDone === 0 ? 2 : 3;
     } else {
-      reqNeed = ordersDone === 0 ? (1 + Math.floor(Math.random() * 2))
-              : ordersDone === 1 ? (2 + Math.floor(Math.random() * 2))
-              : 3;
+      reqNeed = ordersDone === 0 ? 3 : 4;
     }
     reqGot = 0;
 
-    var totalPlates = riley ? 4 : 6;
+    var totalPlates = GAME_STAGE <= 1 ? 3 : (GAME_STAGE === 2 ? 4 : 6);
     var list = [];
     for(var i = 0; i < reqNeed; i++) list.push(reqFood);
     var distract = shuffle(FOODS.filter(function(f){ return f.id !== reqFood.id; }));
@@ -1403,10 +1467,9 @@
     state = "playing";
     inputLock = false;
     idleVoiceReminded = false;
-    var riley = isKidB();
     var cols = ["red", "yellow", "orange", "green", "purple"].filter(function(c){ return c !== sortColor; });
     sortColor = cols[Math.floor(Math.random() * cols.length)];
-    sortNeed = riley ? 2 : 3;
+    sortNeed = GAME_STAGE <= 1 ? 2 : (GAME_STAGE >= 4 ? 4 : 3);
     sortGot = 0;
 
     var matching = shuffle(FOODS.filter(function(f){ return f.color === sortColor; }));
@@ -1441,7 +1504,7 @@
     orderCloud.hidden = false;
     updateBlenderVisual();
     renderOrderCloud(true);
-    buildPlates(shuffle(FRUITS_FOR_BLENDER).slice(0, isKidB() ? 4 : 6));
+    buildPlates(shuffle(FRUITS_FOR_BLENDER).slice(0, GAME_STAGE <= 1 ? 3 : (GAME_STAGE >= 3 ? 6 : 4)));
     speakCurrentOrder(!!withHello);
     armIdle();
   }
@@ -1477,6 +1540,7 @@
         clearInterval(iv);
         blenderBox.classList.remove("whirring");
         blenderFruits.innerHTML = "";
+        blenderBox.hidden = true;
         smoothieCupBtn.hidden = false;
         blendReadyToDrink = true;
         orderCloud.hidden = false;
@@ -1522,17 +1586,43 @@
     state = "won";
     inputLock = false;
     winPlates.innerHTML = "";
-    eatenHistory.slice(-8).forEach(function(f){
+    var shownFoods = [];
+    eatenHistory.forEach(function(f){
+      var n = f && f.name ? String(f.name).toLowerCase() : "";
+      if(!n) return;
+      for(var i = 0; i < shownFoods.length; i++){
+        if(String(shownFoods[i].name).toLowerCase() === n) return;
+      }
+      shownFoods.push(f);
+    });
+    shownFoods.forEach(function(f){
       var d = document.createElement("div");
       d.className = "win-mini";
       d.innerHTML = foodSvg(f);
       winPlates.appendChild(d);
     });
-    var stEls = winStars.children;
-    for(var i = 0; i < stEls.length; i++){
-      stEls[i].classList.remove("lit");
-      (function(el, ms){ setTimeout(function(){ el.classList.add("lit"); }, ms); })(stEls[i], 140 + i * 140);
+    var earned = Math.max(1, Math.min(5, stars || 1));
+    winStars.innerHTML = "";
+    for(var i = 0; i < earned; i++){
+      var starEl = document.createElement("span");
+      starEl.className = "lit";
+      starEl.textContent = "★";
+      winStars.appendChild(starEl);
     }
+    var cheer = document.getElementById("winCheer");
+    if(cheer){
+      var names = [];
+      eatenHistory.forEach(function(f){
+        var n = f && f.name ? String(f.name).toLowerCase() : "";
+        if(n && names.indexOf(n) < 0) names.push(n);
+      });
+      var foodText = names.length === 0 ? "yummy food" : (names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]);
+      cheer.textContent = "You fed Hoot " + foodText + ". What a yummy picnic!";
+    }
+    $("hud").hidden = true;
+    $("scenery").hidden = true;
+    $("centerStage").hidden = true;
+    $("picnicTable").hidden = true;
     winOverlay.hidden = false;
     sayClips([fromSmoothie && hasVoice("hoot-feed-smoothie-yum") ? "hoot-feed-smoothie-yum.mp3" : "hoot-win-yay.mp3"], true);
   }
@@ -1551,8 +1641,16 @@
     ordersDone = 0;
     totalBites = 0;
     eatenHistory = [];
+    blendItems = [];
+    blendReadyToDrink = false;
+    stars = 0;
+    starCountEl.textContent = "0";
     hootBellyGrp.style.transform = "scale(1)";
     hootBtn.classList.remove("happy-jump");
+    $("hud").hidden = false;
+    $("scenery").hidden = false;
+    $("centerStage").hidden = false;
+    $("picnicTable").hidden = false;
     winOverlay.hidden = true;
     startVeil.hidden = true;
     mode = selectedMode || mode || "number";
@@ -1568,7 +1666,13 @@
   });
   $("againBtn").addEventListener("click", function(){
     audio(); sfxPop();
+    stars = 0;
+    starCountEl.textContent = "0";
     beginSession("number", false);
+  });
+  $("homeBtn").addEventListener("click", function(){
+    audio(); sfxPop();
+    goHome();
   });
   Array.prototype.forEach.call(document.querySelectorAll(".mode-pill"), function(b){
     b.addEventListener("click", function(){
@@ -1633,11 +1737,10 @@
   document.addEventListener("visibilitychange", function(){ if(document.hidden) clearVoice(); });
 
   /* Pre-populate initial preview scene behind the Play basket so the orchard looks alive immediately! */
-  reqFood = FOODS[1]; reqNeed = isKidB() ? 2 : 3; reqGot = 0;
+  reqFood = FOODS[1]; reqNeed = GAME_STAGE <= 1 ? 1 : 2; reqGot = 0;
   renderOrderCloud(false);
-  buildPlates(FOODS.slice(0, isKidB() ? 4 : 6));
-  /* Chain boot welcome right after hub intro via Safari-unlocked parent Audio */
-  sayClips([hasVoice("hoot-feed-welcome") ? "hoot-feed-welcome.mp3" : "hoot-welcome.mp3"], false, true);
+  buildPlates(FOODS.slice(0, GAME_STAGE <= 1 ? 3 : (GAME_STAGE === 2 ? 4 : 6)));
+  /* Wait for Tap to Play so the first tap unlocks sound and Hoot can speak. */
 
   window.__feedGame = {
     snapshot: function(){
@@ -1645,7 +1748,7 @@
         state: state, mode: mode, stars: stars,
         reqFood: reqFood ? reqFood.id : null, reqNeed: reqNeed, reqGot: reqGot,
         ordersDone: ordersDone, blendCount: blendItems.length, blendReady: blendReadyToDrink,
-        winShown: !winOverlay.hidden, voicePlaying: vPlaying
+        winShown: !winOverlay.hidden, voicePlaying: vPlaying, stage: GAME_STAGE, stars: stars
       };
     }
   };

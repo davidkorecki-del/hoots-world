@@ -5,6 +5,7 @@ var HW_THUMBS = {
   real: "assets/thumbs_v2/thumb_real.jpg?v=llprev3e159",
   rocket: "assets/rocket3d/thumb_rocket.jpg?v=llprev3e105",
   pizza: "assets/pizza_cartoon/thumb_pizza.jpg?v=llprev3e118",
+  kitchen: "assets/pizza_cartoon/thumb_pizza.jpg?v=llprev3e118",
   twinkle: "assets/twinkle3d/thumb_twinkle.jpg?v=llprev3e116",
   feed: "assets/thumbs_v2/thumb_feed.jpg?v=llprev3e136",
   animals: "assets/thumbs_v2/thumb_animals.jpg?v=llprev3e136",
@@ -56,7 +57,7 @@ var HW_THUMBS = {
     { key: "balloon", title: "Balloon ABC Pop", cat: "Letters", emo: "🎈", color: "#E0457B" },
     { key: "dress", title: "Dress Up Friends", cat: "Pretend", emo: "👗", color: "#3A56D4" },
     { key: "real", title: "Town Rescue Patrol", cat: "Rescue", emo: "🚒", color: "#EF4444" },
-    { key: "pizza", title: "Hoot's Pizza Shop", cat: "Kitchen", emo: "🍕", color: "#EA580C" },
+    { key: "kitchen", title: "Hoot's Kitchen", cat: "Kitchen", emo: "🍕", color: "#EA580C" },
     { key: "rocket", title: "3D Rocket Count-Up", cat: "3D Space", emo: "🚀", color: "#F5A623" },
     { key: "twinkle", title: "Catch the Twinkle Stars", cat: "Counting", emo: "⭐", color: "#E0457B" },
     { key: "magic", title: "Magic Hat Surprises", cat: "Surprise", emo: "🎩", color: "#3A56D4" },
@@ -77,7 +78,6 @@ var HW_THUMBS = {
     { key: "dino", title: "Dino Dig Museum", cat: "Dinosaurs", emo: "🦕", color: "#fed7aa" },
     { key: "train", title: "Wooden Train Builder", cat: "Toybox", emo: "🚂", color: "#fecaca" },
     { key: "sub", title: "3D Submarine Explorer", cat: "3D Ocean", emo: "🚤", color: "#0284C7" },
-    { key: "icecream", title: "Hoot's Ice Cream Truck", cat: "Kitchen", emo: "🍦", color: "#EC4899" },
     { key: "construction", title: "Hoot's Construction Yard", cat: "Trucks", emo: "🏗️", color: "#F59E0B" },
     { key: "carwash", title: "Muddy Truck Car Wash", cat: "Trucks", emo: "🫧", color: "#0EA5E9" },
     { key: "safari", title: "Safari Jeep Photo Adventure", cat: "Animals", emo: "🦁", color: "#D97706" },
@@ -1510,7 +1510,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
 
   /* v145: Flickable Storybook Game Library (Hero Snap Carousel + Horizontal Shelves + Grid Toggle) */
   var GAME_SHELVES = [
-    { id:"worlds",  emo:"🌟", label:"Big Worlds",        keys:["construction","carwash","safari","treehouse","sub","icecream","dino","train","pizza","rocket","twinkle","real","splash","shapes"] },
+    { id:"worlds",  emo:"🌟", label:"Big Worlds",        keys:["construction","carwash","safari","treehouse","sub","kitchen","dino","train","rocket","twinkle","real","splash","shapes"] },
     { id:"learn",   emo:"🔤", label:"ABC, 123 & Puzzles",keys:["balloon","fishing","bubblepop","memory","find"] },
     { id:"create",  emo:"🎨", label:"Music, Art & Magic",keys:["paint","piano","band","dance","dress","magic"] },
     { id:"animals", emo:"🐾", label:"Animals & Friends", keys:["feed","animals","peek","friends"] }
@@ -2953,7 +2953,8 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
   }
 
   function openGame(key) {
-    var g = GAMES.filter(function (x) { return x.key === key; })[0];
+    var lookup = (key === "pizza" || key === "icecream") ? "kitchen" : key;
+    var g = GAMES.filter(function (x) { return x.key === lookup; })[0];
     state.gameOpen = { title: g ? g.title : key, t0: Date.now() };
     var keepToday = !!window.__hwFromTodayPath;
     var keepStone = state.pendingStone;

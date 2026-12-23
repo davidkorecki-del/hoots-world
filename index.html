@@ -6756,8 +6756,8 @@
       /* Wave 3: 20 embedded games extracted to static same-origin games/<key>.html files
          with shared runtime js/hoot-game-head.js, js/hoot-game-tail.css, js/hoot-game-tail.js. */
       var GAME_VER = "llprev3e160";
-      var TITLES = { balloon: "Balloon ABC Pop", dress: "Dress Up Friends", real: "Town Rescue Patrol", rocket: "3D Rocket Count-Up", pizza: "Hoot's Pizza Shop", twinkle: "Catch the Twinkle Stars", magic: "Magic Hat Surprises", paint: "Finger Paint Studio", dance: "Dance Party", animals: "Animal Homes", piano: "Rainbow Piano", splash: "Thunder Weather Machine", shapes: "Fireworks Night", feed: "Feed Hoot", peek: "Peekaboo Forest", find: "Find It!", friends: "Animal Friends", memory: "Memory Match Meadow", bubblepop: "Bubble Number Pop", fishing: "Letter Fishing", band: "Copy the Beat", dino: "Dino Dig Museum", train: "Wooden Train Builder", sub: "3D Submarine Explorer", icecream: "Hoot's Ice Cream Truck", construction: "Hoot's Construction Yard", carwash: "Muddy Truck Car Wash", safari: "Safari Jeep Photo Adventure", treehouse: "Hoot's Pretend Treehouse" };
-      var SLUG_TO_KEY = { "balloon-abc-pop": "balloon", "dress-up-hoot": "dress", "real-world-adventure-quests": "real", "rocket-count-up": "rocket", "pizza-shop": "pizza", "catch-the-twinkle-stars": "twinkle", "magic-hat-surprises": "magic", "finger-paint-studio": "paint", "dance-party": "dance", "animal-homes": "animals", "rainbow-piano": "piano", "color-splash": "splash", "shape-hunt": "shapes", "feed-hoot": "feed", "peekaboo-forest": "peek", "find-it": "find", "animal-friends": "friends", "memory-match": "memory", "bubble-number-pop": "bubblepop", "letter-fishing": "fishing", "copy-the-beat": "band", "dino-dig": "dino", "train-builder": "train", "sub-explorer": "sub", "ice-cream-truck": "icecream", "construction-yard": "construction", "muddy-car-wash": "carwash", "safari-photo": "safari", "pretend-treehouse": "treehouse" };
+      var TITLES = { balloon: "Balloon ABC Pop", dress: "Dress Up Friends", real: "Town Rescue Patrol", rocket: "3D Rocket Count-Up", kitchen: "Hoot's Kitchen", pizza: "Hoot's Kitchen", twinkle: "Catch the Twinkle Stars", magic: "Magic Hat Surprises", paint: "Finger Paint Studio", dance: "Dance Party", animals: "Animal Homes", piano: "Rainbow Piano", splash: "Thunder Weather Machine", shapes: "Fireworks Night", feed: "Feed Hoot", peek: "Peekaboo Forest", find: "Find It!", friends: "Animal Friends", memory: "Memory Match Meadow", bubblepop: "Bubble Number Pop", fishing: "Letter Fishing", band: "Copy the Beat", dino: "Dino Dig Museum", train: "Wooden Train Builder", sub: "3D Submarine Explorer", icecream: "Hoot's Kitchen", construction: "Hoot's Construction Yard", carwash: "Muddy Truck Car Wash", safari: "Safari Jeep Photo Adventure", treehouse: "Hoot's Pretend Treehouse" };
+      var SLUG_TO_KEY = { "balloon-abc-pop": "balloon", "dress-up-hoot": "dress", "real-world-adventure-quests": "real", "rocket-count-up": "rocket", "pizza-shop": "kitchen", "hoots-kitchen": "kitchen", "catch-the-twinkle-stars": "twinkle", "magic-hat-surprises": "magic", "finger-paint-studio": "paint", "dance-party": "dance", "animal-homes": "animals", "rainbow-piano": "piano", "color-splash": "splash", "shape-hunt": "shapes", "feed-hoot": "feed", "peekaboo-forest": "peek", "find-it": "find", "animal-friends": "friends", "memory-match": "memory", "bubble-number-pop": "bubblepop", "letter-fishing": "fishing", "copy-the-beat": "band", "dino-dig": "dino", "train-builder": "train", "sub-explorer": "sub", "ice-cream-truck": "kitchen", "construction-yard": "construction", "muddy-car-wash": "carwash", "safari-photo": "safari", "pretend-treehouse": "treehouse" };
       var overlay = document.getElementById("game-overlay");
       var frame = document.getElementById("game-frame");
       var titleEl = document.getElementById("game-title");
@@ -6803,6 +6803,7 @@
           if(off && (off.classList.contains("sel") || off.classList.contains("active") || off.getAttribute("aria-pressed") === "true")) return;
           var NEW_INTRO = { splash: "hoot-weather-intro", shapes: "hoot-fireworks-intro", real: "hoot-rescue-intro", rocket: "hoot-r3d-build-rocket", pizza: "hoot-piz-welcome", dino: "hoot-ready-go", train: "hoot-ready-go", sub: "hoot-ready-go", icecream: "hoot-ready-go" };
           var ncId = NEW_INTRO[key] || "";
+          if(!ncId && key === "kitchen") return; /* coach/kitchen-intro.mp3 was never recorded (404); the Kitchen hub speaks hoot-kitchen-welcome on Tap to Play */
           var hasNc = !!(ncId && window.HOOT_HAVE && window.HOOT_HAVE[ncId]);
           var introSrc = ncId
             ? (hasNc ? ("assets/voice/" + ncId + ".mp3") : (key === "real" ? "assets/voice/name-firefighter.mp3" : "assets/voice/hoot-ready-go.mp3"))
@@ -6861,7 +6862,9 @@
           try{ if(frame.contentWindow && frame.contentWindow.__govStopAll) frame.contentWindow.__govStopAll(); }catch(e){}
           frame.removeAttribute("srcdoc");
           var kidQ = window.__llActiveProfileId || "";
-          frame.src = "games/" + key + ".html?v=" + GAME_VER + (kidQ ? "&kid=" + encodeURIComponent(kidQ) : "");
+          var gameFile = (key === "pizza" || key === "icecream") ? "kitchen" : key;
+          var stationQ = key === "pizza" ? "&station=pizza" : key === "icecream" ? "&station=icecream" : "";
+          frame.src = "games/" + gameFile + ".html?v=" + GAME_VER + (kidQ ? "&kid=" + encodeURIComponent(kidQ) : "") + stationQ;
         }catch(err){
           overlay.hidden = true;
           document.body.classList.remove("game-open");
