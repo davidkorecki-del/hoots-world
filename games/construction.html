@@ -11,6 +11,8 @@ window.__HOOT_SELF_COACH__=true;
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" href="assets/icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 <title>Hoot's Construction Yard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -177,16 +179,17 @@ window.__HOOT_SELF_COACH__=true;
   .phase-pill.locked{ opacity:.55; filter:grayscale(.25); }
   #tapGate{
     position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
-    background:rgba(14,80,120,.28); padding:18px;
+    background:rgba(59,35,16,.34); backdrop-filter:blur(3px); padding:18px;
   }
   #tapPlayBtn{
-    min-width:min(86vw,360px); min-height:120px; border-radius:36px; border:5px solid #3b2310;
-    background:linear-gradient(180deg,#ffe066,#fab005); box-shadow:0 10px 0 #3b2310;
-    font-family:inherit; font-weight:900; font-size:clamp(1.6rem,5vw,2.3rem); color:#3b2310; cursor:pointer;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    min-width:min(88vw,390px); padding:20px 28px; border-radius:38px; border:5px solid #3b2310;
+    background:linear-gradient(180deg,#fffdf5 0%,#fde68a 52%,#f59e0b 100%); box-shadow:0 12px 0 #3b2310, 0 22px 44px rgba(20,10,2,.45);
+    font-family:inherit; font-weight:900; font-size:clamp(1.65rem,5vw,2.35rem); color:#241305; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
   }
-  #tapPlayBtn .play-ico{ font-size:64px; line-height:1; }
-  #tapPlayBtn .hand-ico{ font-size:36px; }
+  .gate-hero{ display:flex; align-items:center; justify-content:center; gap:10px; }
+  .gate-hoot{ width:96px; height:104px; display:block; }
+  .gate-sub{ font-size:1.08rem; font-weight:800; color:#5c3310; }
   .phase-pill .done-badge{
     position:absolute;
     top:-6px;
@@ -254,22 +257,23 @@ window.__HOOT_SELF_COACH__=true;
   }
 
   #homeHud{
-    min-width:72px;min-height:64px;height:64px;padding:4px 10px;border-radius:18px;
-    border:4px solid #fffdf5;background:linear-gradient(180deg,#fff,#dbeafe);
-    box-shadow:0 5px 0 #1e3a5f;font-family:inherit;font-weight:900;font-size:1.7rem;color:#1e293b;cursor:pointer;
-    width:64px;padding:0;display:grid;place-items:center;
+    min-width:64px;width:64px;min-height:64px;height:64px;padding:0;border-radius:18px;
+    border:4px solid #fffdf5;background:linear-gradient(180deg,#ffffff,#dbeafe);
+    box-shadow:0 5px 0 #1e3a5f;color:#0f172a;cursor:pointer;
+    display:grid;place-items:center;
   }
+  #homeHud svg{width:34px;height:34px;display:block}
   .hoot-belly-hit{min-width:64px !important;min-height:64px !important;width:64px !important;height:64px !important}
   #soundBtn{
-    width:70px;
-    height:70px;
-    min-width:68px;
-    min-height:68px;
+    width:68px;
+    height:68px;
+    min-width:64px;
+    min-height:64px;
     border-radius:50%;
-    border:4px solid #fffdf5;
-    background:linear-gradient(180deg, #ff9f43 0%, #e66b17 100%);
-    box-shadow:0 5px 0 #9f4308, 0 8px 18px rgba(59,35,16,.24);
-    color:#fff;
+    border:4px solid #3b2310;
+    background:linear-gradient(180deg, #fffdf5 0%, #fde68a 100%);
+    box-shadow:0 5px 0 #78350f, 0 8px 18px rgba(59,35,16,.24);
+    color:#1e293b;
     font-size:28px;
     line-height:1;
     display:grid;
@@ -297,7 +301,7 @@ window.__HOOT_SELF_COACH__=true;
   }
 
   /* Construction Hard-Hat Hoot Buddy */
-  #hootWrap{
+  #hootPerch{
     position:relative;
     flex:0 0 auto;
     display:flex;
@@ -358,7 +362,7 @@ window.__HOOT_SELF_COACH__=true;
     position:relative;
     width:100%;
     height:100%;
-    max-height:560px;
+    max-height:840px;
     border-radius:30px;
     overflow:hidden;
     border:5px solid #ffd84d;
@@ -449,17 +453,17 @@ window.__HOOT_SELF_COACH__=true;
     70%{ transform:translateY(-5px) scale(.99,1.03); }
   }
 
-  /* Draggable bucket handle overlay so dragging OR tapping works naturally */
+  /* Draggable bucket handle overlay cleanly above dirt mounds (never overlaps mounds!) */
   #exDragHandle{
     position:absolute;
-    left:28%;
-    top:64%;
-    width:82px;
-    height:82px;
-    margin:-41px 0 0 -41px;
+    left:44%;
+    top:32%;
+    width:74px;
+    height:74px;
+    margin:-37px 0 0 -37px;
     border-radius:50%;
-    border:4px dashed rgba(255,232,120,.85);
-    background:radial-gradient(circle, rgba(255,216,77,.28) 0%, rgba(255,216,77,0) 70%);
+    border:4px dashed rgba(255,232,120,.88);
+    background:radial-gradient(circle, rgba(255,216,77,.35) 0%, rgba(255,216,77,.05) 70%);
     z-index:8;
     cursor:grab;
     touch-action:none;
@@ -879,10 +883,10 @@ window.__HOOT_SELF_COACH__=true;
 
   #paradeLayer{
     position:absolute;
-    left:0;
-    right:0;
+    left:2%;
+    right:2%;
     bottom:min(44%, 25vw);
-    height:clamp(88px, 14vw, 126px);
+    height:clamp(84px, 14vw, 122px);
     z-index:12;
     pointer-events:none;
     overflow:hidden;
@@ -892,15 +896,38 @@ window.__HOOT_SELF_COACH__=true;
     inset:0;
     display:flex;
     align-items:flex-end;
-    gap:34px;
-    width:max-content;
+    justify-content:center;
+    gap:clamp(8px, 3vw, 28px);
+    width:100%;
     padding-bottom:6px;
-    animation:paradeDrive 8.4s linear infinite;
+    animation:paradeSway 4.2s ease-in-out infinite alternate;
   }
-  @keyframes paradeDrive{
-    0%{ transform:translateX(-100%); }
-    100%{ transform:translateX(110vw); }
+  @keyframes paradeSway{
+    0%{ transform:translateX(-12px); }
+    100%{ transform:translateX(12px); }
   }
+  #finaleBanner{
+    position:absolute;
+    top:18px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:16;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    padding:8px 18px;
+    border-radius:999px;
+    border:4px solid #78350f;
+    background:linear-gradient(180deg, #ffffff 0%, #fef3c7 100%);
+    box-shadow:0 6px 0 #78350f, 0 12px 24px rgba(38,18,4,.32);
+    white-space:nowrap;
+  }
+  #finaleBanner .fb-trophy{ font-size:1.75rem; line-height:1; }
+  #finaleBanner .fb-stars{ font-size:1.45rem; letter-spacing:3px; line-height:1; }
+  .block-tile.selected{ box-shadow:0 0 0 6px #fde047, 0 0 26px rgba(253,224,71,.95) !important; transform:scale(1.08); }
+  .block-tile.wrong{ animation:tileWiggle .4s ease; }
+  @keyframes tileWiggle{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
   .parade-vehicle{
     pointer-events:auto;
     width:clamp(108px, 17vw, 152px);
@@ -1172,18 +1199,35 @@ window.__HOOT_SELF_COACH__=true;
   }
   .block-tile.show-hand .tile-hand{ display:block; }
 
-  /* Finale dock: Big glowing 📣 Honk + 🏗️ Build Again buttons */
+  /* Finale dock: Big glowing Honk + single-line Play Again + Home buttons */
   #honkBtn{
-    background:linear-gradient(180deg, #ffd84d 0%, #f59e0b 100%);
-    color:#542800;
-    box-shadow:0 6px 0 #b45309, 0 0 22px rgba(255,216,77,.82);
+    min-width:68px;
+    padding:0 14px;
+    background:linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color:#3b1d00;
+    box-shadow:0 6px 0 #92400e, 0 0 22px rgba(255,216,77,.82);
   }
   #againBtn{
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-    color:#fff;
+    min-width:146px;
+    padding:0 16px;
+    font-size:1.08rem;
+    white-space:nowrap;
+    background:linear-gradient(180deg, #15803d 0%, #166534 100%);
+    color:#ffffff;
     box-shadow:0 6px 0 #14532d, 0 0 26px rgba(74,222,128,.85);
     animation:ctaPulse 1.45s ease-in-out infinite;
   }
+  #homeBtn{
+    min-width:110px;
+    padding:0 14px;
+    font-size:1.05rem;
+    white-space:nowrap;
+    background:linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+    color:#0f172a;
+    border-color:#1e3a5f;
+    box-shadow:0 6px 0 #1e3a5f;
+  }
+  .dock-cta svg{ width:26px; height:26px; flex:none; display:block; }
 
   /* ================= DRAGGED GHOST & FLYING FX LAYER ================= */
   #fxLayer{
@@ -1264,17 +1308,17 @@ window.__HOOT_SELF_COACH__=true;
       flex-direction:column;
       justify-content:flex-start;
       gap:4px;
-      padding:14px 8px 8px;
+      padding:8px 8px 8px;
     }
-    #hootWrap{
+    #hootPerch{
       align-self:flex-start;
       padding-bottom:0;
-      margin-top:10px;
+      margin-top:4px;
       margin-left:6px;
     }
     #hootBtn{
-      width:96px;
-      height:102px;
+      width:90px;
+      height:96px;
     }
     #hootBtn.cheer{
       animation:hootCheerCompact .62s cubic-bezier(.34,1.85,.5,1) 2 !important;
@@ -1307,12 +1351,12 @@ window.__HOOT_SELF_COACH__=true;
       gap:4px;
     }
     #exDragHandle{
-      left:28%;
-      top:68%;
-      width:96px;
-      height:96px;
-      margin:-48px 0 0 -48px;
-      font-size:42px;
+      left:44%;
+      top:34%;
+      width:74px;
+      height:74px;
+      margin:-37px 0 0 -37px;
+      font-size:32px;
     }
 
     #roadZone{
@@ -1320,10 +1364,10 @@ window.__HOOT_SELF_COACH__=true;
       padding:10px 8px 12px;
     }
     #p2DumpBtn{
-      width:190px;
-      height:142px;
+      width:186px;
+      height:136px;
       right:4%;
-      bottom:-14px;
+      bottom:0;
     }
     #steamrollerWrap{
       width:138px;
@@ -1332,10 +1376,10 @@ window.__HOOT_SELF_COACH__=true;
     }
 
     #bottomDock{
-      height:calc(92px + env(safe-area-inset-bottom));
-      padding:6px 8px max(6px, env(safe-area-inset-bottom));
+      height:calc(88px + env(safe-area-inset-bottom));
+      padding:6px 6px max(6px, env(safe-area-inset-bottom));
     }
-    .dock-row{ gap:8px; }
+    .dock-row{ gap:6px; }
     .scoop-badge{
       width:70px;
       height:70px;
@@ -1352,26 +1396,38 @@ window.__HOOT_SELF_COACH__=true;
       border-radius:16px;
     }
     .dock-cta{
-      min-width:104px;
-      min-height:70px;
-      height:70px;
-      padding:0 18px;
-      font-size:28px;
+      min-width:68px;
+      min-height:66px;
+      height:66px;
+      padding:0 12px;
+      font-size:1rem;
+      gap:5px;
     }
+    #againBtn{ min-width:132px; font-size:.96rem; padding:0 12px; }
+    #homeBtn{ min-width:96px; font-size:.94rem; padding:0 10px; }
     #rollMeterWrap{
       max-width:160px;
       height:28px;
     }
   }
 
+  /* iPad Portrait (820x1180): fill stage richly with zero large empty voids above/below! */
+  @media (min-width:641px) and (min-height:900px){
+    #arena{ flex-direction:column; justify-content:center; gap:10px; padding:10px 24px 12px; }
+    #hootPerch{ align-self:flex-start; padding-bottom:0; margin-bottom:-24px; margin-left:10px; }
+    #hootBtn{ width:126px; height:138px; }
+    #playStage{ width:100%; max-width:780px; flex:1 1 auto; height:100%; }
+    .scene-card{ max-height:100%; height:100%; }
+  }
+
   /* Compact iPad / Desktop landscape height tuning */
-  @media (min-width:641px) and (max-height:790px){
+  @media (min-width:641px) and (max-height:850px){
     #hootBtn{
       width:clamp(112px, 14vw, 152px);
       height:clamp(124px, 15.6vw, 168px);
     }
     .scene-card{
-      max-height:530px;
+      max-height:610px;
     }
     #bottomDock{
       height:calc(94px + env(safe-area-inset-bottom));
@@ -1379,19 +1435,25 @@ window.__HOOT_SELF_COACH__=true;
   }
 
   @media (max-height:450px){
-    #hud{ padding-bottom:16px; }
-    #hootWrap{ display:none; }
+    #hud{ padding:4px 8px 4px; }
+    #hootPerch{ display:none; }
+    #arena{ padding:2px 10px; }
     #playStage{ min-height:180px; }
     .scene-card{
-      height:calc(100dvh - 168px);
-      max-height:calc(100dvh - 168px);
+      height:calc(100dvh - 150px);
+      max-height:calc(100dvh - 150px);
       min-height:170px;
     }
-    #bottomDock{ height:calc(76px + env(safe-area-inset-bottom)); padding-top:4px; }
+    #exDragHandle{ left:44%; top:26%; width:64px; height:64px; margin:-32px 0 0 -32px; font-size:24px; }
+    #p2DumpBtn{ width:130px; height:96px; min-width:100px; min-height:80px; right:6%; bottom:0; }
+    #roadZone{ height:84px; padding:6px 10px; }
+    #roadTrack{ min-height:66px; }
+    #steamrollerWrap{ width:108px; height:82px; bottom:24%; }
+    #finaleBanner{ top:8px; padding:4px 12px; }
+    #bottomDock{ height:calc(74px + env(safe-area-inset-bottom)); padding:4px 8px max(4px, env(safe-area-inset-bottom)); }
     .phase-pill, #soundBtn, #homeHud{ width:64px; height:64px; min-width:64px; min-height:64px; }
-    #homeHud{ font-size:1.5rem; padding:0; }
-    .scoop-badge{ width:64px; height:64px; min-width:64px; min-height:64px; }
-    .scene-card{ height:calc(100dvh - 168px); max-height:calc(100dvh - 168px); }
+    .scoop-badge, .block-tile{ width:60px; height:60px; min-width:60px; min-height:60px; }
+    .dock-cta{ min-height:58px; height:58px; padding:0 14px; font-size:1rem; }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -1460,7 +1522,7 @@ window.__HOOT_SELF_COACH__=true;
   </div>
 
   <!-- ============ TOP HUD: 3 BIG VISUAL PHASE PILLS + STARS + SOUND ============ -->
-  <header id="hud">
+  <header id="hud" hidden>
     <nav id="phaseBar" aria-label="Construction steps">
       <button class="phase-pill active" data-phase-btn="excavator" type="button" aria-label="Scoop dirt" aria-pressed="true" style="--pill-bg:linear-gradient(180deg,#ffe047,#f59e0b);--pill-shadow:#b45309">
         <svg viewBox="0 0 80 80" aria-hidden="true">
@@ -1509,14 +1571,16 @@ window.__HOOT_SELF_COACH__=true;
         <span id="starNum">0</span>
       </div>
       <button id="soundBtn" type="button" aria-label="Turn Sound Off">🔊</button>
-      <button id="homeHud" type="button" aria-label="Home">🏠</button>
+      <button id="homeHud" type="button" aria-label="Home">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 19 L20 6 L35 19" fill="none" stroke="#1e3a5f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 17 V34 H30 V17 Z" fill="#fef3c7" stroke="#1e3a5f" stroke-width="3.2" stroke-linejoin="round"/><rect x="16" y="23" width="8" height="11" rx="2" fill="#f59e0b" stroke="#1e3a5f" stroke-width="2.4"/></svg>
+      </button>
     </div>
   </header>
 
   <!-- ============ MAIN ARENA: HARD-HAT HOOT + 3-PHASE STAGE ============ -->
-  <main id="arena">
+  <main id="arena" hidden>
     <!-- Construction Hard-Hat Hoot Buddy (eyes follow pointer, tap repeats voice guide!) -->
-    <div id="hootWrap">
+    <div id="hootPerch">
       <button id="hootBtn" type="button" aria-label="Construction Hoot">
         <svg viewBox="0 0 220 242" aria-hidden="true">
           <defs>
@@ -1929,6 +1993,13 @@ window.__HOOT_SELF_COACH__=true;
             <g id="bridgeSlotsLayer"></g>
           </svg>
 
+          <!-- Grand Finale Celebration Banner -->
+          <div id="finaleBanner" hidden aria-label="Bridge complete celebration">
+            <span class="fb-trophy" aria-hidden="true">🏆</span>
+            <span class="fb-stars" aria-hidden="true">⭐⭐⭐⭐</span>
+            <span class="fb-trophy" aria-hidden="true">🌈</span>
+          </div>
+
           <!-- Honk musical note visual burst -->
           <div id="honkBurst" aria-hidden="true">📣🎶</div>
 
@@ -1985,7 +2056,7 @@ window.__HOOT_SELF_COACH__=true;
   </main>
 
   <!-- ============ BOTTOM DOCK (ADAPTS PER PHASE — ALL BUTTONS >= 68px!) ============ -->
-  <footer id="bottomDock">
+  <footer id="bottomDock" hidden>
     <!-- Phase 1 Dock: Dirt Scoop Progress Badges -->
     <div id="dockExcavator" class="dock-row" aria-label="Dirt scoops"></div>
 
@@ -2001,11 +2072,17 @@ window.__HOOT_SELF_COACH__=true;
     <!-- Phase 3 Dock: Colorful Bridge Block Tiles (Tap OR Drag!) -->
     <div id="dockCrane" class="dock-row" hidden aria-label="Bridge blocks"></div>
 
-    <!-- Grand Finale Dock: Big Glowing Honk + Build Again -->
+    <!-- Grand Finale Dock: Big Glowing Honk + single-line Play Again + Home -->
     <div id="dockFinale" class="dock-row" hidden>
       <button id="honkBtn" class="dock-cta" type="button" aria-label="Honk horn">📣</button>
-      <button id="againBtn" class="dock-cta" type="button" aria-label="Play Again">🔁 Play Again</button>
-      <button id="homeBtn" class="dock-cta" type="button" aria-label="Home">🏠 Home</button>
+      <button id="againBtn" class="dock-cta" type="button" aria-label="Play Again">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M31 20 A11 11 0 1 1 27 11" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/><polygon points="29,5 32,16 21,14" fill="#ffffff"/></svg>
+        <span>Play Again</span>
+      </button>
+      <button id="homeBtn" class="dock-cta" type="button" aria-label="Home">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 19 L20 6 L35 19" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 17 V34 H30 V17 Z" fill="#fef3c7" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/><rect x="16" y="23" width="8" height="11" rx="2" fill="#f59e0b" stroke="#0f172a" stroke-width="2.4"/></svg>
+        <span>Home</span>
+      </button>
     </div>
   </footer>
 </div>
@@ -2014,7 +2091,14 @@ window.__HOOT_SELF_COACH__=true;
 <div id="dragGhost" hidden aria-hidden="true"></div>
 <div id="fxLayer" aria-hidden="true"></div>
 <div id="tapGate">
-  <button id="tapPlayBtn" type="button" aria-label="Tap to Play"><span class="play-ico" aria-hidden="true">▶</span><span class="hand-ico" aria-hidden="true">👆</span></button>
+  <button id="tapPlayBtn" type="button" aria-label="Tap to Play">
+    <span class="gate-hero" aria-hidden="true">
+      <svg class="gate-hoot" viewBox="0 0 220 242"><ellipse cx="110" cy="146" rx="68" ry="74" fill="#a8703e" stroke="#5b3414" stroke-width="4.5"/><ellipse cx="110" cy="168" rx="45" ry="44" fill="#fff4d8"/><path d="M56,136 Q110,152 164,136 L156,204 Q110,214 64,204 Z" fill="#f97316" stroke="#9a3412" stroke-width="3.5"/><rect x="64" y="168" width="92" height="10" rx="4" fill="#fde047"/><circle cx="84" cy="100" r="27" fill="#fffdf7" stroke="#5b3414" stroke-width="4"/><circle cx="136" cy="100" r="27" fill="#fffdf7" stroke="#5b3414" stroke-width="4"/><circle cx="87" cy="100" r="13" fill="#2c190a"/><circle cx="139" cy="100" r="13" fill="#2c190a"/><circle cx="92" cy="94" r="4.5" fill="#fff"/><circle cx="144" cy="94" r="4.5" fill="#fff"/><path d="M100,110 L120,110 L110,127 Z" fill="#ff9f1c" stroke="#7c3d09" stroke-width="3"/><path d="M48,66 C52,20 168,20 172,66 Z" fill="#facc15" stroke="#78350f" stroke-width="4"/><rect x="38" y="60" width="144" height="14" rx="7" fill="#eab308" stroke="#78350f" stroke-width="3.5"/></svg>
+      <span style="font-size:3.2rem">🚜</span>
+    </span>
+    <span>▶ Tap to Play</span>
+    <span class="gate-sub">Construction Yard</span>
+  </button>
 </div>
 
 <script>
@@ -2225,6 +2309,7 @@ window.__HOOT_SELF_COACH__=true;
     if(dead || !soundOn || !clip) return;
     if(clip.indexOf(".mp3") < 0) clip = clip + ".mp3";
     if(interrupt) clearVoice(true);
+    else if(voiceQueue.length >= 2) voiceQueue = voiceQueue.slice(-1);
     voiceQueue.push(clip);
     pumpVoice();
   }
@@ -2237,14 +2322,14 @@ window.__HOOT_SELF_COACH__=true;
         if(window.parent && typeof window.parent.__hwPlayAfterIntro === "function"){
           window.parent.__hwPlayAfterIntro(function(){
             if(!dead && phase === "excavator" && !hasInteracted){
-              enqueueVoice(clip, true);
+              enqueueVoice(clip, !voicePlaying && !voiceQueue.length);
             }
           });
           return;
         }
       }catch(e){}
     }
-    enqueueVoice(clip, true);
+    enqueueVoice(clip, !voicePlaying && !voiceQueue.length);
   }
 
   function speakCurrentPhaseGuide(isBoot){
@@ -2860,7 +2945,7 @@ window.__HOOT_SELF_COACH__=true;
       hootCheer();
 
       /* Hoot counts aloud (name-number-1..4 / 1..3 for Riley) */
-      enqueueVoice("name-number-" + moundsScooped + ".mp3", true);
+      enqueueVoice("name-number-" + moundsScooped + ".mp3", false);
     }, 640);
 
     later(function(){
@@ -2916,8 +3001,8 @@ window.__HOOT_SELF_COACH__=true;
         if(hit){
           mounds[i].classList.remove("hot");
           bucketDragState = null;
-          exDragHandle.style.left = "47%";
-          exDragHandle.style.top = "47%";
+          exDragHandle.style.left = "44%";
+          exDragHandle.style.top = "32%";
           try{ exDragHandle.releasePointerCapture(e.pointerId); }catch(err){}
           scoopMound(idx, false);
           return;
@@ -2929,8 +3014,8 @@ window.__HOOT_SELF_COACH__=true;
     if(!bucketDragState) return;
     var wasMoved = bucketDragState.moved;
     bucketDragState = null;
-    exDragHandle.style.left = "47%";
-    exDragHandle.style.top = "47%";
+    exDragHandle.style.left = "44%";
+    exDragHandle.style.top = "32%";
     moundsRow.querySelectorAll(".dirt-mound").forEach(function(m){ m.classList.remove("hot"); });
     try{ if(e && e.pointerId != null) exDragHandle.releasePointerCapture(e.pointerId); }catch(err){}
     if(!wasMoved){
@@ -3157,14 +3242,19 @@ window.__HOOT_SELF_COACH__=true;
   }
 
   function slotUnderPoint(x, y){
-    var slots = bridgeSlotsLayer.querySelectorAll(".bridge-slot");
+    var slots = bridgeSlotsLayer.querySelectorAll(".bridge-slot:not(.placed)");
+    var best = null, bestD = 9999;
     for(var i = 0; i < slots.length; i++){
       var r = slots[i].getBoundingClientRect();
-      if(x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 12 && y <= r.bottom + 12){
-        return { id: slots[i].getAttribute("data-slot-id"), idx: Number(slots[i].getAttribute("data-slot-idx")) };
+      if(x >= r.left - 4 && x <= r.right + 4 && y >= r.top - 8 && y <= r.bottom + 8){
+        var d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+        if(d < bestD){
+          bestD = d;
+          best = { id: slots[i].getAttribute("data-slot-id"), idx: Number(slots[i].getAttribute("data-slot-idx")) };
+        }
       }
     }
-    return null;
+    return best;
   }
 
   function renderBridgeSlots(){
@@ -3173,9 +3263,10 @@ window.__HOOT_SELF_COACH__=true;
       var box = getBridgeSlotBox(idx);
       var placed = !!blocksPlacedMap[blk.id];
       html += '<g class="bridge-slot' + (placed ? ' placed' : '') + '" data-slot-id="' + blk.id + '" data-slot-idx="' + idx + '">'
+        + '<rect x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" fill="transparent" pointer-events="all"/>'
         + '<svg class="slot-ghost" x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" viewBox="0 0 104 80">'
-        + '<rect x="6" y="8" width="92" height="64" rx="14" fill="rgba(255,253,245,.42)" stroke="' + blk.fill + '" stroke-width="5" stroke-dasharray="10 7" filter="url(#bridgeGlowF)"/>'
-        + '<text x="52" y="49" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="28" font-weight="900" fill="' + blk.stroke + '" opacity=".85">' + blk.num + '</text>'
+        + '<rect x="6" y="8" width="92" height="64" rx="14" fill="rgba(255,253,245,.48)" stroke="' + blk.fill + '" stroke-width="5" stroke-dasharray="10 7" filter="url(#bridgeGlowF)"/>'
+        + '<text x="52" y="49" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="28" font-weight="900" fill="' + blk.stroke + '" opacity=".9">' + blk.num + '</text>'
         + '</svg>'
         + '<svg class="slot-solid" x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" viewBox="0 0 104 80">'
         + bridgeBlockInnerSvg(blk)
@@ -3203,7 +3294,17 @@ window.__HOOT_SELF_COACH__=true;
 
   function buildPhase3Dock(){
     dockCrane.innerHTML = "";
-    ACTIVE_BLOCKS.forEach(function(blk, idx){
+    selectedBlockId = null;
+    /* Shuffle dock order for Stages 3-4 or replays so matching requires real recognition + replay varies */
+    var dockList = ACTIVE_BLOCKS.map(function(blk, idx){ return { blk: blk, idx: idx }; });
+    if(STAGE >= 3 || completedRuns > 0){
+      for(var si = dockList.length - 1; si > 0; si--){
+        var sj = Math.floor(Math.random() * (si + 1));
+        var tmp = dockList[si]; dockList[si] = dockList[sj]; dockList[sj] = tmp;
+      }
+    }
+    dockList.forEach(function(entry){
+      var blk = entry.blk, idx = entry.idx;
       var tile = document.createElement("button");
       tile.type = "button";
       tile.className = "block-tile";
@@ -3266,23 +3367,29 @@ window.__HOOT_SELF_COACH__=true;
 
         if(!ds.moved){
           if(STAGE >= 3){
+            dockCrane.querySelectorAll(".block-tile").forEach(function(t){ t.classList.remove("selected"); });
             selectedBlockId = ds.blk.id;
             tile.classList.add("selected");
-            playConGuide("hoot-con-crane", "hoot-tap-big-btn", false);
+            clickPopSfx(640);
+            var rightS = bridgeSlotsLayer.querySelector('[data-slot-id="' + ds.blk.id + '"]');
+            if(rightS) rightS.classList.add("suggest");
           } else {
             snapBridgeBlock(ds.blk, ds.idx, false);
           }
         } else {
           var hit = slotUnderPoint(e.clientX, e.clientY);
           if(hit && hit.id === ds.blk.id){
+            selectedBlockId = null;
+            dockCrane.querySelectorAll(".block-tile").forEach(function(t){ t.classList.remove("selected"); });
             snapBridgeBlock(ds.blk, ds.idx, false);
           } else if(hit){
             clickPopSfx(240);
+            tile.classList.remove("wrong"); void tile.offsetWidth; tile.classList.add("wrong");
             playConGuide("hoot-try-again", "hoot-look-closely", false);
             var right = bridgeSlotsLayer.querySelector('[data-slot-id="' + ds.blk.id + '"]');
             if(right){
               right.classList.add("suggest");
-              later(function(){ right.classList.add("hover-hot"); }, 700);
+              later(function(){ right.classList.add("hover-hot"); }, 600);
             }
             armIdle(false);
           } else {
@@ -3334,6 +3441,7 @@ window.__HOOT_SELF_COACH__=true;
       }
       snapBridgeBlock(ACTIVE_BLOCKS[useIdx], useIdx, false);
       selectedBlockId = null;
+      dockCrane.querySelectorAll(".block-tile").forEach(function(t){ t.classList.remove("selected"); });
     }
   });
 
@@ -3390,7 +3498,7 @@ window.__HOOT_SELF_COACH__=true;
 
       if(blocksPlaced < BLOCK_COUNT){
         if(blocksPlaced % 2 === 1){
-          enqueueVoice("name-number-" + blocksPlaced + ".mp3", true);
+          enqueueVoice("name-number-" + blocksPlaced + ".mp3", false);
         } else {
           playConGuide("hoot-con-snap", "hoot-super", false);
         }
@@ -3430,6 +3538,8 @@ window.__HOOT_SELF_COACH__=true;
     dockFinale.hidden = false;
 
     paradeLayer.hidden = false;
+    var fb = $("finaleBanner");
+    if(fb) fb.hidden = false;
     setCranePosition(200, 114);
     hookCarriedBlock.innerHTML = "";
     hideIdleHints();
@@ -3481,7 +3591,6 @@ window.__HOOT_SELF_COACH__=true;
      ============================================================================ */
   function enterPhase(targetPhase, isBoot){
     clearTimers();
-    if(!isBoot) clearVoice(true);
     excavatorBusy = false;
     craneBusy = false;
     isRollingDrag = false;
@@ -3504,6 +3613,8 @@ window.__HOOT_SELF_COACH__=true;
     dockFinale.hidden = targetPhase !== "finale";
 
     paradeLayer.hidden = targetPhase !== "finale";
+    var fb = $("finaleBanner");
+    if(fb) fb.hidden = targetPhase !== "finale";
 
     if(targetPhase === "excavator"){
       moundsScoopedMap = {};
@@ -3575,6 +3686,7 @@ window.__HOOT_SELF_COACH__=true;
     soundOn = !soundOn;
     soundBtn.textContent = soundOn ? "🔊" : "🔇";
     soundBtn.setAttribute("aria-label", soundOn ? "Turn Sound Off" : "Turn Sound On");
+    duckBed(false);
     if(!soundOn){
       clearVoice(true);
     } else {
@@ -3632,15 +3744,15 @@ window.__HOOT_SELF_COACH__=true;
   var bedGain = null;
   function duckBed(on){
     if(!bedGain || !audioCtx) return;
-    bedGain.gain.setTargetAtTime(on ? 0.012 : 0.03, audioCtx.currentTime, 0.06);
+    bedGain.gain.setTargetAtTime(soundOn ? (on ? 0.008 : 0.022) : 0.0, audioCtx.currentTime, 0.06);
   }
   function startBed(){
     var ctx = getAudioCtx();
     if(!ctx || bedGain) return;
     bedGain = ctx.createGain();
-    bedGain.gain.value = 0.03;
+    bedGain.gain.value = 0.022;
     bedGain.connect(ctx.destination);
-    [[110,"triangle",0.62],[165,"sine",0.28],[220,"sine",0.16]].forEach(function(spec){
+    [[110,"triangle",0.54],[165,"sine",0.24],[220,"sine",0.14]].forEach(function(spec){
       var osc = ctx.createOscillator();
       var og = ctx.createGain();
       osc.type = spec[1];
@@ -3655,6 +3767,12 @@ window.__HOOT_SELF_COACH__=true;
     if(startedPlay) return;
     startedPlay = true;
     if(tapGate) tapGate.hidden = true;
+    var hudEl = $("hud");
+    var arenaEl = $("arena");
+    var dockEl = $("bottomDock");
+    if(hudEl) hudEl.hidden = false;
+    if(arenaEl) arenaEl.hidden = false;
+    if(dockEl) dockEl.hidden = false;
     unlockAudioOnce();
     startBed();
     startFreshBuild(true);

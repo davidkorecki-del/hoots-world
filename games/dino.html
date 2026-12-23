@@ -11,6 +11,8 @@ window.__HOOT_SELF_COACH__=true;
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" href="assets/icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 <title>Dino Dig &amp; Fossil Museum</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -221,11 +223,12 @@ window.__HOOT_SELF_COACH__=true;
     pointer-events:auto;
   }
   #homeHud{
-    min-width:72px;min-height:64px;height:64px;padding:4px 10px;border-radius:18px;
-    border:4px solid #fffdf5;background:linear-gradient(180deg,#fff,#dbeafe);
-    box-shadow:0 5px 0 #1e3a5f;font-family:inherit;font-weight:900;font-size:1.7rem;color:#1e293b;cursor:pointer;
-    width:64px;padding:0;display:grid;place-items:center;
+    min-width:64px;width:64px;min-height:64px;height:64px;padding:0;border-radius:18px;
+    border:4px solid #fffdf5;background:linear-gradient(180deg,#ffffff,#dbeafe);
+    box-shadow:0 5px 0 #1e3a5f;color:#0f172a;cursor:pointer;
+    display:grid;place-items:center;
   }
+  #homeHud svg{width:34px;height:34px;display:block}
   .hoot-belly-hit{min-width:64px !important;min-height:64px !important;width:64px !important;height:64px !important}
   #starPill{
     min-height:64px;
@@ -286,10 +289,10 @@ window.__HOOT_SELF_COACH__=true;
     width:66px;
     height:66px;
     border-radius:50%;
-    border:4px solid #fffdf5;
-    background:linear-gradient(180deg, #ff9f43 0%, #e66b17 100%);
-    box-shadow:0 5px 0 #9f4308, 0 8px 18px rgba(61,36,16,.24);
-    color:#fff;
+    border:4px solid #3d2410;
+    background:linear-gradient(180deg, #fffdf5 0%, #fde68a 100%);
+    box-shadow:0 5px 0 #78350f, 0 8px 18px rgba(61,36,16,.24);
+    color:#1e293b;
     font-size:28px;
     line-height:1;
     display:grid;
@@ -317,7 +320,7 @@ window.__HOOT_SELF_COACH__=true;
   }
 
   /* Paleontologist Hoot Buddy */
-  #hootWrap{
+  #hootPerch{
     position:relative;
     flex:0 0 auto;
     display:flex;
@@ -330,15 +333,22 @@ window.__HOOT_SELF_COACH__=true;
   }
   @media (min-width:641px){
     #arena{ position:relative; justify-content:center; }
-    #hootWrap{
+    #hootPerch{
       position:absolute;
-      left:clamp(6px, 1.6vw, 22px);
-      bottom:4px;
+      left:clamp(14px, 2.2vw, 28px);
+      bottom:8px;
+    }
+    #hootBtn{
+      width:clamp(108px, 13.5vw, 150px);
+      height:clamp(120px, 15vw, 166px);
     }
     #playStage{
       margin-left:auto;
       margin-right:auto;
-      width:min(100%, 780px);
+      width:min(100%, 740px);
+    }
+    #stage[data-phase="revived"] #playStage{
+      width:min(calc(100% - 260px), 560px);
     }
   }
   #hootBtn{
@@ -777,45 +787,50 @@ window.__HOOT_SELF_COACH__=true;
     transform:scale(1.22);
   }
 
-  /* Big glowing Next Dino / Roar action button in Revived phase */
+  /* Big glowing Next Dino / Roar / Feed action row cleanly below pedestal (zero overlap!) */
   #reviveActions{
-    position:absolute;
-    right:0;
-    bottom:clamp(62px, 10vh, 92px);
+    position:relative;
+    right:auto;
+    bottom:auto;
     z-index:12;
     display:flex;
-    flex-direction:column;
-    gap:10px;
-    align-items:flex-end;
+    flex-direction:row;
+    gap:12px;
+    align-items:center;
+    justify-content:center;
+    margin-top:10px;
+    flex-wrap:wrap;
   }
   .action-fab{
-    min-width:74px;
-    min-height:74px;
-    padding:0 18px;
+    min-width:96px;
+    min-height:66px;
+    height:66px;
+    padding:0 16px;
     border-radius:999px;
     border:4px solid #fffdf5;
     font-family:"Fredoka",sans-serif;
-    font-size:32px;
-    font-weight:700;
+    font-size:1.08rem;
+    font-weight:900;
     line-height:1;
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    gap:8px;
+    gap:6px;
     cursor:pointer;
     outline:none;
+    white-space:nowrap;
     transition:transform .16s cubic-bezier(.34,1.65,.5,1);
   }
   .action-fab:active{ transform:translateY(3px) scale(.92); }
   #roarFab{
-    background:linear-gradient(180deg, #ffd84d 0%, #f59e0b 100%);
-    color:#542800;
-    box-shadow:0 6px 0 #b45309, 0 10px 20px rgba(61,36,16,.28);
+    background:linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color:#3b1d00;
+    box-shadow:0 6px 0 #92400e, 0 10px 20px rgba(61,36,16,.28);
   }
   #feedFab{
-    background:linear-gradient(180deg, #ff7eb6 0%, #ec4899 100%);
-    color:#fff;
-    box-shadow:0 6px 0 #9d174d, 0 10px 20px rgba(61,36,16,.28);
+    background:linear-gradient(180deg, #be185d 0%, #9d174d 100%);
+    color:#ffffff;
+    box-shadow:0 6px 0 #6b0f35, 0 10px 20px rgba(61,36,16,.28);
   }
   #livingDinoBtn.munching{
     animation:dinoMunch .58s cubic-bezier(.34,1.7,.5,1) 2;
@@ -835,8 +850,8 @@ window.__HOOT_SELF_COACH__=true;
     filter:drop-shadow(0 6px 10px rgba(61,36,16,.32));
   }
   #nextDinoBtn{
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-    color:#fff;
+    background:linear-gradient(180deg, #15803d 0%, #166534 100%);
+    color:#ffffff;
     box-shadow:0 6px 0 #14532d, 0 0 22px rgba(74,222,128,.65), 0 10px 22px rgba(61,36,16,.3);
     animation:nextPulse 1.5s ease-in-out infinite;
   }
@@ -1053,35 +1068,50 @@ window.__HOOT_SELF_COACH__=true;
     transform:scale(1.12);
   }
   #dragGhost svg{ width:100%; height:100%; display:block; }
-  .action-fab{ font-size:16px !important; font-weight:800; gap:4px; padding:0 12px !important; min-width:88px !important; }
+  .bone-tile.selected{ box-shadow:0 0 0 6px #fde047, 0 0 26px rgba(253,224,71,.95) !important; transform:scale(1.08); }
+  .bone-tile.wrong{ animation:tileWiggle .4s ease; }
+  @keyframes tileWiggle{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
   #tapGate{
     position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
-    background:rgba(14,80,120,.28); padding:18px;
+    background:rgba(61,36,16,.34); backdrop-filter:blur(3px); padding:18px;
   }
   #tapPlayBtn{
-    min-width:min(86vw,360px); min-height:120px; border-radius:36px; border:5px solid #3d2410;
-    background:linear-gradient(180deg,#ffe066,#fab005); box-shadow:0 10px 0 #3d2410;
-    font-family:inherit; font-weight:900; font-size:clamp(1.6rem,5vw,2.3rem); color:#3d2410; cursor:pointer;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    min-width:min(88vw,390px); padding:20px 28px; border-radius:38px; border:5px solid #3d2410;
+    background:linear-gradient(180deg,#fffdf5 0%,#fde68a 52%,#f59e0b 100%); box-shadow:0 12px 0 #3d2410, 0 22px 44px rgba(20,10,2,.45);
+    font-family:inherit; font-weight:900; font-size:clamp(1.65rem,5vw,2.35rem); color:#241305; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
   }
-  #tapPlayBtn .play-ico{ font-size:64px; line-height:1; }
-  #tapPlayBtn .hand-ico{ font-size:36px; }
+  .gate-hero{ display:flex; align-items:center; justify-content:center; gap:10px; }
+  .gate-hoot{ width:96px; height:104px; display:block; }
+  .gate-sub{ font-size:1.08rem; font-weight:800; color:#5c3310; }
   #winOverlay{
-    position:fixed; inset:0; z-index:30; background:rgba(61,36,16,.5);
+    position:fixed; inset:0; z-index:30; background:rgba(61,36,16,.52);
     display:flex; align-items:center; justify-content:center; padding:16px;
   }
   .win-card{
-    width:min(92vw,480px); background:linear-gradient(180deg,#fff,#fff9db);
-    border:5px solid #3d2410; border-radius:32px; padding:22px 18px; text-align:center;
-    box-shadow:0 12px 0 #3d2410;
+    width:min(94vw,520px); background:linear-gradient(180deg,#ffffff 0%,#fff9db 100%);
+    border:5px solid #3d2410; border-radius:36px; padding:20px 18px; text-align:center;
+    box-shadow:0 12px 0 #3d2410, 0 22px 44px rgba(0,0,0,.42);
+    display:flex; flex-direction:column; align-items:center; gap:12px;
   }
-  .win-btns{ display:flex; justify-content:center; flex-wrap:wrap; gap:12px; }
+  .win-stars{ font-size:2.2rem; letter-spacing:4px; }
+  .win-dinos{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+  .win-dino-badge{
+    width:72px; height:72px; padding:6px; border-radius:20px;
+    background:linear-gradient(180deg,#fffdf5,#fef3c7);
+    border:3.5px solid #b45309; box-shadow:0 4px 0 #78350f;
+    display:grid; place-items:center;
+  }
+  .win-dino-badge svg{ width:100%; height:100%; display:block; }
+  .win-btns{ display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:4px; }
   .win-btn{
-    min-height:68px; min-width:150px; padding:10px 18px; border-radius:999px; border:4px solid #3d2410;
-    background:linear-gradient(180deg,#ffe066,#fab005); font-family:inherit; font-size:1.15rem;
-    font-weight:900; box-shadow:0 6px 0 #3d2410; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    min-height:70px; min-width:162px; padding:10px 20px; border-radius:999px; border:4px solid #3d2410;
+    background:linear-gradient(180deg,#fde047,#f59e0b); color:#1c1205; font-family:inherit; font-size:1.15rem;
+    font-weight:900; box-shadow:0 6px 0 #3d2410; cursor:pointer; white-space:nowrap;
   }
-  .win-btn.home{ background:linear-gradient(180deg,#fff,#dbeafe); }
+  .win-btn svg{ width:32px; height:32px; flex:none; display:block; }
+  .win-btn.home{ background:linear-gradient(180deg,#ffffff,#dbeafe); color:#0f172a; border-color:#1e3a5f; box-shadow:0 6px 0 #1e3a5f; }
   body.stage-1 .bone-tile, body.kid-riley .bone-tile{ width:78px; height:78px; }
 
   .fly-bone{
@@ -1153,17 +1183,17 @@ window.__HOOT_SELF_COACH__=true;
     #arena{
       flex-direction:column;
       justify-content:flex-end;
-      gap:2px;
+      gap:6px;
       padding:2px 10px 10px;
     }
-    #hootWrap{
+    #hootPerch{
       align-self:center;
       padding-bottom:0;
-      margin-bottom:-12px;
+      margin-bottom:0;
     }
     #hootBtn{
-      width:106px;
-      height:114px;
+      width:98px;
+      height:106px;
     }
     #playStage{
       width:100%;
@@ -1186,33 +1216,28 @@ window.__HOOT_SELF_COACH__=true;
 
     #skeletonWrap{
       width:100%;
-      max-width:360px;
-      margin-bottom:-10px;
+      max-width:350px;
+      margin-bottom:-6px;
     }
     #livingDinoBtn{
-      width:96%;
-      max-width:340px;
-      margin-bottom:-12px;
+      width:86%;
+      max-width:290px;
+      margin-bottom:-8px;
     }
     #stonePedestal{
       width:96%;
-      height:52px;
+      height:48px;
     }
     #reviveActions{
-      position:relative;
-      right:auto;
-      bottom:auto;
-      flex-direction:row;
-      justify-content:center;
       margin-top:8px;
-      gap:14px;
+      gap:8px;
     }
     .action-fab{
-      min-width:68px;
-      min-height:68px;
-      height:68px;
-      padding:0 18px;
-      font-size:28px;
+      min-width:86px;
+      min-height:64px;
+      height:64px;
+      padding:0 12px;
+      font-size:1rem;
     }
 
     #bottomDock{
@@ -1247,33 +1272,40 @@ window.__HOOT_SELF_COACH__=true;
   }
 
   @media (max-height:450px){
-    #hud{ padding-top:4px; padding-bottom:2px; }
-    #hootWrap{ display:none; }
+    #hud{ padding:3px 8px 2px; }
+    #hootPerch{ display:none; }
+    #arena{ padding:2px 8px; }
     #digPitFrame{
-      width:min(88vw, calc((100dvh - 168px) * 1.428));
-      max-height:calc(100dvh - 168px);
+      width:min(84vw, calc((100dvh - 156px) * 1.428));
+      max-height:calc(100dvh - 156px);
+      padding:6px;
     }
-    #bottomDock{ height:calc(76px + env(safe-area-inset-bottom)); padding-top:4px; padding-bottom:4px; }
+    #bottomDock{
+      height:calc(72px + env(safe-area-inset-bottom));
+      padding:3px 8px max(3px, env(safe-area-inset-bottom));
+      position:relative; z-index:22;
+    }
     body.stage-1 .bone-tile, body.kid-riley .bone-tile,
-    .bone-tile, .trophy-cup{ width:64px; height:64px; min-width:64px; min-height:64px; }
+    .bone-tile, .trophy-cup{ width:64px; height:64px; min-width:64px; min-height:64px; border-width:3px; }
     .dino-pill, #soundBtn, #homeHud{ width:64px; height:64px; min-width:64px; min-height:64px; }
-    #homeHud{ font-size:1.5rem; padding:0; }
-    #stage[data-phase="revived"] #hud,
-    #stage[data-phase="assemble"] #hud{ position:relative; z-index:20; }
-    #livingDinoBtn{ max-height:38dvh; width:auto; }
-    #reviveActions{ bottom:84px; }
-    #trophyShelf{ max-height:68px; }
     #stage[data-phase="assemble"] #playStage,
     #stage[data-phase="revived"] #playStage{
-      height:calc(100dvh - 148px);
-      max-height:calc(100dvh - 148px);
+      height:calc(100dvh - 146px);
+      max-height:calc(100dvh - 146px);
       width:min(100%, 780px);
     }
-    #skeletonWrap{ width:min(72vw, 460px); height:34dvh; max-height:34dvh; }
-    #skeletonSvg{ width:100%; height:100%; max-height:34dvh; }
-    #livingDinoBtn{ height:34dvh; max-height:34dvh; width:auto; }
     #museumScene{ justify-content:center; align-items:center; padding-bottom:0; height:100%; }
-    #bottomDock{ position:relative; z-index:22; }
+    #pedestalStage{ justify-content:center; gap:2px; }
+    #skeletonWrap{ width:min(66vw, 400px); height:44dvh; max-height:44dvh; margin-bottom:-4px; }
+    #skeletonSvg{ width:100%; height:100%; max-height:44dvh; }
+    #livingDinoBtn{ height:27dvh; max-height:27dvh; width:auto; margin-bottom:-4px; }
+    #stonePedestal{ height:34px; width:min(76%, 440px); }
+    #pedestalPlaque{ height:26px; font-size:16px; }
+    #reviveActions{ margin-top:4px; gap:10px; }
+    .action-fab{ min-height:64px; height:64px; padding:0 14px; font-size:.95rem; }
+    .win-card{ padding:12px 16px; gap:8px; }
+    .win-dino-badge{ width:54px; height:54px; }
+    .win-btn{ min-height:64px; padding:8px 16px; }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -1290,7 +1322,7 @@ window.__HOOT_SELF_COACH__=true;
   <div id="museumBg" class="backdrop" aria-hidden="true"></div>
 
   <!-- ============ TOP HUD: 4 BIG VISUAL DINO PILLS + STARS + SOUND ============ -->
-  <header id="hud">
+  <header id="hud" hidden>
     <nav id="dinoBar" aria-label="Choose a dinosaur">
       <button class="dino-pill active" data-dino="trex" type="button" aria-label="T-Rex" aria-pressed="true" style="--pill-bg:linear-gradient(180deg,#4ade80,#16a34a);--pill-shadow:#14532d">
         <span class="pill-art"></span>
@@ -1322,14 +1354,16 @@ window.__HOOT_SELF_COACH__=true;
         </span>
       </div>
       <button id="soundBtn" type="button" aria-label="Toggle Sound">🔊</button>
-      <button id="homeHud" type="button" aria-label="Home">🏠</button>
+      <button id="homeHud" type="button" aria-label="Home">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 19 L20 6 L35 19" fill="none" stroke="#1e3a5f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 17 V34 H30 V17 Z" fill="#fef3c7" stroke="#1e3a5f" stroke-width="3.2" stroke-linejoin="round"/><rect x="16" y="23" width="8" height="11" rx="2" fill="#f59e0b" stroke="#1e3a5f" stroke-width="2.4"/></svg>
+      </button>
     </div>
   </header>
 
   <!-- ============ MAIN ARENA: PALEONTOLOGIST HOOT + DIG PIT / MUSEUM ============ -->
-  <main id="arena">
+  <main id="arena" hidden>
     <!-- Paleontologist Hoot with Safari Pith Helmet & Fossil Brush -->
-    <div id="hootWrap">
+    <div id="hootPerch">
       <button id="hootBtn" type="button" aria-label="Paleontologist Hoot">
         <svg viewBox="0 0 220 242" aria-hidden="true">
           <defs>
@@ -1482,10 +1516,11 @@ window.__HOOT_SELF_COACH__=true;
 
           <!-- Phase 3 Action Buttons: Roar Again + Feed Dino Snack + Next Dinosaur -->
           <div id="reviveActions" hidden>
-            <button id="roarFab" class="action-fab" type="button" aria-label="Roar">🔊</button>
-            <button id="feedFab" class="action-fab" type="button" aria-label="Feed dinosaur a snack">🍎</button>
+            <button id="roarFab" class="action-fab" type="button" aria-label="Roar">🔊 Roar</button>
+            <button id="feedFab" class="action-fab" type="button" aria-label="Feed dinosaur a snack">🍎 Feed</button>
             <button id="nextDinoBtn" class="action-fab" type="button" aria-label="Next Dinosaur">
               <span id="nextDinoIcon" aria-hidden="true">🦕</span>
+              <span>Next</span>
             </button>
           </div>
         </div>
@@ -1494,7 +1529,7 @@ window.__HOOT_SELF_COACH__=true;
   </main>
 
   <!-- ============ BOTTOM MUSEUM BONE TRAY / GOLDEN TROPHY SHELF ============ -->
-  <footer id="bottomDock">
+  <footer id="bottomDock" hidden>
     <div id="boneTray" aria-label="Museum Bone Tray">
       <button class="bone-tile" data-part="skull" type="button" aria-label="Skull bone">
         <span class="tile-hand" aria-hidden="true">👆</span>
@@ -1542,16 +1577,28 @@ window.__HOOT_SELF_COACH__=true;
 <!-- Dragging Ghost & Sparkle/Confetti FX Layer -->
 <div id="dragGhost" hidden></div>
 <div id="tapGate">
-  <button id="tapPlayBtn" type="button" aria-label="Tap to Play"><span class="play-ico" aria-hidden="true">▶</span><span class="hand-ico" aria-hidden="true">👆</span></button>
+  <button id="tapPlayBtn" type="button" aria-label="Tap to Play">
+    <span class="gate-hero" aria-hidden="true">
+      <svg class="gate-hoot" viewBox="0 0 220 242"><ellipse cx="106" cy="144" rx="68" ry="74" fill="#a8703e" stroke="#5b3414" stroke-width="4.5"/><ellipse cx="106" cy="166" rx="45" ry="44" fill="#fff4d8"/><path d="M56,126 Q106,144 156,126 L146,144 Q106,162 66,144 Z" fill="#e64937" stroke="#7d1f16" stroke-width="3.5"/><circle cx="80" cy="100" r="27" fill="#fffdf7" stroke="#5b3414" stroke-width="4"/><circle cx="132" cy="100" r="27" fill="#fffdf7" stroke="#5b3414" stroke-width="4"/><circle cx="83" cy="100" r="13" fill="#2c190a"/><circle cx="135" cy="100" r="13" fill="#2c190a"/><circle cx="88" cy="94" r="4.5" fill="#fff"/><circle cx="140" cy="94" r="4.5" fill="#fff"/><path d="M96,110 L116,110 L106,127 Z" fill="#ff9f1c" stroke="#7c3d09" stroke-width="3"/><path d="M46,66 C48,22 164,22 166,66 Z" fill="#faecc9" stroke="#6d471d" stroke-width="4"/><ellipse cx="106" cy="70" rx="76" ry="15" fill="#e3c68a" stroke="#6d471d" stroke-width="4"/></svg>
+      <span style="font-size:3.2rem">🦖</span>
+    </span>
+    <span>▶ Tap to Play</span>
+    <span class="gate-sub">Dino Dig</span>
+  </button>
 </div>
 <div id="winOverlay" hidden>
   <div class="win-card">
-    <div style="font-size:3rem" aria-hidden="true">🏆🦕🦖</div>
-    <h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Museum Complete!</h2>
-    <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">You revived every dinosaur in the collection!</p>
+    <div class="win-stars" aria-hidden="true">🏆 ⭐⭐⭐⭐</div>
+    <div class="win-dinos" id="winDinoRow"></div>
     <div class="win-btns">
-      <button id="againBtn" class="win-btn" type="button">🔁 Play Again</button>
-      <button id="homeBtn" class="win-btn home" type="button">🏠 Home</button>
+      <button id="againBtn" class="win-btn" type="button">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M31 20 A11 11 0 1 1 27 11" fill="none" stroke="#1c1205" stroke-width="4.5" stroke-linecap="round"/><polygon points="29,5 32,16 21,14" fill="#1c1205"/></svg>
+        <span>Play Again</span>
+      </button>
+      <button id="homeBtn" class="win-btn home" type="button">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 19 L20 6 L35 19" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 17 V34 H30 V17 Z" fill="#fef3c7" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round"/><rect x="16" y="23" width="8" height="11" rx="2" fill="#f59e0b" stroke="#0f172a" stroke-width="2.4"/></svg>
+        <span>Home</span>
+      </button>
     </div>
   </div>
 </div>
@@ -1972,9 +2019,11 @@ window.__HOOT_SELF_COACH__=true;
   var idleVoiceTimer = null;
   var winClipIdx = 0;
 
-  /* Scrubbing & dust particle state (age-adaptive for 2-3yo toddlers) */
-  var BRUSH_RADIUS = IS_RILEY ? 72 : 62;
-  var UNCOVER_THRESHOLD = IS_RILEY ? 0.36 : 0.44;
+  /* Scrubbing & dust particle state (4 distinct growth stages) */
+  var BRUSH_RADIUS = STAGE === 1 ? 76 : STAGE === 2 ? 62 : STAGE === 3 ? 54 : 48;
+  var UNCOVER_THRESHOLD = STAGE === 1 ? 0.34 : STAGE === 2 ? 0.42 : STAGE === 3 ? 0.46 : 0.50;
+  var selectedBonePart = null;
+  var replayRunCount = 0;
   var isScrubbing = false;
   var lastPt = null;
   var lastCheckAt = 0;
@@ -2977,12 +3026,12 @@ window.__HOOT_SELF_COACH__=true;
     stage.setAttribute("data-phase", "revived");
     updateHudProgress(true);
 
-    /* Next dinosaur icon & matching yummy dino snack icon */
+    /* Next dinosaur icon & matching yummy dino snack icon + label */
     var nextIdx = (DINO_ORDER.indexOf(dinoId) + 1) % DINO_ORDER.length;
     var nextId = DINO_ORDER[nextIdx];
     nextDinoIcon.textContent = DINOS[nextId].emoji;
     nextDinoBtn.dataset.nextDino = nextId;
-    if(feedFab) feedFab.textContent = DINO_SNACK[dinoId] || "🍎";
+    if(feedFab) feedFab.textContent = (DINO_SNACK[dinoId] || "🍎") + " Feed";
 
     /* Rainbow Aura + Transform Skeleton into Smiling Animated Cartoon Dino */
     rainbowAura.classList.remove("active");
@@ -3032,6 +3081,18 @@ window.__HOOT_SELF_COACH__=true;
       if(allFourDone && !museumCelebrated){
         museumCelebrated = true;
         playDinoGuide("hoot-dino-museum", "hoot-win-yay", false);
+        var winRow = document.getElementById("winDinoRow");
+        if(winRow){
+          winRow.innerHTML = DINO_ORDER.map(function(k){
+            return '<div class="win-dino-badge">' + livingDinoSvg(k) + '</div>';
+          }).join("");
+        }
+        var hudEl = document.getElementById("hud");
+        var arenaEl = document.getElementById("arena");
+        var dockEl = document.getElementById("bottomDock");
+        if(hudEl) hudEl.hidden = true;
+        if(arenaEl) arenaEl.hidden = true;
+        if(dockEl) dockEl.hidden = true;
         var winEl = document.getElementById("winOverlay");
         if(winEl) winEl.hidden = false;
       } else {
@@ -3059,7 +3120,7 @@ window.__HOOT_SELF_COACH__=true;
     if(br.width) spawnSparkles(br.left + br.width * 0.55, br.top + br.height * 0.35, 10);
     if(!fromRevival){
       var rv = DINO_REVIVE_VOICE[dinoId] || DINO_REVIVE_VOICE.trex;
-      enqueueVoice(resolveDinoClip(rv.custom, "hoot-star"), true);
+      enqueueVoice(resolveDinoClip(rv.custom, "hoot-star"), false);
     }
   }
 
@@ -3154,6 +3215,19 @@ window.__HOOT_SELF_COACH__=true;
       }
     });
 
+    function skelSlotUnderPoint(x, y){
+      var slots = skeletonSvg.querySelectorAll(".skel-slot:not(.placed)");
+      var best = null, bestD = 9999;
+      for(var i = 0; i < slots.length; i++){
+        var r = slots[i].getBoundingClientRect();
+        if(x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8){
+          var d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+          if(d < bestD){ bestD = d; best = slots[i].getAttribute("data-slot"); }
+        }
+      }
+      return best;
+    }
+
     function finishTileDrag(e){
       if(!dragState || dragState.tile !== tile) return;
       var ds = dragState;
@@ -3166,12 +3240,38 @@ window.__HOOT_SELF_COACH__=true;
 
       var tr = tile.getBoundingClientRect();
       if(!ds.moved){
-        /* Super toddler-friendly: single TAP magnetically snaps bone right into place! */
-        snapBonePart(ds.part, tr.left + tr.width * 0.5, tr.top + tr.height * 0.5);
+        if(STAGE >= 3){
+          /* Growing / Big Kid: tap-select bone, then tap matching skeleton slot */
+          boneTiles.forEach(function(t){ t.classList.remove("selected"); });
+          selectedBonePart = ds.part;
+          tile.classList.add("selected");
+          clickPopSfx(620);
+          var rightS = skeletonSvg.querySelector('[data-slot="' + ds.part + '"]');
+          if(rightS) rightS.classList.add("suggest");
+        } else {
+          /* Toddler-friendly Stages 1-2: single TAP magnetically snaps bone right into place! */
+          snapBonePart(ds.part, tr.left + tr.width * 0.5, tr.top + tr.height * 0.5);
+        }
       } else {
-        /* Generous magnetic snap if released anywhere above the bottom dock */
         var dockTop = boneTray.getBoundingClientRect().top;
-        if(e.clientY < dockTop + 18){
+        if(STAGE >= 3){
+          var hitPart = skelSlotUnderPoint(e.clientX, e.clientY);
+          if(hitPart && hitPart === ds.part){
+            selectedBonePart = null;
+            boneTiles.forEach(function(t){ t.classList.remove("selected"); });
+            snapBonePart(ds.part, e.clientX, e.clientY);
+          } else if(hitPart){
+            /* Honest wrong-slot bounce + gentle hint, ZERO credit! */
+            clickPopSfx(240);
+            tile.classList.remove("wrong"); void tile.offsetWidth; tile.classList.add("wrong");
+            enqueueVoice("hoot-look-closely.mp3", false);
+            var rightSlot = skeletonSvg.querySelector('[data-slot="' + ds.part + '"]');
+            if(rightSlot){ rightSlot.classList.add("suggest", "hover-hot"); }
+            armIdle();
+          } else {
+            armIdle();
+          }
+        } else if(e.clientY < dockTop + 18){
           snapBonePart(ds.part, e.clientX, e.clientY);
         } else {
           armIdle();
@@ -3207,8 +3307,17 @@ window.__HOOT_SELF_COACH__=true;
     var part = g.getAttribute("data-slot");
     if(part && foundMap[part] && !placedMap[part]){
       getAudioCtx();
+      if(STAGE >= 3 && selectedBonePart && selectedBonePart !== part){
+        clickPopSfx(240);
+        enqueueVoice("hoot-look-closely.mp3", false);
+        var rightS = skeletonSvg.querySelector('[data-slot="' + selectedBonePart + '"]');
+        if(rightS) rightS.classList.add("suggest", "hover-hot");
+        return;
+      }
       var tile = boneTray.querySelector('[data-part="' + part + '"]');
       var tr = tile ? tile.getBoundingClientRect() : null;
+      selectedBonePart = null;
+      boneTiles.forEach(function(t){ t.classList.remove("selected"); });
       snapBonePart(part, tr ? tr.left + tr.width * 0.5 : null, tr ? tr.top + tr.height * 0.5 : null);
     }
   });
@@ -3238,7 +3347,7 @@ window.__HOOT_SELF_COACH__=true;
   function startDino(id, isBoot){
     if(!DINOS[id]) id = "trex";
     clearTimers();
-    clearVoice(true);
+    if(!isBoot && !voicePlaying) clearVoice(false);
     dinoId = id;
     phase = "dig";
     foundMap = {};
@@ -3382,15 +3491,15 @@ window.__HOOT_SELF_COACH__=true;
   var bedGain = null;
   function duckBed(on){
     if(!bedGain || !audioCtx) return;
-    bedGain.gain.setTargetAtTime(on ? 0.012 : 0.03, audioCtx.currentTime, 0.06);
+    bedGain.gain.setTargetAtTime(soundOn ? (on ? 0.008 : 0.022) : 0.0, audioCtx.currentTime, 0.06);
   }
   function startBed(){
     var ctx = getAudioCtx();
     if(!ctx || bedGain) return;
     bedGain = ctx.createGain();
-    bedGain.gain.value = 0.03;
+    bedGain.gain.value = 0.022;
     bedGain.connect(ctx.destination);
-    [[146,"sine",0.7],[196,"triangle",0.28],[220,"sine",0.18]].forEach(function(spec){
+    [[146,"sine",0.6],[196,"triangle",0.24],[220,"sine",0.15]].forEach(function(spec){
       var osc = ctx.createOscillator();
       var og = ctx.createGain();
       osc.type = spec[1];
@@ -3401,26 +3510,61 @@ window.__HOOT_SELF_COACH__=true;
       osc.start();
     });
   }
+  function varyDigSlots(){
+    /* Shuffle bone-to-quadrant assignment so Stage 4 and replays vary! */
+    var quads = [
+      { x: 162, y: 118, rot: -10 },
+      { x: 434, y: 120, rot: 8 },
+      { x: 172, y: 302, rot: 7 },
+      { x: 432, y: 300, rot: -8 }
+    ];
+    for(var i = quads.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = quads[i]; quads[i] = quads[j]; quads[j] = tmp;
+    }
+    PARTS.forEach(function(p, idx){
+      DIG_SLOTS[p].x = quads[idx].x;
+      DIG_SLOTS[p].y = quads[idx].y;
+      DIG_SLOTS[p].rot = quads[idx].rot;
+    });
+  }
   function beginPlay(){
     if(startedPlay) return;
     startedPlay = true;
     if(tapGate) tapGate.hidden = true;
+    var hudEl = document.getElementById("hud");
+    var arenaEl = document.getElementById("arena");
+    var dockEl = document.getElementById("bottomDock");
+    if(hudEl) hudEl.hidden = false;
+    if(arenaEl) arenaEl.hidden = false;
+    if(dockEl) dockEl.hidden = false;
     unlockAudioOnce();
     startBed();
-    startDino("trex", true);
+    if(STAGE >= 4) varyDigSlots();
+    startDino(DINO_ORDER[0], true);
   }
   if(tapPlayBtn) tapPlayBtn.addEventListener("click", beginPlay);
   var againBtn = document.getElementById("againBtn");
   var homeBtn = document.getElementById("homeBtn");
   if(againBtn) againBtn.addEventListener("click", function(){
+    replayRunCount++;
     revivedMap = {};
     revivedCount = 0;
     stars = 0;
+    selectedBonePart = null;
     museumCelebrated = false;
+    varyDigSlots();
     var winEl = document.getElementById("winOverlay");
     if(winEl) winEl.hidden = true;
+    var hudEl = document.getElementById("hud");
+    var arenaEl = document.getElementById("arena");
+    var dockEl = document.getElementById("bottomDock");
+    if(hudEl) hudEl.hidden = false;
+    if(arenaEl) arenaEl.hidden = false;
+    if(dockEl) dockEl.hidden = false;
     updateHudProgress(false);
-    startDino("trex", false);
+    var nextStart = DINO_ORDER[replayRunCount % DINO_ORDER.length];
+    startDino(nextStart, false);
   });
   if(homeBtn) homeBtn.addEventListener("click", goHome);
   var homeHud = document.getElementById("homeHud");
