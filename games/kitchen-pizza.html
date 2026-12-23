@@ -538,6 +538,7 @@
   }
   window.addEventListener("pagehide", function(){
     try{ voiceA.pause(); }catch(e){}
+    stopKitchenAmbience();
     clearIdleHelp();
   });
 
@@ -545,6 +546,7 @@
      2. TACTILE KITCHEN FOLEY AUDIO ENGINE (WebAudio)
      ========================================================================= */
   var actx = null;
+  var kitchenAmb = null;
   function ac(){
     try{
       if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -558,6 +560,66 @@
     return actx;
   }
   function sfxOut(c){ return (c && c._sfxBus) ? c._sfxBus : c.destination; }
+  function startKitchenAmbience(){
+    try{
+      if(kitchenAmb) return;
+      var c = ac(); if(!c) return;
+      var len = Math.floor(c.sampleRate * 3.0);
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var d = buf.getChannelData(0);
+      var lp = 0;
+      for(var i = 0; i < len; i++){
+        var w = Math.random() * 2 - 1;
+        lp = lp * 0.92 + w * 0.08;
+        var crackle = (Math.random() < 0.0007) ? ((Math.random() * 2 - 1) * 0.35) : 0;
+        d[i] = lp * 1.45 + crackle;
+      }
+      var noise = c.createBufferSource();
+      noise.buffer = buf;
+      noise.loop = true;
+      var flt = c.createBiquadFilter();
+      flt.type = "lowpass";
+      flt.frequency.value = 340;
+      flt.Q.value = 0.7;
+      var nGain = c.createGain();
+      nGain.gain.value = 0.092;
+
+      var hum = c.createOscillator();
+      hum.type = "sine";
+      hum.frequency.value = 110;
+      var hGain = c.createGain();
+      hGain.gain.value = 0.0085;
+
+      var fifth = c.createOscillator();
+      fifth.type = "sine";
+      fifth.frequency.value = 165;
+      var fGain = c.createGain();
+      fGain.gain.value = 0.0045;
+
+      var ambBus = c.createGain();
+      ambBus.gain.value = 1.0;
+
+      noise.connect(flt); flt.connect(nGain); nGain.connect(ambBus);
+      hum.connect(hGain); hGain.connect(ambBus);
+      fifth.connect(fGain); fGain.connect(ambBus);
+      ambBus.connect(c.destination);
+
+      noise.start();
+      hum.start();
+      fifth.start();
+      kitchenAmb = { noise: noise, hum: hum, fifth: fifth, bus: ambBus };
+    }catch(e){}
+  }
+  function stopKitchenAmbience(){
+    try{
+      if(!kitchenAmb) return;
+      try{ kitchenAmb.noise.stop(); }catch(e){}
+      try{ kitchenAmb.hum.stop(); }catch(e){}
+      try{ kitchenAmb.fifth.stop(); }catch(e){}
+      try{ kitchenAmb.bus.disconnect(); }catch(e){}
+      kitchenAmb = null;
+    }catch(e){}
+  }
   var PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 
   function sfxDoughPat(n){
@@ -1794,6 +1856,7 @@
     document.getElementById("kitchenBar").hidden = false;
     document.getElementById("modeRow").hidden = false;
     sessionStarted = true;
+    startKitchenAmbience();
     startNewPizza("hoot-kitchen-pizza-welcome");
   });
   document.getElementById("orderModeBtn").addEventListener("click", function(){
@@ -2164,7 +2227,8 @@
     if(phase === "cheese" && (holdingCheese || autoCheese) && !cheeseDone){
       cheeseRainCd -= dt;
       if(cheeseRainCd <= 0){
-        cheeseRainCd = 0.055;
+        cheeseRainCd = 0.032;
+        spawnFallingShred(cheeseHoldPt.x, cheeseHoldPt.y);
         spawnFallingShred(cheeseHoldPt.x, cheeseHoldPt.y);
         spawnFallingShred(cheeseHoldPt.x, cheeseHoldPt.y);
       }

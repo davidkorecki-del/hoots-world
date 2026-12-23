@@ -201,7 +201,7 @@
   .slot-ticks{
     position:absolute;left:6px;top:6px;bottom:6px;
     display:flex;flex-direction:column;justify-content:space-between;
-    font-size:.64rem;font-weight:900;color:rgba(20,30,48,.65);pointer-events:none;
+    font-size:.64rem;font-weight:900;color:#0f172a;pointer-events:none;
   }
   .slot-rail{
     position:relative;width:28px;height:100%;
@@ -300,9 +300,10 @@
     box-shadow:0 7px 0 var(--ink);cursor:pointer;
   }
   @media (max-height:450px){
-    #interactiveLayer{top:64px;bottom:188px}
-    .town-actor{width:58px;height:58px}
-    .actor-tag{font-size:.68rem;padding:1px 6px;border-width:2px;margin-top:-2px}
+    #interactiveLayer{top:72px;bottom:184px}
+    .town-actor{width:66px;height:66px;min-width:64px;min-height:64px}
+    .town-actor svg{width:66%;height:66%;flex:0 0 auto}
+    .actor-tag{font-size:.66rem;padding:1px 6px;border-width:2px;margin-top:-2px}
     .lever-bay{height:122px}
     #machineDeck{padding:4px 8px 6px}
     #winOverlay{padding:8px}
@@ -311,6 +312,7 @@
     .win-card h2{font-size:1.55rem;margin-bottom:4px}
     .win-card p{font-size:.96rem;margin-bottom:10px}
     .win-btn,.big-play,#homeBtn{min-height:64px;font-size:1.1rem;padding:8px 18px}
+    @keyframes actorBob{0%,100%{transform:translate(-50%,-50%) scale(1) translateY(0)}50%{transform:translate(-50%,-50%) scale(1) translateY(-4px)}}
   }
   @keyframes bossFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
   @keyframes actorBob{0%,100%{transform:translate(-50%,-50%) scale(1) translateY(0)}50%{transform:translate(-50%,-50%) scale(1) translateY(-8px)}}
@@ -845,9 +847,9 @@
     { id: "flower1", sp: "flower", label: "Singing Flower!", x: "50%", y: "74%", clip: "word-flower", need: function(){ return levels.sun >= 0.25; } },
     { id: "duck", sp: "duck", label: "Rain Duck!", x: "70%", y: "78%", clip: "word-duck", need: function(){ return levels.storm >= 0.55; } },
     { id: "penguin", sp: "penguin", label: "Ice Penguin!", x: "89%", y: "74%", clip: "word-penguin", need: function(){ return levels.snow >= 0.55; }, snow: true },
-    { id: "kite1", sp: "kite1", label: "Red Kite!", x: "20%", y: "26%", clip: "word-kite", need: function(){ return levels.wind >= 0.22; } },
+    { id: "kite1", sp: "kite1", label: "Red Kite!", x: "20%", y: "24%", clip: "word-kite", need: function(){ return levels.wind >= 0.22; } },
     { id: "kite2", sp: "kite2", label: "Blue Kite!", x: "80%", y: "24%", clip: "word-kite", need: function(){ return levels.wind >= 0.55; } },
-    { id: "butterfly", sp: "butterfly", label: "Butterfly!", x: "50%", y: "24%", clip: "word-butterfly", need: function(){ return levels.sun >= 0.55 || levels.wind >= 0.75; } }
+    { id: "butterfly", sp: "butterfly", label: "Butterfly!", x: "60%", y: "24%", clip: "word-butterfly", need: function(){ return levels.sun >= 0.55 || levels.wind >= 0.75; } }
   ];
   var actorEls = {};
   ACTORS_DEF.forEach(function(a, i){
@@ -1154,9 +1156,10 @@
     won = false;
     stars = 0;
     cueIdx = 0;
-    document.getElementById("hud").hidden = false;
-    interactiveLayer.hidden = false;
-    document.getElementById("machineDeck").hidden = false;
+    var hideBehindVeil = !sessionStarted;
+    document.getElementById("hud").hidden = hideBehindVeil;
+    interactiveLayer.hidden = hideBehindVeil;
+    document.getElementById("machineDeck").hidden = hideBehindVeil;
     winOverlay.hidden = true;
     try{ window.__hwWinSkipFn = null; }catch(e){}
     if(winTimer){ clearTimeout(winTimer); winTimer = null; }
