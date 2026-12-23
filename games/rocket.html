@@ -6,6 +6,7 @@
 <script src="js/hoot-game-head.js?v=llprev3e161"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="assets/icon-192.png" />
 <title>3D Rocket Count-Up</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,6 +18,9 @@
   html,body{ margin:0; width:100%; height:100%; overflow:hidden; font-family:"Nunito",system-ui,sans-serif; background:#090d24; touch-action:none; }
 
   #stage{ position:fixed; inset:0; width:100%; height:100dvh; overflow:hidden; background:#090d24; }
+  body.modal-open #hud, body.modal-open #commandBar, body.modal-open #actionStage, body.modal-open #flightBanner, body.modal-open #stagePick{
+    visibility:hidden; pointer-events:none;
+  }
   #gameCanvas{ position:absolute; inset:0; width:100%; height:100%; display:block; z-index:1; touch-action:none; }
 
   /* Top HUD */
@@ -39,12 +43,13 @@
   @keyframes hootBob{ from{ transform:translateY(0); } to{ transform:translateY(-5px); } }
   #promptBubble{
     background:rgba(255,254,248,.96); color:var(--ink);
-    border:4px solid var(--outline); border-radius:22px;
-    padding:9px 15px; font-family:"Fredoka",sans-serif; font-weight:700;
-    font-size:clamp(14px, 2vw, 17.5px); line-height:1.22;
+    border:4px solid var(--outline); border-radius:999px;
+    padding:8px 16px; font-family:"Fredoka",sans-serif; font-weight:800;
+    font-size:clamp(20px, 2.8vw, 26px); line-height:1.1; white-space:nowrap;
     box-shadow:0 6px 0 var(--outline), 0 12px 26px rgba(0,0,0,.42);
+    display:inline-flex; align-items:center; gap:6px;
   }
-  #promptBubble b{ color:#e11d48; }
+  #promptBubble b{ color:#b91c1c; }
 
   .hud-right{ display:flex; align-items:center; gap:8px; pointer-events:auto; flex-shrink:0; }
   #passportBar{
@@ -53,14 +58,15 @@
     border-radius:999px; padding:4px 9px; box-shadow:0 5px 0 var(--outline);
   }
   .pbadge{
-    position:relative; width:38px; height:38px; border-radius:50%;
+    position:relative; width:64px; height:64px; border-radius:50%;
     border:3px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12);
-    display:grid; place-items:center; font-size:19px; cursor:pointer; padding:0;
+    color:#fff;
+    display:grid; place-items:center; font-size:22px; cursor:pointer; padding:0;
     filter:grayscale(1) opacity(.45); transition:transform .35s cubic-bezier(.34,1.8,.5,1), filter .3s;
   }
   .pbadge.active-dest{ border-color:#38bdf8; box-shadow:0 0 12px rgba(56,189,248,.95); filter:grayscale(.35) opacity(.88); }
   .pbadge.earned{
-    filter:none; border-color:#131d36;
+    filter:none; border-color:#131d36; color:#131d36;
     background:radial-gradient(circle at 32% 28%, #fef08a, #facc15 65%, #d97706 100%);
     box-shadow:0 0 16px rgba(250,204,21,.95);
     animation:popBadge .55s cubic-bezier(.34,1.8,.5,1);
@@ -74,17 +80,29 @@
   #starPill{
     display:flex; align-items:center; gap:6px;
     background:#fffef8; border:4px solid var(--outline); border-radius:999px;
-    padding:6px 13px; font-family:"Fredoka",sans-serif; font-weight:800; font-size:19px; color:var(--ink);
+    padding:6px 13px; min-height:64px; min-width:72px;
+    font-family:"Fredoka",sans-serif; font-weight:800; font-size:19px; color:var(--ink);
     box-shadow:0 5px 0 var(--outline);
   }
   #doneBtn{
+    min-width:64px; min-height:64px; width:64px;
     border:4px solid var(--outline); border-radius:999px;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-    color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:16.5px;
-    padding:8px 15px; cursor:pointer; white-space:nowrap;
-    box-shadow:0 5px 0 var(--outline); text-shadow:0 2px 0 rgba(0,0,0,.35);
+    background:linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+    color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:26px;
+    padding:0; cursor:pointer; white-space:nowrap;
+    box-shadow:0 5px 0 var(--outline);
+    display:inline-flex; align-items:center; justify-content:center;
   }
   #doneBtn:active{ transform:translateY(3px); box-shadow:0 2px 0 var(--outline); }
+  #playHomeBtn{
+    min-width:64px; min-height:64px; width:64px;
+    border:4px solid var(--outline); border-radius:999px;
+    background:linear-gradient(180deg, #0369a1 0%, #075985 100%);
+    color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:26px;
+    padding:0; cursor:pointer; white-space:nowrap;
+    box-shadow:0 5px 0 var(--outline);
+    display:inline-flex; align-items:center; justify-content:center;
+  }
 
   /* Giant Center Countdown Banner */
   #countdownBanner{
@@ -116,13 +134,14 @@
   }
   #starCountTray{
     pointer-events:auto;
-    display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px;
-    background:rgba(15,23,42,.9); border:3.5px solid #fde047; border-radius:999px;
-    padding:6px 14px; box-shadow:0 6px 0 #131d36, 0 0 22px rgba(253,224,71,.42);
+    display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px;
+    background:rgba(15,23,42,.92); border:3.5px solid #fde047; border-radius:999px;
+    padding:8px 18px; min-height:64px; min-width:128px; cursor:pointer;
+    box-shadow:0 6px 0 #131d36, 0 0 22px rgba(253,224,71,.42);
     max-width:min(94vw, 480px);
   }
   .tray-star{
-    width:34px; height:34px; padding:0; border:0; background:transparent; cursor:pointer;
+    width:36px; height:36px; display:inline-block;
     transition:transform .16s cubic-bezier(.34,1.8,.5,1);
   }
   .tray-star img{ width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
@@ -142,8 +161,8 @@
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
     transition:transform .16s cubic-bezier(.34,1.8,.5,1), box-shadow .16s;
   }
-  .num-pod:nth-child(2){ background:linear-gradient(180deg, #f472b6 0%, #db2777 100%); }
-  .num-pod:nth-child(3){ background:linear-gradient(180deg, #fbbf24 0%, #ea580c 100%); }
+  .num-pod:nth-child(2){ background:linear-gradient(180deg, #db2777 0%, #be185d 100%); }
+  .num-pod:nth-child(3){ background:linear-gradient(180deg, #ea580c 0%, #c2410c 100%); }
   .num-pod:active{ transform:translateY(6px); box-shadow:0 4px 0 #131d36; }
   .num-pod.hint-glow{
     border-color:#fde047;
@@ -174,11 +193,11 @@
     animation:blastPulse .55s ease-in-out infinite alternate;
   }
   #launchBtn{
-    background:radial-gradient(circle at 35% 25%, #fca5a5 0%, #ef4444 45%, #b91c1c 100%);
+    background:radial-gradient(circle at 35% 25%, #ef4444 0%, #dc2626 50%, #991b1b 100%);
     box-shadow:0 10px 0 #131d36, 0 0 42px rgba(239,68,68,.95);
   }
   #nextPlanetBtn{
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    background:linear-gradient(180deg, #16a34a 0%, #15803d 100%);
     box-shadow:0 10px 0 #131d36, 0 0 38px rgba(74,222,128,.9);
   }
   #launchBtn:active, #nextPlanetBtn:active{ transform:translateY(6px); }
@@ -196,41 +215,84 @@
   #commandBar{
     position:absolute; left:50%; bottom:max(10px, env(safe-area-inset-bottom));
     transform:translateX(-50%); z-index:11;
-    width:min(97vw, 880px);
+    width:min(96vw, 760px);
     background:linear-gradient(180deg, rgba(24,35,76,.93) 0%, rgba(12,18,44,.96) 100%);
     backdrop-filter:blur(10px);
     border:4px solid #38bdf8; border-radius:26px;
     padding:8px 12px;
-    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px;
     box-shadow:0 8px 0 #090d24, 0 14px 32px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.28);
   }
-  .paint-row{ display:flex; align-items:center; gap:7px; }
-  .paint-lbl{ font-family:"Fredoka",sans-serif; font-weight:800; font-size:13.5px; color:#bae6fd; white-space:nowrap; }
+  .paint-row{ display:flex; align-items:center; justify-content:center; gap:7px; flex-wrap:wrap; }
+  .paint-lbl{ display:none; }
   .paint-dot{
-    width:38px; height:38px; border-radius:50%;
+    width:64px; height:64px; border-radius:50%;
     border:3.5px solid #fff; cursor:pointer; padding:0;
     box-shadow:0 4px 0 #090d24, inset 0 4px 6px rgba(255,255,255,.48);
     transition:transform .16s cubic-bezier(.34,1.8,.5,1);
-    display:grid; place-items:center; font-size:16px;
+    display:grid; place-items:center; font-size:18px;
   }
   .paint-dot:active{ transform:scale(.88); }
-  .paint-dot.on{ transform:scale(1.16); border-color:#fde047; box-shadow:0 0 0 3px #fde047, 0 4px 0 #090d24; }
+  .paint-dot.on{ transform:scale(1.12); border-color:#fde047; box-shadow:0 0 0 3px #fde047, 0 4px 0 #090d24; }
   .paint-dot.gold-unlock{
     background:radial-gradient(circle at 30% 25%, #fffbeb, #fde047 50%, #d97706 100%) !important;
     box-shadow:0 0 16px rgba(253,224,71,.95), 0 4px 0 #090d24;
   }
-  .console-right{ display:flex; align-items:center; gap:7px; flex-wrap:nowrap; }
+  .console-right{ display:flex; align-items:center; justify-content:center; gap:7px; flex-wrap:nowrap; }
   .ctrl-pill{
     border:3.5px solid #131d36; border-radius:999px;
     background:linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
-    color:#131d36; font-family:"Fredoka",sans-serif; font-weight:800; font-size:14px;
-    padding:7px 12px; cursor:pointer; white-space:nowrap;
+    color:#131d36; font-family:"Fredoka",sans-serif; font-weight:800; font-size:24px;
+    padding:0 12px; cursor:pointer; white-space:nowrap;
+    min-height:64px; min-width:64px;
+    display:inline-flex; align-items:center; justify-content:center;
     box-shadow:0 4px 0 #131d36;
   }
+  #commandBar.hidden-build{ display:none !important; }
+  #tapPlayGate{
+    position:fixed; inset:0; z-index:50;
+    background:rgba(9,13,36,.74);
+    display:flex; align-items:center; justify-content:center; padding:18px;
+  }
+  #tapPlayGate[hidden]{ display:none !important; }
+  #tapPlayBtn{
+    min-width:min(86vw, 360px); min-height:120px;
+    border:6px solid #fff; border-radius:36px;
+    background:linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color:#131d36; font-family:"Fredoka",sans-serif; font-weight:800; font-size:34px;
+    box-shadow:0 10px 0 #131d36, 0 0 36px rgba(253,224,71,.8);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    cursor:pointer;
+  }
+  #tapPlayBtn .tap-hoot{ font-size:54px; line-height:1; }
+  .home-play{
+    min-height:64px; min-width:140px;
+    border:4px solid var(--outline); border-radius:999px;
+    background:linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
+    color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:20px;
+    padding:12px 22px; cursor:pointer; box-shadow:0 6px 0 var(--outline);
+  }
+  .win-badges{ display:flex; align-items:center; justify-content:center; gap:10px; margin:0 0 18px; flex-wrap:wrap; }
+  .win-badge{
+    background:#fff; border:3.5px solid var(--outline); border-radius:999px;
+    padding:8px 16px; font-family:"Fredoka",sans-serif; font-weight:800; font-size:20px; color:#131d36;
+    box-shadow:0 4px 0 var(--outline);
+  }
+  #stagePick{
+    position:absolute; left:10px; top:46%; z-index:12;
+    display:none; flex-direction:column; gap:6px;
+  }
+  body.grownup #stagePick{ display:flex; }
+  #stagePick button{
+    width:64px; height:64px; border-radius:50%; border:3px solid #fff;
+    background:rgba(15,23,42,.88); color:#fde047; font-family:"Fredoka",sans-serif;
+    font-weight:800; font-size:20px; cursor:pointer;
+  }
+  #stagePick button.on{ background:#f59e0b; color:#131d36; }
   .ctrl-pill:active{ transform:translateY(3px); box-shadow:0 1px 0 #131d36; }
-  #trailBtn{ background:linear-gradient(180deg, #f9a8d4 0%, #ec4899 100%); color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.3); }
-  #hatBtn{ background:linear-gradient(180deg, #c4b5fd 0%, #8b5cf6 100%); color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.3); }
-  #rangeBtn{ background:linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 100%); }
+  #trailBtn{ background:linear-gradient(180deg, #db2777 0%, #be185d 100%); color:#fff; }
+  #hatBtn{ background:linear-gradient(180deg, #7c3aed 0%, #5b21b6 100%); color:#fff; }
+  #rangeBtn{ background:linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 100%); color:#131d36; font-size:17px; }
 
   /* Win Overlay */
   #winOverlay{
@@ -249,8 +311,9 @@
   .win-card p{ margin:0 0 18px; font-weight:800; font-size:17px; color:#334155; }
   .win-btns{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; }
   .big-play, .win-btn{
+    min-height:64px; min-width:140px;
     border:4px solid var(--outline); border-radius:999px;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    background:linear-gradient(180deg, #16a34a 0%, #15803d 100%);
     color:#fff; font-family:"Fredoka",sans-serif; font-weight:800; font-size:20px;
     padding:12px 26px; cursor:pointer; box-shadow:0 6px 0 var(--outline);
   }
@@ -261,40 +324,58 @@
       padding:max(8px, env(safe-area-inset-top)) 10px 0 10px;
     }
     .hud-left{ display:contents; }
-    #hootBtn{ width:52px; height:52px; flex:0 0 52px; order:1; border-width:3px; }
+    #hootBtn{ width:64px; height:64px; flex:0 0 64px; order:1; border-width:3px; }
     .hud-right{ order:2; margin-left:auto; gap:6px; }
     #passportBar{ display:none; }
-    #starPill{ font-size:17px; padding:5px 11px; border-width:3px; }
-    #doneBtn{ font-size:15px; padding:6px 12px; border-width:3px; }
+    #starPill{ font-size:17px; padding:5px 11px; border-width:3px; min-height:64px; }
+    #doneBtn{ border-width:3px; min-height:64px; min-width:64px; width:64px; padding:0; }
+    #playHomeBtn{ border-width:3px; min-height:64px; min-width:64px; width:64px; padding:0; }
     #promptBubble{
-      order:3; flex:1 0 100%; width:100%;
-      padding:7px 12px; border-width:3px; border-radius:16px;
-      font-size:13.5px; line-height:1.2; text-align:center;
+      order:3; flex:0 1 auto; margin:0 auto;
+      padding:6px 16px; border-width:3px; border-radius:999px;
+      font-size:20px; line-height:1.1; text-align:center;
     }
     #commandBar{
-      width:min(96vw, 440px); padding:7px 10px; border-radius:22px; border-width:3.5px;
+      width:min(96vw, 440px); padding:7px 8px; border-radius:22px; border-width:3.5px;
       flex-direction:column; align-items:stretch; gap:6px;
     }
-    .paint-row{ justify-content:center; gap:8px; }
+    .paint-row{ justify-content:center; gap:6px; }
     .paint-lbl{ display:none; }
-    .paint-dot{ width:33px; height:33px; border-width:3px; font-size:14px; }
-    .console-right{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:5px; width:100%; }
+    .paint-dot{ width:64px; height:64px; border-width:3px; font-size:16px; }
+    .paint-row{ flex-wrap:wrap; }
+    .console-right{ display:flex; justify-content:center; gap:8px; width:100%; }
     .ctrl-pill{
-      font-size:12px; padding:7px 3px; border-width:3px;
-      text-align:center; overflow:hidden; text-overflow:ellipsis;
+      font-size:22px; padding:0 10px; border-width:3px;
+      text-align:center; min-height:64px; min-width:64px; flex:1 1 0;
     }
-    #actionStage{ bottom:114px; gap:6px; }
+    #rangeBtn{ font-size:15px; }
+    #stagePick{ top:auto; bottom:18px; flex-direction:row; }
+    #actionStage{ bottom:24px; gap:6px; }
     #starCountTray{ padding:4px 10px; gap:4px; }
     .tray-star{ width:26px; height:26px; }
-    #flightBanner{ bottom:114px; font-size:13px; padding:6px 14px; }
-    #launchBtn, #nextPlanetBtn{ padding:11px 24px; font-size:21px; border-width:5px; }
+    #flightBanner{ bottom:24px; font-size:14px; padding:6px 14px; }
+    #launchBtn, #nextPlanetBtn{ padding:11px 24px; font-size:22px; border-width:5px; min-height:64px; }
     .pod-dots{ max-width:80px; font-size:13px; }
     .num-pod{ border-radius:22px; border-width:4px; min-height:94px; }
+  }
+  @media (max-height: 500px){
+    #commandBar{ width:min(96vw, 760px); flex-direction:row; flex-wrap:nowrap; padding:6px 10px; }
+    .paint-dot{ width:64px; height:64px; }
+    .ctrl-pill{ min-height:64px; min-width:64px; }
+    #actionStage{ bottom:18px; }
+    #flightBanner{ bottom:18px; }
+    #stagePick{ top:auto; bottom:70px; flex-direction:row; }
   }
 </style>
 </head>
 <body>
 <div id="stage">
+  <div id="tapPlayGate">
+    <button id="tapPlayBtn" type="button" aria-label="Tap to Play">
+      <span class="tap-hoot" aria-hidden="true">🦉</span>
+      <span>Tap to Play</span>
+    </button>
+  </div>
   <canvas id="gameCanvas" aria-label="Pixar 3D Rocket Space Adventure"></canvas>
 
   <!-- Top HUD -->
@@ -303,7 +384,7 @@
       <button id="hootBtn" type="button" aria-label="Tap Hoot to hear again">
         <svg viewBox="0 0 200 210" aria-hidden="true"><path d="M82 178 L100 205 L118 178 Z" fill="#8a5a33"/><ellipse cx="34" cy="128" rx="17" ry="40" fill="#8a5a33" transform="rotate(14 34 128)"/><ellipse cx="166" cy="128" rx="17" ry="40" fill="#8a5a33" transform="rotate(-14 166 128)"/><ellipse cx="100" cy="118" rx="66" ry="72" fill="#a06a3b"/><ellipse cx="100" cy="140" rx="44" ry="46" fill="#fdeed3"/><path d="M52 44 Q40 14 62 22 Q74 27 70 48 Z" fill="#8a5a33"/><path d="M148 44 Q160 14 138 22 Q126 27 130 48 Z" fill="#8a5a33"/><circle cx="100" cy="72" r="52" fill="#a06a3b"/><ellipse cx="78" cy="74" rx="24" ry="26" fill="#fdeed3"/><ellipse cx="122" cy="74" rx="24" ry="26" fill="#fdeed3"/><circle cx="78" cy="72" r="11" fill="#17324f"/><circle cx="122" cy="72" r="11" fill="#17324f"/><circle cx="82" cy="68" r="4" fill="#fff"/><circle cx="126" cy="68" r="4" fill="#fff"/><circle cx="56" cy="94" r="8" fill="#ffb59d" opacity=".85"/><circle cx="144" cy="94" r="8" fill="#ffb59d" opacity=".85"/><path d="M90 88 Q100 84 110 88 Q106 102 100 104 Q94 102 90 88 Z" fill="#ff9f1c" stroke="#e07f00" stroke-width="1.5"/></svg>
       </button>
-      <div id="promptBubble" aria-live="polite">🔧 <b>BUILD HOOT'S ROCKET!</b> Tap each glowing part to snap it on!</div>
+      <div id="promptBubble" aria-live="polite" aria-label="Build Hoot's rocket">🔧 🚀 👆</div>
     </div>
     <div class="hud-right">
       <div id="passportBar" aria-label="Visited planets and space crew">
@@ -313,7 +394,8 @@
         <button type="button" class="pbadge" data-pl="3" title="Volcano World — Hatch Space Dino">🌋<span class="pbadge-crew" hidden>🦖</span></button>
       </div>
       <div id="starPill">⭐ <span id="starCount">0</span></div>
-      <button id="doneBtn" type="button">🏆 Done</button>
+      <button id="playHomeBtn" type="button" aria-label="Home">🏠</button>
+      <button id="doneBtn" type="button" aria-label="Done">🏆</button>
     </div>
   </div>
 
@@ -327,14 +409,14 @@
   <div id="actionStage">
     <div id="starCountTray" hidden aria-label="Stars you counted"></div>
     <div id="podRow" hidden></div>
-    <button id="launchBtn" type="button" hidden><span>🚀 BLAST OFF!</span><span class="tap-finger" aria-hidden="true">👆</span></button>
-    <button id="nextPlanetBtn" type="button" hidden><span>🚀 Fly to 🪐 Saturn!</span><span class="tap-finger" aria-hidden="true">👆</span></button>
+    <button id="launchBtn" type="button" hidden aria-label="Blast off"><span>🚀 🔥</span><span class="tap-finger" aria-hidden="true">👆</span></button>
+    <button id="nextPlanetBtn" type="button" hidden aria-label="Fly to next planet"><span>🚀 🪐</span><span class="tap-finger" aria-hidden="true">👆</span></button>
   </div>
 
   <!-- Bottom Space Upgrade Lab & Command Console -->
   <div id="commandBar" role="group" aria-label="Rocket customizer and controls">
     <div class="paint-row">
-      <span class="paint-lbl">🎨 Paint:</span>
+      <span class="paint-lbl">🎨</span>
       <button type="button" class="paint-dot on" data-col="red" style="background:linear-gradient(180deg,#ff6b6b,#dc2626)" aria-label="Red rocket"></button>
       <button type="button" class="paint-dot" data-col="blue" style="background:linear-gradient(180deg,#60a5fa,#2563eb)" aria-label="Blue rocket"></button>
       <button type="button" class="paint-dot" data-col="yellow" style="background:linear-gradient(180deg,#fde047,#eab308)" aria-label="Yellow rocket"></button>
@@ -343,10 +425,10 @@
       <button type="button" id="goldPaintDot" class="paint-dot gold-unlock" data-col="gold" hidden aria-label="Golden Super Rocket">✨</button>
     </div>
     <div class="console-right">
-      <button type="button" id="trailBtn" class="ctrl-pill">🌈 Rainbow</button>
-      <button type="button" id="hatBtn" class="ctrl-pill">👑 Crown</button>
-      <button type="button" id="rangeBtn" class="ctrl-pill">⭐ 1–5</button>
-      <button type="button" id="boostBtn" class="ctrl-pill">🔥 Boost!</button>
+      <button type="button" id="trailBtn" class="ctrl-pill" aria-label="Rainbow rocket trail">🌈</button>
+      <button type="button" id="hatBtn" class="ctrl-pill" aria-label="Rocket crown hat">👑</button>
+      <button type="button" id="rangeBtn" class="ctrl-pill" aria-label="Star count range">⭐ 1–5</button>
+      <button type="button" id="boostBtn" class="ctrl-pill" aria-label="Rocket boost">🔥</button>
     </div>
   </div>
 
@@ -354,12 +436,19 @@
   <div id="winOverlay" hidden>
     <div class="win-card">
       <div class="win-trophy" id="winTrophy" aria-hidden="true">🚀🐰🐶👽🦖</div>
-      <h2 id="winHeading">Super Space Captain!</h2>
-      <p id="winSummary">You built Hoot's rocket, rescued Bunny on Cheese Moon, lit Saturn's rings for Puppy, fed Alien on Candy Star, and hatched Baby Space Dino!</p>
+      <h2 id="winHeading">ALL 4 WORLDS COMPLETE!</h2>
+      <div class="win-badges" id="winBadges"></div>
       <div class="win-btns">
-        <button id="againBtn" class="big-play" type="button">↻ Keep Flying</button>
+        <button id="againBtn" class="big-play" type="button">🔁 Play Again</button>
+        <button id="homeBtn" class="home-play" type="button">🏠 Home</button>
       </div>
     </div>
+  </div>
+  <div id="stagePick" role="group" aria-label="Grown-up stage">
+    <button type="button" data-stage="1" aria-label="Stage 1">1</button>
+    <button type="button" data-stage="2" aria-label="Stage 2">2</button>
+    <button type="button" data-stage="3" aria-label="Stage 3">3</button>
+    <button type="button" data-stage="4" aria-label="Stage 4">4</button>
   </div>
 </div>
 
@@ -370,7 +459,16 @@
   /* =========================================================================
      1. VOICE ENGINE (100% Real Studio Hoot Clips, Atomic Generation Guard)
      ========================================================================= */
+  window.HOOT_HAVE = Object.assign(window.HOOT_HAVE || {}, {
+    "hoot-r3d-build-rocket":1, "hoot-r3d-tap-stars":1, "hoot-r3d-how-many-counted":1,
+    "hoot-r3d-press-launch":1, "hoot-r3d-blastoff":1, "hoot-r3d-landed":1,
+    "hoot-r3d-moon-mission":1, "hoot-r3d-saturn-mission":1, "hoot-r3d-candy-mission":1,
+    "hoot-r3d-volcano-mission":1, "hoot-r3d-mission-done":1, "hoot-r3d-galaxy-win":1,
+    "hoot-win-star":1, "hoot-super":1, "hoot-try-again":1
+  });
   var voiceA = new Audio();
+  var hasFlown = false;
+  var replayOffset = 0;
   var voiceGen = 0, lastStepClips = null, idleHelpTimer = null, idleHelpReminded = false;
   var won = false;
 
@@ -645,22 +743,51 @@
     gold:   { clip: "hoot-super",        nose: [255, 218, 45], fin: [255, 145, 20], hullTint: [255, 232, 125], glow: "#fde047" }
   };
   var TRAILS = [
-    { key: "rainbow", label: "🌈 Rainbow" },
-    { key: "fire",    label: "🔥 Fire" },
-    { key: "stars",   label: "⭐ Galaxy" },
-    { key: "bubbles", label: "🫧 Bubbles" }
+    { key: "rainbow", label: "🌈" },
+    { key: "fire",    label: "🔥" },
+    { key: "stars",   label: "⭐" },
+    { key: "bubbles", label: "🫧" }
   ];
   var HATS = [
-    { key: "crown",   label: "👑 Crown" },
-    { key: "unicorn", label: "🦄 Unicorn" },
-    { key: "party",   label: "🎉 Party" },
-    { key: "none",    label: "🚀 Classic" }
+    { key: "crown",   label: "👑" },
+    { key: "unicorn", label: "🦄" },
+    { key: "party",   label: "🎉" },
+    { key: "none",    label: "🚀" }
   ];
   var trailIdx = 0, hatIdx = 0;
 
   var paintedRocketCache = {};
   var currentPaint = "red";
   var goldUnlocked = false;
+  function readStage(){
+    var q = "";
+    try{ q = new URLSearchParams(location.search).get("stage") || ""; }catch(e){}
+    var n = parseInt(q, 10);
+    if(n >= 1 && n <= 4) return n;
+    try{
+      if(/(^|[?&])kid=kidb(&|$)/.test(location.search)) return 1;
+      if(/(^|[?&])kid=kida(&|$)/.test(location.search)) return 2;
+    }catch(e2){}
+    return 1;
+  }
+  var stage = readStage();
+  var gameStarted = false;
+  try{ if(/(^|[?&])grownup=1(&|$)/.test(location.search)) document.body.classList.add("grownup"); }catch(e){}
+  function goHome(){
+    try{
+      if(window.parent && window.parent !== window){
+        parent.postMessage({ hootGameNav: "homeschooling-app-mockup" }, "*");
+        return;
+      }
+    }catch(e){}
+    location.href = "index.html";
+  }
+  function syncCommandBar(){
+    var bar = document.getElementById("commandBar");
+    if(!bar) return;
+    var hideBar = phase === "build" || !rocketBuilt || phase === "mission" || phase === "flight" || phase === "landing" || phase === "countdown" || phase === "liftoff" || phase === "landed" || phase === "match" || phase === "ready";
+    bar.classList.toggle("hidden-build", hideBar);
+  }
 
   function getPaintedRocket(colKey){
     var baseImg = ART.rocket;
@@ -813,7 +940,7 @@
 
   function syncRocketPhasePose(){
     if(phase === "build" || phase === "collect" || phase === "ready"){
-      rocket.x = 0.5; rocket.y = isPortrait() ? 0.47 : 0.50;
+      rocket.x = 0.5; rocket.y = isPortrait() ? (W <= 500 ? 0.62 : 0.47) : 0.50;
     } else if(phase === "match"){
       rocket.x = 0.5; rocket.y = isPortrait() ? 0.39 : 0.44;
     } else if(phase === "flight"){
@@ -861,15 +988,15 @@
       var px = W - pw - 14, py = phase === "match" ? H * 0.27 : H * 0.35;
       return { x: px, y: py, w: pw, h: ph, cx: px + pw / 2, topY: py + 10 };
     }
-    var w = Math.max(46, Math.min(60, W * 0.052));
-    var h = Math.max(145, Math.min(198, H * 0.25));
-    var x = Math.min(W - w - 24, W * 0.72);
-    var y = phase === "match" ? H * 0.27 : H * 0.32;
+    var w = Math.max(46, Math.min(58, W * 0.05));
+    var h = Math.max(140, Math.min(190, H * 0.24));
+    var x = W - w - 24;
+    var y = phase === "match" ? H * 0.25 : H * 0.30;
     return { x: x, y: y, w: w, h: h, cx: x + w / 2, topY: y + 10 };
   }
   function getRocketMetrics(){
     var mult = phase === "mission" ? 0.66 : (phase === "match" && isPortrait() ? 0.86 : 1.0);
-    var rh = (isPortrait() ? Math.min(H * 0.29, W * 0.48, 220) : Math.min(H * 0.38, W * 0.35, 302)) * mult;
+    var rh = (isPortrait() ? Math.min(H * (W <= 500 ? 0.34 : 0.29), W * 0.56, W <= 500 ? 250 : 220) : Math.min(H * 0.38, W * 0.35, 302)) * mult;
     var rw = rh * (363 / 560);
     return { x: rocket.x * W, y: rocket.y * H, w: rw, h: rh };
   }
@@ -945,16 +1072,16 @@
   }
 
   var STAR_POS_LANDSCAPE = [
-    [0.16, 0.37], [0.87, 0.37],
-    [0.22, 0.58], [0.87, 0.58],
-    [0.33, 0.28], [0.64, 0.24],
-    [0.11, 0.50], [0.35, 0.65]
+    [0.24, 0.42], [0.74, 0.40],
+    [0.24, 0.62], [0.74, 0.60],
+    [0.36, 0.32], [0.64, 0.32],
+    [0.36, 0.60], [0.64, 0.60]
   ];
   var STAR_POS_PORTRAIT = [
-    [0.17, 0.31], [0.83, 0.26],
-    [0.17, 0.50], [0.17, 0.68],
-    [0.39, 0.25], [0.61, 0.25],
-    [0.42, 0.68], [0.68, 0.68]
+    [0.18, 0.28], [0.80, 0.24],
+    [0.18, 0.46], [0.18, 0.64],
+    [0.38, 0.24], [0.62, 0.24],
+    [0.34, 0.64], [0.66, 0.64]
   ];
   function getStarLayout(){ return isPortrait() ? STAR_POS_PORTRAIT : STAR_POS_LANDSCAPE; }
 
@@ -966,6 +1093,7 @@
     phase = "build";
     phaseT = 0;
     buildSnapped = 0;
+    collectedCount = 0; targetCount = 0;
     stars = []; flyingStars = []; hoops = []; meteors = []; flightCandies = []; rainbowTrailPts = [];
     starCountTray.hidden = true; podRow.hidden = true; podRow.innerHTML = "";
     launchBtn.hidden = true; nextPlanetBtn.hidden = true; flightBanner.hidden = true;
@@ -976,12 +1104,20 @@
     rocket.tilt = 0; rocket.flame = 0; rocket.rumble = 0; rocket.bounce = 0;
 
     buildParts = [
-      { id: "fins",  label: "Booster Fins", sy: 0.60, sh: 0.40, lx: 0.21, ly: 0.58, px: 0.20, py: 0.65, snapped: false, flyT: 0 },
-      { id: "cabin", label: "Hoot Cabin",   sy: 0.26, sh: 0.38, lx: 0.79, ly: 0.52, px: 0.80, py: 0.65, snapped: false, flyT: 0 },
-      { id: "nose",  label: "Nose Cone",    sy: 0.00, sh: 0.32, lx: 0.24, ly: 0.34, px: 0.50, py: 0.25, snapped: false, flyT: 0 }
+      { id: "fins",  label: "Booster Fins", sy: 0.60, sh: 0.40, lx: 0.24, ly: 0.62, px: 0.22, py: (W <= 500 ? 0.74 : 0.62), snapped: false, flyT: 0 },
+      { id: "cabin", label: "Hoot Cabin",   sy: 0.26, sh: 0.38, lx: 0.76, ly: 0.54, px: 0.78, py: (W <= 500 ? 0.72 : 0.58), snapped: false, flyT: 0 },
+      { id: "nose",  label: "Nose Cone",    sy: 0.00, sh: 0.32, lx: 0.50, ly: (H < 500 ? 0.38 : 0.24), px: 0.50, py: (W <= 500 ? 0.32 : 0.26), snapped: false, flyT: 0 }
     ];
-    bubble.innerHTML = "🔧 <b>BUILD HOOT'S ROCKET!</b> Tap each glowing rocket piece to snap it on!";
-    setStepVoice("hoot-r3d-build-rocket", ["hoot-ready-go", "hoot-tap-big-btn"], speakNow !== false);
+    bubble.innerHTML = nextBuildPrompt();
+    setStepVoice("hoot-r3d-build-rocket", ["hoot-ready-go", "hoot-tap-big-btn"], speakNow !== false && gameStarted);
+    syncCommandBar();
+  }
+
+  function nextBuildPrompt(){
+    var doneCnt = buildParts.filter(function(p){ return p.snapped; }).length;
+    var dots = "";
+    for(var i = 0; i < 3; i++) dots += i < doneCnt ? "⭐" : "☆";
+    return "🔧 " + dots + " ➔ 🚀";
   }
 
   function snapBuildPart(bp){
@@ -996,11 +1132,12 @@
     spawnSparkles(bx, by, 18, ["#38bdf8", "#fde047", "#ffffff"], 210);
     spawnSparkles(rm.x, rm.y, 26, ["#fde047", "#4ade80", "#38bdf8", "#ffffff"], 260);
     spawnShockwave(rm.x, rm.y, "#38bdf8", 160);
-    spawnFloatText(rm.x, rm.y - rm.h * 0.45, "🔧 " + bp.label + "!", "#4ade80");
+    spawnFloatText(rm.x, rm.y - rm.h * 0.45, "✨ " + buildSnapped + "!", "#4ade80");
+    if(buildSnapped < 3) bubble.innerHTML = nextBuildPrompt();
     if(buildSnapped >= 3){
       rocketBuilt = true;
       var myGen = roundGen;
-      bubble.innerHTML = "🚀 <b>ROCKET BUILT!</b> Now let's fuel it up with smiling Golden Stars!";
+      bubble.innerHTML = "🚀 ✨";
       spawnSparkles(rm.x, rm.y, 40, ["#fde047", "#f472b6", "#38bdf8", "#4ade80", "#ffffff"], 310);
       setTimeout(function(){
         if(myGen === roundGen && phase === "build" && !won) startRound(true);
@@ -1027,7 +1164,10 @@
     rocket.targetX = 0.5; rocket.tilt = 0; rocket.flame = 0; rocket.rumble = 0; rocket.bounce = 0.65;
     ufo.x = -90; ufo.dir = 1; ufo.y = 0.22; ufo.spinT = 0; ufo.beamT = 0; ufo.active = true;
 
-    targetCount = 2 + Math.floor(Math.random() * Math.max(1, maxCount - 1));
+    var minStars = stage === 1 ? 2 : 2;
+    var maxStars = stage === 1 ? 3 : (stage === 2 ? 4 : (stage === 3 ? 5 : Math.max(5, maxCount)));
+    targetCount = minStars + Math.floor(Math.random() * Math.max(1, maxStars - minStars + 1));
+    if(targetCount > maxStars) targetCount = maxStars;
     collectedCount = 0;
     var layout = getStarLayout();
     for(var i = 0; i < targetCount; i++){
@@ -1036,12 +1176,9 @@
     }
 
     var dest = PLANETS[planetIdx % PLANETS.length];
-    if(currentSite.key === "launchpad"){
-      bubble.innerHTML = "⭐ <b>FUEL HOOT'S ROCKET!</b> Tap or drag the smiling <b>Golden Stars</b> to fly to <b>" + dest.emo + " " + dest.name + "</b>!";
-    } else {
-      bubble.innerHTML = "⭐ <b>REFUEL ON " + currentSite.emo + " " + currentSite.name.toUpperCase() + "!</b> Collect the <b>Golden Stars</b> to fly to <b>" + dest.emo + " " + dest.name + "</b>!";
-    }
-    setStepVoice("hoot-r3d-tap-stars", ["hoot-tap-big-btn"], speakNow !== false);
+    bubble.innerHTML = "⭐ ➔ 🚀 " + dest.emo;
+    setStepVoice("hoot-r3d-tap-stars", ["hoot-tap-big-btn"], speakNow !== false && gameStarted);
+    syncCommandBar();
   }
 
   function collectStar(st, fromX, fromY){
@@ -1066,7 +1203,7 @@
       x1: tube.cx, y1: tube.topY + 12, t: 0, num: collectedCount
     });
 
-    bubble.innerHTML = "⭐ <b>" + collectedCount + "!</b> " + (collectedCount < targetCount ? "Tap or drag the next smiling <b>Golden Star</b>!" : "All stars loaded!");
+    bubble.innerHTML = "⭐ " + collectedCount + " / " + targetCount + " ➔ 🚀";
     if(collectedCount >= targetCount){
       var myGen = roundGen;
       setTimeout(function(){ if(myGen === roundGen && phase === "collect" && !won) enterNumberMatchPhase(); }, 820);
@@ -1075,26 +1212,30 @@
 
   function enterNumberMatchPhase(){
     phase = "match";
+    syncCommandBar();
     syncRocketPhasePose();
 
     /* Build interactive Visible Star Count Tray right above the Number Pods so kids can see & recount! */
     starCountTray.innerHTML = "";
     for(var s = 1; s <= targetCount; s++){
-      (function(idx){
-        var sb = document.createElement("button");
-        sb.type = "button"; sb.className = "tray-star";
-        sb.setAttribute("aria-label", "Star " + idx);
-        sb.innerHTML = '<img src="assets/rocket3d/sprite_star.png' + VER + '" alt="Star">';
-        sb.addEventListener("pointerdown", function(e){
-          e.preventDefault(); e.stopPropagation();
-          sb.classList.remove("pop"); void sb.offsetWidth; sb.classList.add("pop");
-          setTimeout(function(){ sb.classList.remove("pop"); }, 260);
-          sfxStarCollect(idx - 1);
-          playVoice(["name-number-" + idx]);
-        });
-        starCountTray.appendChild(sb);
-      })(s);
+      var sb = document.createElement("span");
+      sb.className = "tray-star";
+      sb.setAttribute("aria-hidden", "true");
+      sb.innerHTML = '<img src="assets/rocket3d/sprite_star.png' + VER + '" alt="">';
+      starCountTray.appendChild(sb);
     }
+    starCountTray.onpointerdown = function(e){
+      e.preventDefault(); e.stopPropagation();
+      var spans = starCountTray.querySelectorAll(".tray-star");
+      spans.forEach(function(sp, idx){
+        setTimeout(function(){
+          sp.classList.add("pop");
+          sfxStarCollect(idx);
+          setTimeout(function(){ sp.classList.remove("pop"); }, 220);
+        }, idx * 140);
+      });
+      playVoice(["name-number-" + targetCount]);
+    };
     starCountTray.hidden = false;
 
     podRow.innerHTML = "";
@@ -1137,17 +1278,18 @@
       podRow.appendChild(btn);
     });
     podRow.hidden = false;
-    bubble.innerHTML = "🔢 <b>HOW MANY STARS DID YOU COUNT?</b> Tap number <b>" + targetCount + "</b> to power up!";
+    bubble.innerHTML = "🔢 ⭐ ➔ 👆";
     setStepVoice("hoot-r3d-how-many-counted", ["ask-how-many-altogether", "name-number-" + targetCount], true);
   }
 
   function enterReadyLaunchPhase(){
     phase = "ready";
+    syncCommandBar();
     syncRocketPhasePose();
     launchBtn.hidden = false;
     rocket.flame = 0.6;
     rocket.rumble = 0.25;
-    bubble.innerHTML = "🚀 <b>ENGINES FULL!</b> Slam the big red <b>BLAST OFF</b> button!";
+    bubble.innerHTML = "🚀 🔥 👆";
     setStepVoice("hoot-r3d-press-launch", ["hoot-ready-go", "hoot-tap-big-btn"], true);
   }
 
@@ -1155,6 +1297,7 @@
     if(phase !== "ready") return;
     var myGen = roundGen;
     phase = "countdown";
+    syncCommandBar();
     phaseT = 0; clearIdleHelp();
     launchBtn.hidden = true;
     rocket.flame = 1.2; rocket.rumble = 1.0;
@@ -1184,18 +1327,22 @@
 
   function startLiftoff(){
     phase = "liftoff";
+    hasFlown = true;
     phaseT = 0; screenShake = 1.0;
     sfxRocketRoar(5.8);
     playVoice(resolveCmd("hoot-r3d-blastoff", ["hoot-super"]));
     var dest = PLANETS[planetIdx % PLANETS.length];
-    bubble.innerHTML = "🚀 <b>BLAST OFF!</b> Zooming to <b>" + dest.emo + " " + dest.name + "</b>!";
+    bubble.innerHTML = "🚀 ➔ " + dest.emo;
   }
 
   /* =========================================================================
      7. 4 DISTINCT SPACE FLIGHT CHALLENGES (1 PER DESTINATION PLANET!)
      ========================================================================= */
+  var flightStartMs = 0;
   function startSpaceFlight(){
     phase = "flight";
+    flightStartMs = performance.now();
+    syncCommandBar();
     phaseT = 0; hyperWarpT = 0; flightCombo = 0; rainbowTrailPts = [];
     transitionBg("space");
     flightBanner.hidden = false;
@@ -1213,8 +1360,8 @@
           y: -120 - i * 250, col: cols[i % cols.length], hit: false, idx: i
         });
       }
-      flightBanner.textContent = "🌈 Slide Hoot's rocket through the glowing Rainbow Hoops!";
-      bubble.innerHTML = "🌈 <b>RAINBOW HOOP FLIGHT!</b> Slide through the glowing rings to <b>🌕 Cheese Moon</b>!";
+      flightBanner.textContent = "🌈 🚀 ➔ 🌕";
+      bubble.innerHTML = "🌈 🚀 ➔ 🌕";
     } else if(mode === "meteors"){
       for(var m = 0; m < 8; m++){
         meteors.push({
@@ -1223,8 +1370,8 @@
           col: m % 3 === 0 ? "#c084fc" : m % 3 === 1 ? "#38bdf8" : "#f472b6"
         });
       }
-      flightBanner.textContent = "💎 Tap or smash the glowing Crystal Meteors into star showers!";
-      bubble.innerHTML = "💎 <b>CRYSTAL METEOR SMASH!</b> Tap glowing crystals on the way to <b>🪐 Rainbow Saturn</b>!";
+      flightBanner.textContent = "💎 👆 ➔ 🪐";
+      bubble.innerHTML = "💎 🚀 ➔ 🪐";
     } else if(mode === "candies"){
       var candyTypes = ["lollipop", "donut", "gummy", "cupcake"];
       for(var c = 0; c < 8; c++){
@@ -1233,8 +1380,8 @@
           type: candyTypes[c % candyTypes.length], col: cols[c % cols.length], hit: false, rot: c
         });
       }
-      flightBanner.textContent = "🍭 Catch falling Candy Comets & tap the Disco UFO!";
-      bubble.innerHTML = "🍭 <b>CANDY COMET CATCH!</b> Catch sweet space treats on the way to <b>🍬 Candy Star</b>!";
+      flightBanner.textContent = "🍭 🚀 ➔ 🍬";
+      bubble.innerHTML = "🍭 🚀 ➔ 🍬";
     } else {
       /* Hyper-Warp Turbo Tunnel to Rainbow Volcano World! */
       for(var w = 0; w < 6; w++){
@@ -1249,8 +1396,8 @@
           r: 34, rot: wm, hit: false, col: "#fb923c"
         });
       }
-      flightBanner.textContent = "⚡ HYPER-WARP TURBO! Blast through rings & crystal comets!";
-      bubble.innerHTML = "🌋 <b>HYPER-WARP TUNNEL!</b> Zoom at full turbo speed to <b>🌋 Volcano World</b>!";
+      flightBanner.textContent = "⚡ 🚀 ➔ 🌋";
+      bubble.innerHTML = "⚡ 🚀 ➔ 🌋";
     }
 
     ufo.x = -80; ufo.dir = 1; ufo.y = 0.28; ufo.spinT = 0; ufo.beamT = 0; ufo.active = true;
@@ -1258,6 +1405,7 @@
 
   function startPlanetLanding(){
     phase = "landing";
+    syncCommandBar();
     phaseT = 0; hyperWarpT = 0; rainbowTrailPts = [];
     flightBanner.hidden = true;
     var pl = PLANETS[planetIdx % PLANETS.length];
@@ -1265,7 +1413,7 @@
     rocket.x = 0.5; rocket.targetX = 0.5; rocket.y = -0.15; rocket.tilt = 0;
     rocket.flame = 0.95; rocket.rumble = 0.3;
     sfxRocketRoar(1.2);
-    bubble.innerHTML = pl.emo + " <b>LANDING ON " + pl.name.toUpperCase() + "!</b>";
+    bubble.innerHTML = "🚀 ➔ " + pl.emo;
   }
 
   /* =========================================================================
@@ -1275,6 +1423,7 @@
     var pl = PLANETS[planetIdx % PLANETS.length];
     currentSite = pl;
     phase = "mission";
+    syncCommandBar();
     phaseT = 0;
     smoke = [];
     rocket.flame = 0; rocket.rumble = 0; rocket.bounce = 1.1;
@@ -1291,11 +1440,12 @@
       moonMission.bunnyY = isPortrait() ? 0.34 : 0.29;
       moonMission.bunnyFlipT = 0;
       moonMission.bubbles = [
-        { lx: 0.36, ly: 0.47, px: 0.38, py: 0.56, r: 46, hue: 195, popped: false, ph: 0.0 },
-        { lx: 0.66, ly: 0.52, px: 0.64, py: 0.52, r: 50, hue: 315, popped: false, ph: 2.0 },
-        { lx: 0.80, ly: 0.36, px: 0.80, py: 0.66, r: 46, hue: 52,  popped: false, ph: 4.1 }
+        { lx: 0.36, ly: 0.47, px: 0.38, py: 0.56, r: stage === 1 ? 58 : 46, hue: 195, popped: false, ph: 0.0 },
+        { lx: 0.66, ly: 0.52, px: 0.64, py: 0.52, r: stage === 1 ? 62 : 50, hue: 315, popped: false, ph: 2.0 },
+        { lx: 0.80, ly: 0.36, px: 0.80, py: 0.66, r: stage === 1 ? 58 : 46, hue: 52,  popped: false, ph: 4.1 }
       ];
-      bubble.innerHTML = "🌕 <b>CHEESE MOON MISSION!</b> Pop all <b>3 giant Moon Bubbles</b> to rescue <b>🐰 Bunny</b>!";
+      if(stage === 1) moonMission.bubbles = moonMission.bubbles.slice(0, 2);
+      bubble.innerHTML = "🌕 🫧 👆 ➔ 🐰";
       setStepVoice("hoot-r3d-moon-mission", ["hoot-r3d-landed", "word-bunny"], true);
 
     } else if(pl.key === "saturn"){
@@ -1303,13 +1453,16 @@
       saturnMission.lit = 0;
       saturnMission.beams = [];
       saturnMission.puppyFlipT = 0;
+      saturnMission.nextIdx = 0;
       saturnMission.crystals = [
         { lx: 0.34, ly: 0.64, px: 0.24, py: 0.66, col: "#ef4444", glow: "#fca5a5", lit: false, pulseT: 0, idx: 0 },
         { lx: 0.48, ly: 0.68, px: 0.44, py: 0.70, col: "#facc15", glow: "#fef08a", lit: false, pulseT: 0, idx: 1 },
         { lx: 0.62, ly: 0.68, px: 0.64, py: 0.70, col: "#38bdf8", glow: "#bae6fd", lit: false, pulseT: 0, idx: 2 },
         { lx: 0.76, ly: 0.64, px: 0.84, py: 0.66, col: "#c084fc", glow: "#f0abfc", lit: false, pulseT: 0, idx: 3 }
       ];
-      bubble.innerHTML = "🪐 <b>SATURN RING MISSION!</b> Tap all <b>4 glowing Musical Crystals</b> to light up Saturn's rings for <b>🐶 Puppy</b>!";
+      if(stage === 1) saturnMission.crystals = saturnMission.crystals.slice(0, 2);
+      else if(stage === 2) saturnMission.crystals = saturnMission.crystals.slice(0, 3);
+      bubble.innerHTML = "🪐 💎 👆 ➔ 🐶";
       setStepVoice("hoot-r3d-saturn-mission", ["hoot-r3d-landed", "word-dog"], true);
 
     } else if(pl.key === "candy"){
@@ -1319,27 +1472,33 @@
       candyMission.alienBounceT = 0;
       candyMission.alienFlipT = 0;
       candyMission.machinePulseT = 0;
+      candyMission.held = null;
       candyMission.treats = [
         { type: "lollipop", col: "#f472b6", lx: 0.33, ly: 0.45, px: 0.30, py: 0.42, fed: false, ph: 0.0 },
         { type: "donut",    col: "#38bdf8", lx: 0.50, ly: 0.38, px: 0.56, py: 0.37, fed: false, ph: 1.5 },
         { type: "gummy",    col: "#4ade80", lx: 0.42, ly: 0.63, px: 0.32, py: 0.62, fed: false, ph: 3.1 },
         { type: "cupcake",  col: "#fbbf24", lx: 0.59, ly: 0.58, px: 0.58, py: 0.58, fed: false, ph: 4.7 }
       ];
-      bubble.innerHTML = "🍬 <b>CANDY STAR MISSION!</b> Tap the <b>4 bouncing Candy Treats</b> to feed hungry <b>👽 Alien</b>!";
+      if(stage === 1) candyMission.treats = candyMission.treats.slice(0, 2);
+      else if(stage === 2) candyMission.treats = candyMission.treats.slice(0, 3);
+      bubble.innerHTML = "🍬 🍭 👆 ➔ 👽";
       setStepVoice("hoot-r3d-candy-mission", ["hoot-r3d-landed", "word-star"], true);
 
     } else {
       /* MISSION 4: RAINBOW VOLCANO WORLD — CRACK THE GIANT COSMIC EGG & POP LAVA BUBBLES! */
       volcanoMission.eggTaps = 0;
+      volcanoMission.eggNeed = stage === 1 ? 2 : (stage === 2 ? 3 : 4);
       volcanoMission.eggShakeT = 0;
       volcanoMission.hatched = false;
       volcanoMission.dinoFlipT = 0;
+      volcanoMission.lavaNeed = stage >= 3;
+      volcanoMission.lavaPopped = 0;
       volcanoMission.lavaBubbles = [
-        { lx: 0.32, ly: 0.40, px: 0.25, py: 0.42, r: 28, col: "#fb923c", ph: 0.3, popped: false },
-        { lx: 0.72, ly: 0.36, px: 0.78, py: 0.40, r: 30, col: "#f472b6", ph: 2.1, popped: false },
-        { lx: 0.78, ly: 0.56, px: 0.80, py: 0.60, r: 26, col: "#38bdf8", ph: 4.0, popped: false }
+        { lx: 0.32, ly: 0.40, px: 0.25, py: 0.42, r: stage === 1 ? 40 : 28, col: "#fb923c", ph: 0.3, popped: false },
+        { lx: 0.72, ly: 0.36, px: 0.78, py: 0.40, r: stage === 1 ? 42 : 30, col: "#f472b6", ph: 2.1, popped: false },
+        { lx: 0.78, ly: 0.56, px: 0.80, py: 0.60, r: stage === 1 ? 38 : 26, col: "#38bdf8", ph: 4.0, popped: false }
       ];
-      bubble.innerHTML = "🌋 <b>VOLCANO EGG MISSION!</b> Tap the wiggling <b>🥚 Giant Space Egg</b> 4 times to hatch a surprise!";
+      bubble.innerHTML = "🌋 🥚 👆 ➔ 🦖";
       setStepVoice("hoot-r3d-volcano-mission", ["hoot-r3d-landed", "hoot-tap-big-btn"], true);
     }
   }
@@ -1373,8 +1532,43 @@
     }, 1150);
   }
 
+  function showRocketWin(fromFinale){
+    roundGen++; won = true; clearIdleHelp(); countdownBanner.classList.remove("show");
+    nextPlanetBtn.hidden = true; launchBtn.hidden = true;
+    document.body.classList.add("modal-open");
+    var crewArr = getActiveCrewList();
+    var wTrophy = document.getElementById("winTrophy");
+    var wHead = document.getElementById("winHeading");
+    var wBadges = document.getElementById("winBadges");
+    var crewPics = crewArr.map(function(c){ return c.emo; }).join("");
+    var planetPics = PLANETS.filter(function(p){ return !!earnedPlanets[p.badge]; }).map(function(p){ return p.emo; }).join("");
+    var badges = [];
+    if(planetPics) badges.push('<span class="win-badge">' + planetPics + "</span>");
+    if(totalStarsEarned > 0) badges.push('<span class="win-badge">⭐ ' + totalStarsEarned + "</span>");
+    if(crewArr.length >= 4){
+      wTrophy.textContent = "🚀✨" + crewPics;
+      wHead.textContent = "ALL 4 WORLDS COMPLETE!";
+    } else if(crewArr.length > 0){
+      wTrophy.textContent = "🚀" + crewPics;
+      wHead.textContent = "Space Captain!";
+    } else if(hasFlown){
+      wTrophy.textContent = "🚀⭐";
+      wHead.textContent = "Space Flight!";
+    } else if(rocketBuilt){
+      wTrophy.textContent = "🚀🔧";
+      wHead.textContent = "Rocket Ready!";
+    } else {
+      wTrophy.textContent = "🚀✨";
+      wHead.textContent = "Happy Launch!";
+    }
+    wBadges.innerHTML = badges.join("");
+    winOverlay.hidden = false;
+    playVoice(fromFinale ? ["hoot-r3d-galaxy-win"] : ["hoot-win-star"]);
+  }
+
   function enterLandedParty(justUnlockedGold){
     phase = "landed";
+    syncCommandBar();
     phaseT = 0;
     syncRocketPhasePose();
     rocket.flame = 0; rocket.rumble = 0; rocket.bounce = 1.3;
@@ -1384,14 +1578,17 @@
     currentSite = pl;
     var nextPl = PLANETS[(planetIdx + 1) % PLANETS.length];
     var lblSpan = nextPlanetBtn.querySelector("span");
-    if(lblSpan) lblSpan.textContent = "🚀 Fly to " + nextPl.emo + " " + nextPl.shortName + "!";
+    if(lblSpan) lblSpan.textContent = "🚀 ➔ " + nextPl.emo;
     nextPlanetBtn.hidden = false;
 
     if(justUnlockedGold){
-      bubble.innerHTML = "🏆 <b>ALL 4 WORLDS COMPLETE!</b> You unlocked the ✨ <b>GOLDEN SUPER ROCKET</b>! Tap your crew, crack the <b>🎁 Chest</b>, or keep flying!";
-      setStepVoice("hoot-r3d-galaxy-win", ["hoot-win-star"], true);
+      bubble.innerHTML = "🏆 🚀 ✨";
+      nextPlanetBtn.hidden = true;
+      setTimeout(function(){
+        if(!won) showRocketWin(true);
+      }, 950);
     } else {
-      bubble.innerHTML = pl.emo + " <b>MISSION COMPLETE!</b> " + pl.crewEmo + " <b>" + pl.crewName + "</b> joined your crew! Crack the <b>🎁 Chest</b> or tap <b>" + nextPl.emo + " " + nextPl.shortName + "</b>!";
+      bubble.innerHTML = pl.emo + " " + pl.crewEmo + " 🎉 ➔ " + nextPl.emo;
       setStepVoice("hoot-r3d-mission-done", ["hoot-win-star"], true);
     }
   }
@@ -1471,23 +1668,32 @@
   });
 
   document.getElementById("doneBtn").addEventListener("click", function(){
-    roundGen++; won = true; clearIdleHelp(); countdownBanner.classList.remove("show");
-    var crewArr = getActiveCrewList();
-    var wSum = document.getElementById("winSummary");
-    if(crewArr.length >= 4){
-      wSum.textContent = "You built Hoot's rocket, completed all 4 planet missions, recruited all 4 Space Friends, and unlocked the Golden Super Rocket!";
-    } else if(crewArr.length > 0){
-      wSum.textContent = "Awesome space flying! You recruited " + crewArr.length + " Space " + (crewArr.length === 1 ? "Friend" : "Friends") + " and earned " + totalStarsEarned + " golden stars!";
-    } else {
-      wSum.textContent = "Great launch, Space Captain! Keep flying to rescue all 4 Space Friends across the galaxy!";
-    }
-    winOverlay.hidden = false;
-    playVoice(["hoot-win-star"]);
+    showRocketWin(false);
   });
   document.getElementById("againBtn").addEventListener("click", function(){
     won = false; winOverlay.hidden = true;
-    if(!rocketBuilt) startBuildStage(true);
-    else startRound(true);
+    document.body.classList.remove("modal-open");
+    rocketBuilt = false; hasFlown = false; goldUnlocked = false; currentPaint = "red";
+    rescuedCrew = {}; earnedPlanets = {};
+    replayOffset = (replayOffset + 1) % PLANETS.length;
+    planetIdx = replayOffset;
+    currentSite = HOME_SITE;
+    totalStarsEarned = 0; starCountEl.textContent = "0";
+    goldPaintDot.hidden = true;
+    startBuildStage(true);
+  });
+  document.getElementById("homeBtn").addEventListener("click", goHome);
+  document.getElementById("playHomeBtn").addEventListener("click", goHome);
+  document.querySelectorAll("#stagePick button").forEach(function(b){
+    b.classList.toggle("on", Number(b.getAttribute("data-stage")) === stage);
+    b.addEventListener("click", function(){
+      stage = Number(b.getAttribute("data-stage")) || 1;
+      document.querySelectorAll("#stagePick button").forEach(function(x){
+        x.classList.toggle("on", Number(x.getAttribute("data-stage")) === stage);
+      });
+      rocketBuilt = false;
+      startBuildStage(true);
+    });
   });
 
   function shatterMeteor(m){
@@ -1578,12 +1784,20 @@
         var cr = saturnMission.crystals[ci];
         var crx = (isPortrait() ? cr.px : cr.lx) * W;
         var cry = (isPortrait() ? cr.py : cr.ly) * H;
-        if(Math.hypot(cx - crx, cy - cry) < 62){
+        if(Math.hypot(cx - crx, cy - cry) < (stage === 1 ? 78 : 62)){
           cr.pulseT = 1.0;
           sfxCrystalChord(cr.idx);
           spawnSparkles(crx, cry - 24, 24, [cr.col, cr.glow, "#ffffff"], 250);
           spawnShockwave(crx, cry - 10, cr.col, 130);
+          if(stage >= 3 && !cr.lit && cr.idx !== saturnMission.nextIdx){
+            playVoice(["hoot-try-again"]);
+            spawnFloatText(crx, cry - 64, "Try the glowing one!", "#fde047");
+            var want = saturnMission.crystals[saturnMission.nextIdx];
+            if(want) want.pulseT = 1.4;
+            return true;
+          }
           if(!cr.lit){
+            saturnMission.nextIdx = (saturnMission.nextIdx || 0) + 1;
             cr.lit = true;
             saturnMission.lit++;
             totalStarsEarned++; starCountEl.textContent = String(totalStarsEarned);
@@ -1607,7 +1821,13 @@
         if(tr.fed) continue;
         var tx = (isPortrait() ? tr.px : tr.lx) * W;
         var ty = (isPortrait() ? tr.py : tr.ly) * H + Math.sin(tAcc * 3.8 + tr.ph) * 12;
-        if(Math.hypot(cx - tx, cy - ty) < 58){
+        if(Math.hypot(cx - tx, cy - ty) < (stage === 1 ? 74 : 58)){
+          if(stage >= 3){
+            candyMission.held = tr;
+            spawnFloatText(tx, ty - 24, "Now tap Alien!", tr.col);
+            playVoice(["word-star"]);
+            return true;
+          }
           tr.fed = true;
           candyMission.fed++;
           candyMission.machinePulseT = 0.8;
@@ -1624,6 +1844,24 @@
         }
       }
       if(Math.hypot(cx - ax, cy - ay) < 88){
+        if(stage >= 3 && candyMission.held && !candyMission.held.fed){
+          var held = candyMission.held;
+          held.fed = true;
+          candyMission.held = null;
+          candyMission.fed++;
+          candyMission.machinePulseT = 0.8;
+          totalStarsEarned++; starCountEl.textContent = String(totalStarsEarned);
+          sfxStarCollect(candyMission.fed);
+          playVoice(["name-number-" + candyMission.fed]);
+          candyMission.flyingTreats.push({
+            x0: ax, y0: ay, cx: ax, cy: ay - 40,
+            x1: ax, y1: ay - 14, t: 0, type: held.type, col: held.col, num: candyMission.fed,
+            isLast: candyMission.fed >= candyMission.treats.length
+          });
+          candyMission.alienBounceT = 1.0;
+          spawnFloatText(ax, ay - 64, "👽 Yum!", "#7dd3fc");
+          return true;
+        }
         candyMission.alienBounceT = 1.0; sfxBoing(); playVoice(["word-star"]);
         spawnFloatText(ax, ay - 64, "👽 Yum!", "#7dd3fc");
         return true;
@@ -1635,13 +1873,17 @@
         volcanoMission.eggTaps++;
         volcanoMission.eggShakeT = 1.0;
         totalStarsEarned++; starCountEl.textContent = String(totalStarsEarned);
-        var fin = volcanoMission.eggTaps >= 4;
+        var fin = volcanoMission.eggTaps >= (volcanoMission.eggNeed || 4);
         sfxEggCrack(fin);
         playVoice(["name-number-" + volcanoMission.eggTaps]);
         spawnSparkles(ex, ey - 20, fin ? 52 : 24, ["#fde047", "#4ade80", "#f472b6", "#38bdf8", "#ffffff"], fin ? 340 : 230);
         spawnShockwave(ex, ey, fin ? "#4ade80" : "#fde047", fin ? 230 : 120);
         if(!fin){
           spawnFloatText(ex, ey - 85, "🥚 CRACK " + volcanoMission.eggTaps + "!", "#fde047");
+        } else if(volcanoMission.lavaNeed){
+          volcanoMission.hatched = true;
+          volcanoMission.dinoFlipT = 1.3;
+          bubble.innerHTML = "🌋 🦖 🫧 👆";
         } else {
           volcanoMission.hatched = true;
           volcanoMission.dinoFlipT = 1.3;
@@ -1656,11 +1898,16 @@
         var ly = (isPortrait() ? lb.py : lb.ly) * H + Math.sin(tAcc * 3.5 + lb.ph) * 14;
         if(Math.hypot(cx - lx, cy - ly) < lb.r + 32){
           lb.popped = true;
+          volcanoMission.lavaPopped = (volcanoMission.lavaPopped || 0) + 1;
           totalStarsEarned++; starCountEl.textContent = String(totalStarsEarned);
           sfxBubblePop(li + 1);
           spawnSparkles(lx, ly, 20, [lb.col, "#fde047", "#ffffff"], 230);
           spawnFloatText(lx, ly - 18, "🫧 +1 ⭐!", lb.col);
-          setTimeout(function(bRef){ bRef.popped = false; }, 3200, lb);
+          if(volcanoMission.lavaNeed && volcanoMission.hatched && volcanoMission.lavaPopped >= volcanoMission.lavaBubbles.length){
+            completePlanetMission();
+          } else if(!volcanoMission.lavaNeed){
+            setTimeout(function(bRef){ bRef.popped = false; }, 3200, lb);
+          }
           return true;
         }
       }
@@ -1675,7 +1922,7 @@
         var bp = buildParts[bpi];
         if(bp.snapped) continue;
         var px = (isPortrait() ? bp.px : bp.lx) * W, py = (isPortrait() ? bp.py : bp.ly) * H;
-        if(Math.hypot(cx - px, cy - py) < 76){
+        if(Math.hypot(cx - px, cy - py) < (stage === 1 ? 92 : 80)){
           snapBuildPart(bp); return;
         }
       }
@@ -2178,13 +2425,27 @@
     ctx.setLineDash([]);
     ctx.restore();
 
+    /* Ghost rocket slices show translucent blueprint silhouette where each loose part snaps. */
+    if(rImg){
+      var iwG = rImg.naturalWidth || rImg.width, ihG = rImg.naturalHeight || rImg.height;
+      var nextGhost = buildParts.find(function(p){ return !p.snapped; });
+      buildParts.forEach(function(bp){
+        if(bp.snapped) return;
+        var syG = Math.floor(ihG * bp.sy), shG = Math.floor(ihG * bp.sh);
+        ctx.save();
+        ctx.globalAlpha = bp === nextGhost ? (0.30 + Math.sin(tAcc * 5) * 0.10) : 0.18;
+        ctx.drawImage(rImg, 0, syG, iwG, shG, rm.x - rm.w / 2, rm.y - rm.h / 2 + rm.h * bp.sy, rm.w, rm.h * bp.sh);
+        ctx.restore();
+      });
+    }
+
     /* Floating Chunky Parts around the Blueprint */
     var nextPart = buildParts.find(function(p){ return !p.snapped; });
     buildParts.forEach(function(bp, idx){
       if(bp.snapped) return;
       var px = (isPortrait() ? bp.px : bp.lx) * W;
       var py = (isPortrait() ? bp.py : bp.ly) * H + Math.sin(tAcc * 3.4 + idx * 2) * 8;
-      var rad = isPortrait() ? 46 : 56;
+      var rad = (stage === 1 ? 58 : 50) + (isPortrait() ? 0 : 6);
 
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
@@ -2230,8 +2491,8 @@
         ctx.drawImage(ART.bunny, -bw / 2, -bh / 2, bw, bh);
         ctx.restore();
       }
-      /* Outer Bubble cradling Bunny until all 3 pop! */
-      if(moonMission.popped < 3){
+      /* Outer Bubble cradling Bunny until all bubbles pop! */
+      if(moonMission.popped < moonMission.bubbles.length){
         ctx.save();
         var br = bh * 0.62;
         var bg = ctx.createRadialGradient(bunX - br * 0.3, bunY - br * 0.3, 8, bunX, bunY, br);
@@ -2339,7 +2600,7 @@
       ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#131d36"; ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.roundRect(ax - 44, ay - ah * 0.58 - 22, 88, 32, 16); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#131d36"; ctx.font = '800 17px "Fredoka", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("🍬 " + candyMission.fed + " / 4", ax, ay - ah * 0.58 - 6);
+      ctx.fillText("🍬 " + candyMission.fed + " / " + candyMission.treats.length, ax, ay - ah * 0.58 - 6);
       ctx.restore();
 
       var firstTr = candyMission.treats.find(function(t){ return !t.fed; });
@@ -2504,7 +2765,7 @@
       spawnSmoke(rmL.x, rmL.y + rmL.h * 0.46, 3, 62, 130);
       if(rocket.y < -0.22 || phaseT > 1.35) startSpaceFlight();
     } else if(phase === "flight"){
-      phaseT += dt;
+      phaseT = Math.max(phaseT + dt, (now - flightStartMs) / 1000);
       var speedMult = 1 + hyperWarpT * 1.15;
       spaceScroll += dt * 220 * speedMult;
       if(!draggingFlight){
@@ -2909,8 +3170,62 @@
     ctx.restore();
   }
 
-  startBuildStage(true);
+  startBuildStage(false);
+  document.body.classList.add("modal-open");
   requestAnimationFrame(render);
+  function beginRocketPlay(){
+    if(gameStarted) return;
+    gameStarted = true;
+    var gate = document.getElementById("tapPlayGate");
+    if(gate) gate.hidden = true;
+    document.body.classList.remove("modal-open");
+    startBuildStage(true);
+  }
+  var tapPlayBtnEl = document.getElementById("tapPlayBtn");
+  tapPlayBtnEl.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    beginRocketPlay();
+  });
+  tapPlayBtnEl.addEventListener("click", beginRocketPlay);
+  window.__rocketGame = {
+    snapshot: function(){
+      return {
+        phase: phase, stage: stage, started: gameStarted, rocketBuilt: rocketBuilt,
+        planetIdx: planetIdx, stars: totalStarsEarned, goldUnlocked: goldUnlocked,
+        crew: Object.keys(rescuedCrew),
+        buildParts: buildParts.map(function(bp){
+          return { id: bp.id, snapped: bp.snapped, x: Math.round((isPortrait() ? bp.px : bp.lx) * W), y: Math.round((isPortrait() ? bp.py : bp.ly) * H) };
+        }),
+        starsOnScreen: stars.filter(function(st){ return !st.collected; }).map(function(st){
+          return { x: Math.round((st.dragX != null ? st.dragX : st.xPct * W)), y: Math.round((st.dragY != null ? st.dragY : st.yPct * H)) };
+        }),
+        targetCount: targetCount,
+        collectedCount: collectedCount,
+        missionTargets: (function(){
+          var pl = PLANETS[planetIdx % PLANETS.length];
+          if(phase !== "mission") return [];
+          if(pl.key === "moon") return moonMission.bubbles.filter(function(b){ return !b.popped; }).map(function(b){ return { x: Math.round((isPortrait()?b.px:b.lx)*W), y: Math.round((isPortrait()?b.py:b.ly)*H) }; });
+          if(pl.key === "saturn"){
+            var crystals = saturnMission.crystals.filter(function(c){ return !c.lit; });
+            if(stage >= 3) crystals.sort(function(a, b){ return a.idx - b.idx; });
+            return crystals.map(function(c){ return { x: Math.round((isPortrait()?c.px:c.lx)*W), y: Math.round((isPortrait()?c.py:c.ly)*H) }; });
+          }
+          if(pl.key === "candy"){
+            if(stage >= 3 && candyMission.held && !candyMission.held.fed){
+              return [{ x: Math.round((isPortrait()?0.79:0.80)*W), y: Math.round((isPortrait()?0.56:0.58)*H) }];
+            }
+            return candyMission.treats.filter(function(t){ return !t.fed; }).map(function(t){ return { x: Math.round((isPortrait()?t.px:t.lx)*W), y: Math.round((isPortrait()?t.py:t.ly)*H) }; });
+          }
+          if(volcanoMission.hatched && volcanoMission.lavaNeed){
+            return volcanoMission.lavaBubbles.filter(function(b){ return !b.popped; }).map(function(b){
+              return { x: Math.round((isPortrait()?b.px:b.lx)*W), y: Math.round((isPortrait()?b.py:b.ly)*H) };
+            });
+          }
+          return [{ x: Math.round((isPortrait()?0.53:0.54)*W), y: Math.round((isPortrait()?0.54:0.58)*H) }];
+        })()
+      };
+    }
+  };
 })();
 </script>
 <script src="js/hoot-game-tail.js?v=llprev3e159"></script>
