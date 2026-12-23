@@ -3218,15 +3218,15 @@
       <section class="hub-library" id="game-library" aria-label="All of Hoot's games">
         <div class="hub-head">
           <h2>🎮 Hoot's Game Library</h2>
-          <p>All 20 games live here — just here. Tap a picture to play.</p>
-          <span class="hub-count">20 BIG GAMES</span>
+          <p>All 26 games live here — just here. Tap a picture to play.</p>
+          <span class="hub-count">26 BIG GAMES</span>
           <button type="button" id="kid-cta">👶 Little Kids 2–4 — BIG buttons, no reading →</button>
           <button type="button" id="kid-exit" hidden>👨‍👩‍👧 Grown-ups — back to the full app</button>
         </div>
         <details class="hub-finder"><summary class="finder-summary">🔍 Find a game — search &amp; filters (grown-ups)</summary>
           <label class="hub-search"><span aria-hidden="true">🔍</span><input type="search" id="hub-search" placeholder="Find a game — try “piano”, “animals” or “counting”…" aria-label="Search the game library" /></label>
           <div class="hub-chips" role="group" aria-label="Show games by kind">
-            <button type="button" class="hub-chip sel" data-filter="all">All 20 games</button>
+            <button type="button" class="hub-chip sel" data-filter="all">All 26 games</button>
             <button type="button" class="hub-chip" data-filter="words">🔤 Letters &amp; Words</button>
             <button type="button" class="hub-chip" data-filter="numbers">🔢 Numbers &amp; Counting</button>
             <button type="button" class="hub-chip" data-filter="animals">🐾 Animals</button>
@@ -3234,7 +3234,7 @@
             <button type="button" class="hub-chip" data-filter="make">👗 Dress Up &amp; Make</button>
             <button type="button" class="hub-chip" data-filter="explore">🗺️ Explore &amp; Find</button>
           </div>
-          <p class="hub-showing" id="hub-showing" aria-live="polite">Showing all 20 games</p>
+          <p class="hub-showing" id="hub-showing" aria-live="polite">Showing all 26 games</p>
         </details>
         <div class="hub-grid">
           <a class="hub-card hub-card-balloon" href="../balloon-abc-pop/" data-cat="words" data-keys="letters alphabet abc phonics reading pop balloons" aria-label="Open Balloon ABC Pop, the full standalone game">
@@ -3418,7 +3418,7 @@
             </span>
           </a>
         </div>
-        <p class="hub-none" id="hub-none" hidden>No game matches that yet.<button type="button" id="hub-reset">Show all 20 games</button></p>
+        <p class="hub-none" id="hub-none" hidden>No game matches that yet.<button type="button" id="hub-reset">Show all 26 games</button></p>
       </section>
 
       <div class="learn-head" aria-label="Learning Paths">
@@ -7058,7 +7058,7 @@
             c.hidden = !show;
             if(show) n++;
           });
-          if(showing) showing.textContent = n === cards.length ? "Showing all 20 games" : "Showing " + n + " of 20 games";
+          if(showing) showing.textContent = n === cards.length ? "Showing all 26 games" : "Showing " + n + " of 26 games";
           if(none) none.hidden = n !== 0;
         }
         input.addEventListener("input", apply);
@@ -8456,16 +8456,25 @@
           if(card.querySelector(".lsn-end")) return;
           var bar = document.createElement("div");
           bar.className = "lsn-end";
-          bar.innerHTML = '<p class="lsn-autonote" hidden></p><button type="button" class="lsn-end-btn lsn-next">Next lesson ▶</button><button type="button" class="lsn-end-btn lsn-again">↻ Play again</button>';
+          bar.innerHTML = '<p class="lsn-autonote" hidden></p><button type="button" class="lsn-end-btn lsn-next" aria-label="Next lesson"><span class="lsn-btn-ic" aria-hidden="true">➡️</span><span>Next</span></button><div class="lsn-subbtns"><button type="button" class="lsn-end-btn lsn-again" aria-label="Play Again"><span class="lsn-btn-ic" aria-hidden="true">🔄</span><span>Play Again</span></button><button type="button" class="lsn-end-btn lsn-home" aria-label="Home"><span class="lsn-btn-ic" aria-hidden="true">🏠</span><span>Home</span></button></div>';
           var fb = card.querySelector(".lsn-fb");
           if(fb && fb.nextSibling) card.insertBefore(bar, fb.nextSibling); else card.appendChild(bar);
           var idx = cards.indexOf(card);
           var nb = bar.querySelector(".lsn-next");
-          if(idx === cards.length - 1){ nb.textContent = "🏆 Path complete"; nb.disabled = true; }
+          if(idx === cards.length - 1){ nb.innerHTML = '<span class="lsn-btn-ic" aria-hidden="true">🏆</span><span>All Done!</span>'; nb.disabled = true; }
           bar.querySelector(".lsn-again").addEventListener("click", function(e){
             e.stopPropagation();
             clearLittleTimers();
             playAgain(card);
+          });
+          bar.querySelector(".lsn-home").addEventListener("click", function(e){
+            e.stopPropagation();
+            clearLittleTimers();
+            stopTutor();
+            var ob = document.querySelector("#ll-ohome");
+            if(ob){ ob.click(); return; }
+            var cl = document.querySelector("#ll-oclose");
+            if(cl) cl.click();
           });
           nb.addEventListener("click", function(e){
             e.stopPropagation();
@@ -8529,13 +8538,13 @@
           var idx0 = cards.indexOf(card), hasNextCard = idx0 >= 0 && idx0 < cards.length - 1;
           if(nb){
             if(fromToday){
-              nb.disabled = false; nb.textContent = "Next up ▶"; nb.classList.add("hw-next-pulse");
-              if(an){ an.hidden = false; an.textContent = "Tap Next up when you are ready!"; }
+              nb.disabled = false; nb.innerHTML = '<span class="lsn-btn-ic" aria-hidden="true">➡️</span><span>Next</span>'; nb.setAttribute("aria-label", "Next up"); nb.classList.add("hw-next-pulse");
+              if(an){ an.hidden = true; }
             } else if(hasNextCard){
-              nb.disabled = false; nb.textContent = "Next lesson ▶"; nb.classList.add("hw-next-pulse");
+              nb.disabled = false; nb.innerHTML = '<span class="lsn-btn-ic" aria-hidden="true">➡️</span><span>Next</span>'; nb.setAttribute("aria-label", "Next lesson"); nb.classList.add("hw-next-pulse");
               if(an) an.hidden = true;
             } else {
-              nb.textContent = "🏆 Path complete"; nb.disabled = true; nb.classList.remove("hw-next-pulse");
+              nb.innerHTML = '<span class="lsn-btn-ic" aria-hidden="true">🏆</span><span>All Done!</span>'; nb.disabled = true; nb.classList.remove("hw-next-pulse");
               if(an) an.hidden = true;
             }
           }
