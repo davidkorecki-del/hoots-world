@@ -11,6 +11,7 @@ window.__HOOT_SELF_COACH__=true;
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
 <title>Balloon ABC Pop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -90,7 +91,7 @@ window.__HOOT_SELF_COACH__=true;
   }
   #sunBtn{
     top:max(8px, env(safe-area-inset-top));
-    right:clamp(108px, 16vw, 174px);
+    right:clamp(256px, 26vw, 320px);
     width:clamp(68px, 9.5vw, 94px);
     height:clamp(68px, 9.5vw, 94px);
   }
@@ -104,6 +105,8 @@ window.__HOOT_SELF_COACH__=true;
     width:clamp(92px, 14vw, 138px);
     height:clamp(44px, 6.5vw, 64px);
     opacity:.94;
+    pointer-events:none;
+    cursor:default;
     animation:cloudGlide linear infinite;
   }
   .cloud-btn svg{ width:100%; height:100%; display:block; transition:transform .24s cubic-bezier(.34,1.8,.5,1); }
@@ -112,6 +115,8 @@ window.__HOOT_SELF_COACH__=true;
 
   .bird-btn{
     width:58px; height:40px;
+    pointer-events:none;
+    cursor:default;
     animation:birdFly linear infinite;
   }
   .bird-btn svg{ width:100%; height:100%; display:block; overflow:visible; }
@@ -157,6 +162,8 @@ window.__HOOT_SELF_COACH__=true;
   }
   .hud-pill:active{ transform:translateY(3px) scale(.94); }
   .hud-pill.round{ width:64px; padding:0; border-radius:50%; }
+  .hud-pill svg{ width:40px; height:40px; display:block; }
+  .hud-pill .mode-word{ display:none; }
   .hud-pill.mode-btn.active{
     background:linear-gradient(180deg,#ffe473,#ffc93c);
     box-shadow:0 5px 0 #c98600, 0 0 0 3.5px var(--ink);
@@ -223,25 +230,27 @@ window.__HOOT_SELF_COACH__=true;
   #basketChips{
     position:absolute;
     left:50%;
-    bottom:8px;
+    bottom:6px;
     transform:translateX(-50%);
+    max-width:100%;
     display:flex;
-    gap:4px;
+    flex-wrap:wrap;
+    gap:3px;
     justify-content:center;
     pointer-events:auto;
     cursor:pointer;
   }
   .sky-chip{
-    width:28px;
-    height:28px;
+    width:24px;
+    height:24px;
     border-radius:50%;
     background:linear-gradient(180deg,#ffe578,#ffb703);
-    border:2.5px solid #fff;
-    box-shadow:0 3px 0 #c98600;
+    border:2px solid #fff;
+    box-shadow:0 2px 0 #c98600;
     display:grid;
     place-items:center;
     font-weight:700;
-    font-size:15px;
+    font-size:13px;
     color:var(--ink);
     transition:transform .18s;
   }
@@ -277,7 +286,7 @@ window.__HOOT_SELF_COACH__=true;
     font-size:40px;
     font-weight:700;
     line-height:1;
-    color:#d9382e;
+    color:#9b1c1c;
   }
   #targetCue{
     display:flex;
@@ -329,9 +338,9 @@ window.__HOOT_SELF_COACH__=true;
     transform-origin:50% 45%;
     touch-action:manipulation;
   }
-  body.kid-riley .p-balloon{
-    width:clamp(120px, 16vw, 168px);
-    height:clamp(160px, 21.5vw, 224px);
+  body.kid-riley .p-balloon, body[data-stage="1"] .p-balloon{
+    width:clamp(124px, 18vw, 176px);
+    height:clamp(164px, 24vw, 232px);
   }
   .p-balloon svg{
     width:100%;
@@ -421,7 +430,10 @@ window.__HOOT_SELF_COACH__=true;
     animation:cardPop .46s cubic-bezier(.34,1.6,.5,1);
   }
   @keyframes cardPop{ from{transform:scale(.58) translateY(28px); opacity:0} to{transform:scale(1) translateY(0); opacity:1} }
-  #winStars{ font-size:40px; letter-spacing:6px; color:#d0e6f4; }
+  #winTitle{ font-size:clamp(26px,6vw,34px); margin:8px 0; color:#17324f; }
+  #winStars{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; font-size:38px; color:#d0e6f4; }
+  #winStars span{ display:inline-block; width:38px; font-size:38px; line-height:1; }
+  #playHomeBtn{ min-width:64px; min-height:64px; }
   #winStars .lit{ color:var(--sun); text-shadow:0 3px 0 #d99400; }
   #winTrophy{ font-size:56px; margin:6px 0; }
   #winChips{ display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin:12px 0 20px; }
@@ -443,27 +455,29 @@ window.__HOOT_SELF_COACH__=true;
     min-height:74px;
     border-radius:999px;
     border:4px solid #fff;
-    background:linear-gradient(180deg,#6ce078,#3db84d);
+    background:linear-gradient(180deg,#259442,#176c2d);
     color:#fff;
     font-family:"Fredoka",sans-serif;
     font-size:32px;
     font-weight:700;
     cursor:pointer;
-    box-shadow:0 7px 0 #238030;
+    box-shadow:0 7px 0 #0f4c1f;
   }
   #againBtn:active{ transform:translateY(3px) scale(.96); }
 
   /* ================= PORTRAIT PHONE RESPONSIVE ================= */
   @media (max-width:600px){
+    #hud{ gap:6px; left:8px; right:8px; }
+    .hud-group{ gap:6px; }
     #sunBtn{
       top:max(82px, calc(env(safe-area-inset-top) + 74px));
       right:12px;
       width:64px;
       height:64px;
     }
-    .hud-pill{ min-width:64px; min-height:64px; height:64px; padding:0 12px; font-size:26px; }
+    .hud-pill{ min-width:64px; min-height:64px; height:64px; padding:0; font-size:26px; }
     .hud-pill.round{ width:64px; }
-    #starBank{ min-height:64px; height:64px; padding:0 14px 0 10px; font-size:22px; }
+    #starBank{ min-height:64px; height:64px; padding:0 12px 0 9px; font-size:21px; gap:5px; }
     #hotAirWrap{
       left:8px;
       bottom:max(6px, env(safe-area-inset-bottom));
@@ -476,14 +490,107 @@ window.__HOOT_SELF_COACH__=true;
     #targetLetter{ width:48px; height:48px; font-size:32px; }
     #targetEmoji{ font-size:24px; }
     #bannerSpeak{ width:40px; height:40px; font-size:18px; }
-    .p-balloon{ width:clamp(98px, 27vw, 124px); height:clamp(132px, 36vw, 166px); }
-    body.kid-riley .p-balloon{ width:clamp(108px, 30vw, 136px); height:clamp(144px, 40vw, 182px); }
-    .sky-chip{ width:22px; height:22px; font-size:12px; }
+    .p-balloon{ width:clamp(94px, 25vw, 118px); height:clamp(124px, 33vw, 156px); }
+    body.kid-riley .p-balloon{ width:clamp(104px, 28vw, 128px); height:clamp(138px, 37vw, 170px); }
+    .sky-chip{ width:18px; height:18px; font-size:10px; border-width:1.5px; }
   }
+  @media (orientation:landscape) and (max-height:430px){
+    #hotAirWrap{ bottom:6px; flex-direction:row; align-items:flex-end; gap:8px; }
+    #hotAirBtn{ width:92px; }
+    #basketChips{ bottom:3px; gap:2px; max-width:86px; }
+    .sky-chip{ width:17px; height:17px; font-size:10px; border-width:1.5px; box-shadow:0 1px 0 #c98600; }
+    #wantedBanner{ min-height:64px; padding:5px 10px 5px 8px; }
+    #targetLetter{ width:44px; height:44px; font-size:28px; }
+    .p-balloon{ width:80px !important; height:106px !important; }
+    #sunBtn{ width:64px; height:64px; min-width:64px; min-height:64px; top:4px; right:260px; }
+    #winOverlay{ padding:6px; }
+    #winCard{ padding:10px 18px 12px; width:min(92vw, 480px); border-radius:26px; }
+    #winStars{ font-size:26px; gap:3px; }
+    #winStars span{ font-size:26px; width:28px; }
+    #winTitle{ font-size:22px; margin:2px 0; }
+    #winTrophy{ font-size:32px; margin:2px 0; }
+    #winChips{ margin:6px 0 10px; gap:6px; }
+    #winChips .sky-chip{ width:36px; height:36px; font-size:19px; }
+    #againBtn, #homeBtn, .win-btn{ min-height:64px !important; font-size:20px !important; padding:6px 16px; }
+  }
+
+  /* ===== 10/10 shared play pieces ===== */
+  #tapGate{
+    position:fixed; inset:0; z-index:90;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; padding:20px;
+    background:rgba(8,36,64,.38);
+  }
+  #tapGate[hidden]{ display:none !important; }
+  #stagePick[hidden], #stagePickNote[hidden]{ display:none !important; }
+  #grownBtn{ min-height:48px; border:3px solid #fff; border-radius:999px; padding:8px 16px; font-weight:800; background:#fffdf7; color:#17324f; }
+  #tapPlayBtn{
+    min-width:min(88vw, 360px); min-height:132px;
+    border:6px solid #fff; border-radius:40px;
+    background:linear-gradient(180deg,#ffe578,#ffb703);
+    box-shadow:0 10px 0 #c98600, 0 18px 28px rgba(0,0,0,.22);
+    font-family:inherit; font-weight:800; font-size:clamp(28px,6.4vw,42px);
+    color:#17324f; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  }
+  #tapPlayBtn:active{ transform:translateY(4px); box-shadow:0 6px 0 #c98600; }
+  #tapPlayBtn .tap-hoot{ width:78px; height:78px; }
+  #stagePick{
+    display:flex; gap:10px; flex-wrap:wrap; justify-content:center; max-width:420px;
+  }
+  #stagePick button{
+    min-width:68px; min-height:68px; border-radius:18px; border:3px solid #fff;
+    font-weight:800; font-size:22px; background:#fffdf7; color:#17324f; cursor:pointer;
+  }
+  #stagePick button.on{ background:#ffe066; box-shadow:0 0 0 4px #fff; }
+  #stagePickNote{ color:#fff; font-weight:800; text-shadow:0 2px 0 rgba(0,0,0,.35); font-size:16px; }
+  .win-btns{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; }
+  #againBtn, #homeBtn, .win-btn{
+    min-width:148px !important; min-height:72px !important;
+    display:inline-flex !important; align-items:center; justify-content:center; gap:8px;
+    font-size:22px !important; font-weight:800; padding:10px 16px;
+  }
+  #homeBtn{
+    border:5px solid #fff; border-radius:999px; cursor:pointer;
+    background:linear-gradient(180deg,#1c7ed6,#13599a); color:#fff;
+    box-shadow:0 7px 0 #0d3e6d;
+  }
+  .hw-hand{
+    position:absolute; pointer-events:none; font-size:42px; z-index:50;
+    animation:hwHandBob .9s ease-in-out infinite;
+  }
+  @keyframes hwHandBob{ 50%{ transform:translateY(8px);} }
+  .hw-glow{
+    filter:drop-shadow(0 0 14px #ffe066) drop-shadow(0 0 8px #fff) !important;
+    outline:4px solid #ffe066;
+  }
+  .mode-btn .mode-word, .hud-pill .mode-word, .mode-pill .mode-word{
+    font-size:13px; font-weight:800; line-height:1;
+  }
+  @media (max-height:430px){
+    #tapPlayBtn{ min-height:96px; font-size:28px; }
+    #tapPlayBtn .tap-hoot{ width:56px; height:56px; }
+  }
+
 </style>
 </head>
 <body>
 <div id="stage">
+  <div id="tapGate">
+    <button id="tapPlayBtn" type="button" aria-label="Tap to Play">
+      <svg class="tap-hoot" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="72" rx="34" ry="32" fill="#a06a3b"/><ellipse cx="60" cy="80" rx="22" ry="20" fill="#fdeed3"/><path d="M28 28 Q22 8 40 16 Q46 20 44 34 Z" fill="#8a5a33"/><path d="M92 28 Q98 8 80 16 Q74 20 76 34 Z" fill="#8a5a33"/><circle cx="60" cy="48" r="30" fill="#a06a3b"/><ellipse cx="48" cy="48" rx="13" ry="14" fill="#fdeed3"/><ellipse cx="72" cy="48" rx="13" ry="14" fill="#fdeed3"/><circle cx="48" cy="48" r="6" fill="#17324f"/><circle cx="72" cy="48" r="6" fill="#17324f"/><circle cx="50" cy="46" r="2" fill="#fff"/><circle cx="74" cy="46" r="2" fill="#fff"/><path d="M54 58 Q60 55 66 58 Q63 66 60 67 Q57 66 54 58 Z" fill="#ff9f1c"/></svg>
+      <span>Tap to Play</span>
+    </button>
+    <button id="grownBtn" type="button" aria-label="Grown-ups stage">⚙️ Grown-ups</button>
+    <div id="stagePickNote" hidden>Grown-ups: pick a stage</div>
+    <div id="stagePick" role="group" aria-label="Growth stage" hidden>
+      <button type="button" data-stage="1" aria-label="Stage 1, ages 2 to 3">1</button>
+      <button type="button" data-stage="2" aria-label="Stage 2, ages 3 to 4">2</button>
+      <button type="button" data-stage="3" aria-label="Stage 3, ages 4 to 6">3</button>
+      <button type="button" data-stage="4" aria-label="Stage 4, ages 6 to 8">4</button>
+    </div>
+  </div>
+
   <div id="pixarBg" aria-hidden="true"></div>
   <!-- Living Sky Props -->
   <button class="sky-prop" id="sunBtn" type="button" aria-label="Smiling Sun">
@@ -498,13 +605,13 @@ window.__HOOT_SELF_COACH__=true;
     </svg>
   </button>
 
-  <button class="sky-prop cloud-btn" type="button" style="top:11%;animation-duration:72s;animation-delay:-24s" aria-label="Fluffy Cloud">
+  <div class="sky-prop cloud-btn" aria-hidden="true" style="top:11%;animation-duration:72s;animation-delay:-24s">
     <svg viewBox="0 0 120 56" aria-hidden="true"><ellipse cx="38" cy="39" rx="30" ry="14" fill="#fff"/><ellipse cx="66" cy="28" rx="28" ry="20" fill="#fff"/><ellipse cx="92" cy="40" rx="23" ry="13" fill="#fff"/></svg>
-  </button>
-  <button class="sky-prop cloud-btn" type="button" style="top:26%;animation-duration:98s;animation-delay:-68s;width:96px" aria-label="Fluffy Cloud">
+  </div>
+  <div class="sky-prop cloud-btn" aria-hidden="true" style="top:26%;animation-duration:98s;animation-delay:-68s;width:96px">
     <svg viewBox="0 0 120 56" aria-hidden="true"><ellipse cx="38" cy="39" rx="30" ry="14" fill="#fff"/><ellipse cx="66" cy="28" rx="28" ry="20" fill="#fff"/><ellipse cx="92" cy="40" rx="23" ry="13" fill="#fff"/></svg>
-  </button>
-  <button class="sky-prop bird-btn" type="button" style="top:17%;animation-duration:26s;animation-delay:-10s" aria-label="Sky Bird">
+  </div>
+  <div class="sky-prop bird-btn" aria-hidden="true" style="top:17%;animation-duration:26s;animation-delay:-10s">
     <svg viewBox="0 0 58 40" aria-hidden="true">
       <path d="M16 24 Q9 30 3 28 Q11 21 15 16 Z" fill="#2563eb"/>
       <ellipse cx="30" cy="22" rx="14" ry="9" fill="#60a5fa" stroke="#17324f" stroke-width="2.2"/>
@@ -513,7 +620,7 @@ window.__HOOT_SELF_COACH__=true;
       <path d="M50 16 L57 19 L50 22 Z" fill="#ff9f1c"/>
       <circle cx="45" cy="14.5" r="2" fill="#17324f"/>
     </svg>
-  </button>
+  </div>
 
   <!-- Fluffy Foreground Cloud Banks -->
   <svg id="cloudBanks" viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true">
@@ -523,14 +630,17 @@ window.__HOOT_SELF_COACH__=true;
 
   <!-- Top HUD -->
   <div id="hud">
-    <div class="hud-group">
-      <button class="hud-pill mode-btn active" id="modeQuestBtn" type="button" aria-label="ABC Quest" aria-pressed="true">🎈</button>
-      <button class="hud-pill mode-btn" id="modeFreeBtn" type="button" aria-label="Free Pop Party" aria-pressed="false">🎉</button>
-      <button class="hud-pill round" id="soundBtn" type="button" aria-label="Toggle Sound">🔊</button>
+    <div class="hud-group" role="group" aria-label="Balloon modes">
+      <button class="hud-pill round mode-btn active" id="modeQuestBtn" type="button" aria-label="ABC Quest" aria-pressed="true"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="26" rx="16" ry="19" fill="#ff5c52" stroke="#17324f" stroke-width="3"/><path d="M32 45 q-4 7 2 12" stroke="#17324f" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="32" y="33" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="22" fill="#fff">A</text><circle cx="48" cy="14" r="6" fill="#ffd447" stroke="#17324f" stroke-width="2"/></svg></button>
+      <button class="hud-pill round mode-btn" id="modeFreeBtn" type="button" aria-label="Free Pop Party" aria-pressed="false"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="22" cy="30" rx="11" ry="13" fill="#ff5c52" stroke="#17324f" stroke-width="2.5"/><ellipse cx="42" cy="28" rx="11" ry="13" fill="#38bdf8" stroke="#17324f" stroke-width="2.5"/><ellipse cx="32" cy="20" rx="11" ry="13" fill="#ffd447" stroke="#17324f" stroke-width="2.5"/><path d="M22 43 v11 M42 41 v12 M32 33 v22" stroke="#17324f" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
     </div>
-    <div id="starBank" aria-label="Stars collected">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l3 6 6.6.9-4.8 4.6 1.1 6.6L12 17.4l-5.9 3.1 1.1-6.6-4.8-4.6 6.6-.9z" fill="#ffc93c" stroke="#d99400" stroke-width="1.5" stroke-linejoin="round"/></svg>
-      <span id="starCount">0</span>
+    <div class="hud-group">
+      <button class="hud-pill round" id="soundBtn" type="button" aria-label="Toggle Sound">🔊</button>
+      <button class="hud-pill round" id="playHomeBtn" type="button" aria-label="Home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 30 L32 12 L54 30 V52 H10 Z" fill="#ffb703" stroke="#17324f" stroke-width="3"/><rect x="27" y="36" width="10" height="16" fill="#17324f"/></svg></button>
+      <div id="starBank" aria-label="Stars collected">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l3 6 6.6.9-4.8 4.6 1.1 6.6L12 17.4l-5.9 3.1 1.1-6.6-4.8-4.6 6.6-.9z" fill="#ffc93c" stroke="#d99400" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span id="starCount">0</span>
+      </div>
     </div>
   </div>
 
@@ -599,11 +709,13 @@ window.__HOOT_SELF_COACH__=true;
   <!-- Win Celebration Overlay -->
   <div id="winOverlay" hidden>
     <div id="winCard" role="dialog" aria-modal="true" aria-label="You popped all letter balloons!">
-      <div id="winStars" aria-hidden="true"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+      <div id="winStars" aria-hidden="true"></div>
+      <h2 id="winTitle">You popped them all!</h2>
       <div id="winTrophy" aria-hidden="true">🎈🌟🎉</div>
       <div id="winChips"></div>
       <div class="win-btns">
-        <button class="win-btn" id="againBtn" type="button" aria-label="Play Again">↻ ▶</button>
+        <button class="win-btn" id="againBtn" type="button" aria-label="Play Again">↻ Play Again</button>
+        <button class="win-btn" id="homeBtn" type="button" aria-label="Home">🏠 Home</button>
       </div>
     </div>
   </div>
@@ -633,11 +745,103 @@ window.__HOOT_SELF_COACH__=true;
 
   var PRAISE=["hoot-great-job.mp3","hoot-amazing.mp3","hoot-star.mp3","hoot-super.mp3","hoot-yay-2.mp3"];
   var WRONG=["hoot-try-again.mp3","hoot-look-closely.mp3","hoot-almost.mp3"];
-  var isRiley = /(^|[?&])kid=kidb(&|$)/.test(location.search);
-  try{ if(!isRiley && window.parent && window.parent.__llIsRiley && window.parent.__llIsRiley()) isRiley = true; }catch(e){}
+  if(!window.HOOT_HAVE){
+    window.HOOT_HAVE={"hoot-bal-welcome":1,"hoot-bal-rainbow":1,"hoot-bal-win":1,"hoot-great-job":1,"hoot-amazing":1,"hoot-star":1,"hoot-super":1,"hoot-yay-2":1,"hoot-try-again":1,"hoot-look-closely":1,"hoot-almost":1,"hoot-win-yay":1,"hoot-ready-go":1};
+  }
+
+  function hwReadStage(){
+    var q;
+    try{ q = new URLSearchParams(location.search || ""); }catch(e){ q = null; }
+    var s = q ? parseInt(q.get("stage") || "", 10) : NaN;
+    if(s >= 1 && s <= 4) return s;
+    try{
+      var stored = parseInt(localStorage.getItem("hw-stage") || "", 10);
+      if(stored >= 1 && stored <= 4) return stored;
+    }catch(e){}
+    var kid = q ? q.get("kid") : "";
+    if(kid === "kidb") return 1;
+    if(kid === "kida") return 2;
+    try{
+      if(window.parent && window.parent.__llIsRiley && window.parent.__llIsRiley()) return 1;
+    }catch(e){}
+    return 2;
+  }
+  var hwStage = hwReadStage();
+  function hwSetStage(n){
+    n = Math.max(1, Math.min(4, n|0));
+    hwStage = n;
+    try{ localStorage.setItem("hw-stage", String(n)); }catch(e){}
+    var picks = document.querySelectorAll("#stagePick button");
+    for(var i=0;i<picks.length;i++){
+      picks[i].classList.toggle("on", picks[i].getAttribute("data-stage") === String(n));
+    }
+    document.body.setAttribute("data-stage", String(n));
+  }
+  function hwGoHome(){
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({hootGameNav:"homeschooling-app-mockup"}, "*");
+        return;
+      }
+    }catch(e){}
+    location.href = "../index.html";
+  }
+  function hwBindGate(onStart){
+    hwSetStage(hwStage);
+    var gate = document.getElementById("tapGate");
+    var btn = document.getElementById("tapPlayBtn");
+    var started = false;
+    function start(){
+      if(started) return;
+      started = true;
+      if(gate) gate.hidden = true;
+      onStart();
+    }
+    if(btn) btn.addEventListener("click", start);
+    var grown=document.getElementById("grownBtn");
+    if(grown) grown.addEventListener("click", function(e){
+      e.stopPropagation();
+      var note=document.getElementById("stagePickNote");
+      var pick=document.getElementById("stagePick");
+      if(note) note.hidden=false;
+      if(pick) pick.hidden=false;
+    });
+    var picks = document.querySelectorAll("#stagePick button");
+    for(var i=0;i<picks.length;i++){
+      picks[i].addEventListener("click", function(e){
+        e.stopPropagation();
+        hwSetStage(parseInt(this.getAttribute("data-stage"), 10));
+      });
+    }
+    var home = document.getElementById("homeBtn");
+    if(home) home.addEventListener("click", hwGoHome);
+    var playHome = document.getElementById("playHomeBtn");
+    if(playHome) playHome.addEventListener("click", hwGoHome);
+  }
+  function hwPlaceHand(el){
+    var old = document.querySelectorAll(".hw-hand");
+    for(var i=0;i<old.length;i++) old[i].remove();
+    if(!el) return;
+    var r = el.getBoundingClientRect();
+    var hand = document.createElement("div");
+    hand.className = "hw-hand";
+    hand.textContent = "👆";
+    hand.style.left = (r.left + r.width/2 - 16) + "px";
+    hand.style.top = (r.top - 8) + "px";
+    document.body.appendChild(hand);
+  }
+  function hwClearHand(){
+    var old = document.querySelectorAll(".hw-hand");
+    for(var i=0;i<old.length;i++) old[i].remove();
+  }
+
+  var isRiley = false;
+  hwSetStage(hwStage);
+  isRiley = hwStage === 1;
   if(isRiley) document.body.classList.add("kid-riley");
-  var GOAL = isRiley ? 4 : 5;
-  var WAVE_COUNT = isRiley ? 3 : 4;
+  var GOAL = hwStage === 1 ? 3 : hwStage === 2 ? 4 : hwStage === 3 ? 5 : 6;
+  var WAVE_COUNT = hwStage === 1 ? 3 : hwStage === 2 ? 3 : hwStage === 3 ? 4 : 5;
+
 
   function shuffle(a){
     for(var i=a.length-1;i>0;i--){
@@ -667,7 +871,7 @@ window.__HOOT_SELF_COACH__=true;
   var mode="quest"; /* quest | free */
   var lettersSet=[], targets=[], tIdx=0, targetLetter="A";
   var popped=[], stars=0, praiseIdx=0, wrongIdx=0;
-  var soundOn=true, dead=false, idleTimer=null, winTimer=null;
+  var soundOn=true, dead=false, idleTimer=null, idleSpoken=false, roundToken=0, winTimer=null;
   var balloons=[], animId=null, lastFrame=0;
 
   function $(id){ return document.getElementById(id); }
@@ -723,8 +927,21 @@ window.__HOOT_SELF_COACH__=true;
 
   /* ================= STUDIO HOOT VOICE (HOOT_HAVE-GATED + iOS UNLOCK) ================= */
   var VBASE="assets/voice/";
-  var voiceEl=null, vQueue=[], vPlaying=false, vPriority=false;
+  var voiceEl=null, vQueue=[], vPlaying=false, vPriority=false, vDrainCbs=[], vPlayTok=0, idleArmed=false;
   var audioUnlocked=false, pendingBootClip=null;
+  function fireDrain(){
+    if(vPlaying || vQueue.length) return;
+    var list=vDrainCbs.splice(0, vDrainCbs.length);
+    for(var i=0;i<list.length;i++){ try{ list[i](); }catch(e){} }
+    if(idleArmed && !vPlaying && !vQueue.length && !idleTimer) startIdleClock();
+  }
+  function afterVoice(fn, minMs, maxMs){
+    var done=false, minDone=false, voiceDone=(!vPlaying && !vQueue.length);
+    function check(){ if(done||dead) return; if(minDone && voiceDone){ done=true; fn(); } }
+    setTimeout(function(){ minDone=true; check(); }, minMs||500);
+    setTimeout(function(){ if(!done&&!dead){ done=true; fn(); } }, maxMs||5500);
+    if(!voiceDone) vDrainCbs.push(function(){ voiceDone=true; check(); });
+  }
   function resolveBalClip(customId, fallbackId){
     var chosen = (customId && hasHootClip(customId)) ? customId : fallbackId;
     return chosen ? (chosen.indexOf(".mp3")>=0 ? chosen : chosen+".mp3") : null;
@@ -778,27 +995,34 @@ window.__HOOT_SELF_COACH__=true;
       return !!(b&&(b.classList.contains("sel")||b.classList.contains("active")||b.getAttribute("aria-pressed")==="true"));
     }catch(e){ return false; }
   }
-  function vNext(){ if(!vPlaying){ pumpVoice(); return; } vPlaying=false; vPriority=false; hotAirBtn.classList.remove("talking"); pumpVoice(); }
+  function vNext(){ if(!vPlaying){ pumpVoice(); return; } vPlaying=false; vPriority=false; hotAirBtn.classList.remove("talking"); if(vQueue.length) pumpVoice(); else fireDrain(); }
   function pumpVoice(){
     if(vPlaying||dead) return;
-    var item=vQueue.shift(); if(!item) return;
+    var item=vQueue.shift(); if(!item){ fireDrain(); return; }
     if(!soundOn||hubQuiet()){ pumpVoice(); return; }
+    if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
     var el=getVoice();
+    var tok=++vPlayTok;
     vPlaying=true; vPriority=!!item.priority; hotAirBtn.classList.add("talking");
     el.muted=false;
     el.__hwT=Date.now(); el.__hwRetry=0;
     el.src=VBASE+item.file;
     var p=el.play();
     if(p&&p.catch) p.catch(function(){
+      if(tok!==vPlayTok) return;
       if(!audioUnlocked && item.priority && !pendingBootClip) pendingBootClip=item.file;
       vNext();
     });
   }
   function clearVoice(stop){
     vQueue.length=0;
-    if(stop && voiceEl){
-      voiceEl.__hwT=0; voiceEl.__hwRetry=1;
-      try{ voiceEl.pause(); }catch(e){}
+    vDrainCbs.length=0;
+    if(stop){
+      vPlayTok++;
+      if(voiceEl){
+        voiceEl.__hwT=0; voiceEl.__hwRetry=1;
+        try{ voiceEl.pause(); }catch(e){}
+      }
       vPlaying=false; vPriority=false; hotAirBtn.classList.remove("talking");
     }
   }
@@ -822,14 +1046,14 @@ window.__HOOT_SELF_COACH__=true;
     }
     clearVoice(true);
     enqueue(clip, true);
+    if(hwStage >= 3) enqueue("coach/phonics-"+low+".mp3", true);
   }
-  function speakPopSuccess(L, nextL, isRainbow){
+  function speakPopSuccess(L, nextL, isRainbow, isFinal){
     var low=L.toLowerCase();
     clearVoice(true);
     enqueue("name-letter-"+low+".mp3", true);
-    if(isRainbow){
-      enqueue(resolveBalClip("hoot-bal-rainbow", "hoot-amazing"), true);
-    } else {
+    if(hwStage >= 3) enqueue("coach/phonics-"+low+".mp3", true);
+    if(!isFinal){
       var pr=PRAISE[praiseIdx%PRAISE.length]; praiseIdx++;
       if(!hasBaseClip(pr.replace(".mp3",""))) pr="hoot-great-job.mp3";
       enqueue(pr, true);
@@ -850,20 +1074,33 @@ window.__HOOT_SELF_COACH__=true;
 
   /* ================= IDLE NUDGE (~9s) ================= */
   function clearIdle(){
+    idleArmed=false;
     if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
+    idleSpoken=false;
     balloons.forEach(function(b){ b.el.classList.remove("hint-glow"); });
+  }
+  function startIdleClock(){
+    if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
+    if(!idleArmed || dead || state!=="play" || mode!=="quest") return;
+    idleTimer=setTimeout(function(){
+      idleTimer=null;
+      if(!idleArmed || dead || state!=="play" || mode!=="quest") return;
+      if(vPlaying || vQueue.length) return;
+      idleArmed=false;
+      balloons.forEach(function(b){
+        if(b.letter===targetLetter){ b.el.classList.add("hint-glow"); hwPlaceHand(b.el); }
+      });
+      if(!idleSpoken){
+        idleSpoken = true;
+        callTarget(targetLetter, false);
+      }
+    }, hwStage===1 ? 5000 : 8000);
   }
   function armIdle(){
     clearIdle();
     if(dead || state!=="play" || mode!=="quest") return;
-    idleTimer=setTimeout(function(){
-      if(dead || state!=="play" || mode!=="quest") return;
-      balloons.forEach(function(b){
-        if(b.letter===targetLetter) b.el.classList.add("hint-glow");
-      });
-      if(!vPlaying && !vQueue.length) callTarget(targetLetter, false);
-      armIdle();
-    }, 9000);
+    idleArmed=true;
+    if(!vPlaying && !vQueue.length) startIdleClock();
   }
 
   /* ================= GLOSSY 3D PARTY BALLOON SVG ================= */
@@ -894,13 +1131,55 @@ window.__HOOT_SELF_COACH__=true;
   function skyBounds(){
     var w=window.innerWidth, h=window.innerHeight;
     var portrait=w<600;
+    var shortLand=!portrait && h<=430;
+    var bw = shortLand ? 80 : (portrait ? (isRiley ? 116 : 106) : (isRiley ? 160 : 140));
+    var bh = shortLand ? 106 : (portrait ? (isRiley ? 154 : 142) : (isRiley ? 210 : 186));
+    var leftBound = portrait ? 10 : Math.min(w*0.30, shortLand ? 316 : 256);
+    if(!portrait){
+      var wrapEl = document.getElementById("hotAirWrap");
+      if(wrapEl){
+        var wr = wrapEl.getBoundingClientRect();
+        if(wr.right > 0) leftBound = Math.max(leftBound, Math.min(w * 0.42, wr.right + 28));
+      }
+    }
     return {
-      minX: portrait ? 18 : Math.min(w*0.32, 275),
-      maxX: w - (portrait ? 112 : 155),
-      minY: 74,
-      maxY: portrait ? (h - 270) : (h - 170),
+      minX: leftBound,
+      maxX: Math.max(leftBound + 40, w - bw - 10),
+      minY: portrait ? 152 : (shortLand ? 74 : 84),
+      maxY: Math.max(100, h - bh - (portrait ? 216 : (shortLand ? 12 : 42))),
+      bw: bw,
+      bh: bh,
       h: h
     };
+  }
+
+  function findClearBalloonPos(bnd, prefX, prefY, minDist){
+    function ok(x, y){
+      for(var i=0;i<balloons.length;i++){
+        var o=balloons[i];
+        if(o.dead) continue;
+        if(Math.hypot(x-o.x, y-o.y) < minDist) return false;
+      }
+      return true;
+    }
+    var cx=Math.max(bnd.minX, Math.min(bnd.maxX, prefX));
+    var cy=Math.max(bnd.minY, Math.min(bnd.maxY, prefY));
+    if(ok(cx, cy)) return {x:cx, y:cy};
+    var best={x:cx, y:cy}, bestD=-1;
+    for(var tries=0; tries<48; tries++){
+      var tx=bnd.minX + Math.random()*Math.max(10, bnd.maxX-bnd.minX);
+      var ty=bnd.minY + Math.random()*Math.max(10, bnd.maxY-bnd.minY);
+      var dMin=1e9;
+      for(var i=0;i<balloons.length;i++){
+        var o=balloons[i];
+        if(o.dead) continue;
+        var d=Math.hypot(tx-o.x, ty-o.y);
+        if(d<dMin) dMin=d;
+      }
+      if(dMin>=minDist) return {x:tx, y:ty};
+      if(dMin>bestD){ bestD=dMin; best={x:tx, y:ty}; }
+    }
+    return best;
   }
 
   function clearBalloons(){
@@ -919,18 +1198,29 @@ window.__HOOT_SELF_COACH__=true;
     el.innerHTML=balloonSVG(L, pal, rainbow);
 
     var span=Math.max(40, bnd.maxX - bnd.minX);
-    var baseX=bnd.minX + (totalSlots>1 ? (span * (slotIdx/(totalSlots-1))) : span*0.5);
-    var startY=startNearBottom
-      ? (bnd.h - 20 + Math.random()*70)
-      : (bnd.minY + 30 + (slotIdx%2)*80 + Math.random()*Math.max(40, bnd.maxY - bnd.minY - 120));
+    var spanY=Math.max(20, bnd.maxY - bnd.minY);
+    var portrait = window.innerWidth < 600;
+    var cols = portrait ? Math.min(2, totalSlots) : totalSlots;
+    var rows = Math.max(1, Math.ceil(totalSlots / cols));
+    var col = slotIdx % cols;
+    var row = Math.floor(slotIdx / cols);
+    var prefX = bnd.minX + (cols > 1 ? (span * (col / (cols - 1))) : span * 0.5);
+    var prefY = startNearBottom
+      ? bnd.maxY
+      : (portrait
+          ? (bnd.minY + spanY * ((row + 0.35) / rows))
+          : (bnd.minY + spanY * (slotIdx % 2 === 0 ? 0.32 : 0.88)));
+    var pos=findClearBalloonPos(bnd, prefX, prefY, Math.max(bnd.bw*1.12, 96));
+    var baseX=pos.x;
+    var startY=pos.y;
 
     var obj={
       el:el, letter:L, rainbow:!!rainbow, pal:pal,
       baseX:baseX, x:baseX, y:startY,
-      vy: isRiley ? (15 + Math.random()*9) : (26 + Math.random()*16), /* age-adaptive soothing float speed px/sec */
+      vy: hwStage === 1 ? 0 : hwStage === 2 ? (8 + Math.random()*4) : hwStage === 3 ? (18 + Math.random()*8) : (28 + Math.random()*12),
       phase: Math.random()*Math.PI*2,
-      swayAmp: isRiley ? (8 + Math.random()*6) : (12 + Math.random()*12),
-      swaySpd: isRiley ? (0.85 + Math.random()*0.4) : (1.2 + Math.random()*0.6),
+      swayAmp: hwStage === 1 ? (3 + Math.random()*3) : hwStage === 2 ? (7 + Math.random()*5) : (12 + Math.random()*10),
+      swaySpd: hwStage === 1 ? (0.45 + Math.random()*0.2) : hwStage === 2 ? (0.8 + Math.random()*0.3) : (1.2 + Math.random()*0.6),
       dead:false
     };
     el.style.transform="translate3d("+obj.x+"px,"+obj.y+"px,0)";
@@ -949,40 +1239,55 @@ window.__HOOT_SELF_COACH__=true;
     var dt=Math.min(0.05, (ts-lastFrame)/1000);
     lastFrame=ts;
     var bnd=skyBounds();
-    var minSep = window.innerWidth < 600 ? (isRiley ? 108 : 96) : (isRiley ? 132 : 118);
+    var minSep = Math.max(bnd.bw * 1.08, 100);
     for(var i=0;i<balloons.length;i++){
       var b=balloons[i];
       if(b.dead) continue;
       b.phase += b.swaySpd * dt;
       b.y -= b.vy * dt;
-      if(b.y < -150){
-        /* Loop smoothly back up from bottom clouds */
-        b.y = bnd.h - 10;
+      if(b.y < bnd.minY){
+        b.y = bnd.maxY;
       }
+      if(b.y > bnd.maxY) b.y = bnd.maxY;
       var targetX = b.baseX + Math.sin(b.phase)*b.swayAmp;
       b.x += (targetX - b.x) * Math.min(1, dt * 4);
     }
-    /* Gentle separation so balloons never overlap on iPhone or iPad */
-    for(var i=0;i<balloons.length;i++){
-      var a=balloons[i];
-      if(a.dead) continue;
-      for(var j=i+1;j<balloons.length;j++){
-        var c=balloons[j];
-        if(c.dead) continue;
-        var dx=c.x-a.x, dy=c.y-a.y;
-        var dist=Math.sqrt(dx*dx+dy*dy)||0.1;
-        if(dist<minSep){
-          var push=(minSep-dist)*0.32*dt*8;
-          var nx=dx/dist, ny=dy/dist;
-          a.x -= nx*push; a.y -= ny*push*0.45;
-          c.x += nx*push; c.y += ny*push*0.45;
+    /* Gentle box-aware separation so balloons never overlap on iPhone or iPad */
+    var sepX = (bnd.bw || 110) + 10, sepY = (bnd.bh || 140) + 8;
+    for(var pass=0;pass<4;pass++){
+      for(var i=0;i<balloons.length;i++){
+        var a=balloons[i];
+        if(a.dead) continue;
+        for(var j=i+1;j<balloons.length;j++){
+          var c=balloons[j];
+          if(c.dead) continue;
+          var dx=c.x-a.x, dy=c.y-a.y;
+          var ox=sepX-Math.abs(dx), oy=sepY-Math.abs(dy);
+          if(ox>0 && oy>0){
+            if(ox < oy){
+              var sx = (dx >= 0 ? 1 : -1) * (ox * 0.55);
+              a.x -= sx; c.x += sx;
+            } else {
+              var sy = (dy >= 0 ? 1 : -1) * (oy * 0.55);
+              a.y -= sy; c.y += sy;
+            }
+          }
         }
+      }
+      for(var i=0;i<balloons.length;i++){
+        var b=balloons[i];
+        if(b.dead) continue;
+        b.x = Math.max(bnd.minX, Math.min(bnd.maxX, b.x));
+        b.y = Math.max(bnd.minY, Math.min(bnd.maxY, b.y));
       }
     }
     for(var i=0;i<balloons.length;i++){
       var b=balloons[i];
       if(b.dead) continue;
-      b.x = Math.max(bnd.minX-8, Math.min(bnd.maxX+8, b.x));
+      var bw = b.el.offsetWidth || bnd.bw;
+      var bh = b.el.offsetHeight || bnd.bh;
+      b.x = Math.max(bnd.minX, Math.min(window.innerWidth - bw - 8, b.x));
+      b.y = Math.max(bnd.minY, Math.min(Math.min(bnd.maxY, window.innerHeight - bh - 8), b.y));
       var rot = Math.cos(b.phase)*4.5;
       b.el.style.transform="translate3d("+b.x.toFixed(1)+"px,"+b.y.toFixed(1)+"px,0) rotate("+rot.toFixed(1)+"deg)";
     }
@@ -1082,6 +1387,8 @@ window.__HOOT_SELF_COACH__=true;
     if(winTimer){ clearTimeout(winTimer); winTimer=null; }
     try{ window.__hwWinSkipFn=null; }catch(e){}
     clearIdle();
+    hwClearHand();
+    roundToken++;
     clearVoice(true);
     state="play";
     popped=[];
@@ -1115,7 +1422,11 @@ window.__HOOT_SELF_COACH__=true;
       b.el.style.transform="translate3d("+b.x+"px,"+(b.y-180)+"px,0) scale(1.15,.85)";
       b.el.style.opacity="0";
       speakWrong(targetLetter);
-      balloons.forEach(function(x){ if(!x.dead && x.letter===targetLetter) x.el.classList.add("hint-glow"); });
+      var tok=roundToken, want=targetLetter;
+      setTimeout(function(){
+        if(dead || state!=="play" || tok!==roundToken || targetLetter!==want) return;
+        balloons.forEach(function(x){ if(!x.dead && x.letter===want){ x.el.classList.add("hint-glow"); hwPlaceHand(x.el); } });
+      }, 700);
       setTimeout(function(){
         b.el.remove();
         balloons=balloons.filter(function(x){ return x!==b; });
@@ -1126,11 +1437,12 @@ window.__HOOT_SELF_COACH__=true;
 
     /* POP!! */
     clearIdle();
+    hwClearHand();
     b.dead=true;
     b.el.remove();
     balloons=balloons.filter(function(x){ return x!==b; });
 
-    if(b.rainbow){ rainbowPopSfx(); stars+=2; } else { popSfx(); stars++; }
+    if(b.rainbow){ rainbowPopSfx(); stars++; } else { popSfx(); stars++; }
     burstPopFX(cx, cy, b.letter, b.pal, b.rainbow);
     hotAirBtn.classList.remove("boost"); void hotAirBtn.offsetWidth; hotAirBtn.classList.add("boost");
     starBank.classList.remove("bump"); void starBank.offsetWidth; starBank.classList.add("bump");
@@ -1149,26 +1461,33 @@ window.__HOOT_SELF_COACH__=true;
       var nextL=nextPool[Math.floor(Math.random()*nextPool.length)] || all[0];
       var freeCnt = isRiley ? 4 : 5;
       spawnBalloon(nextL, Math.floor(Math.random()*freeCnt), freeCnt, Math.random()<0.22, true);
+      if(popped.length >= GOAL){
+        var freeTok = roundToken;
+        afterVoice(function(){
+          if(!dead && state==="play" && freeTok===roundToken) showWin();
+        }, 550, 3200);
+      }
       return;
     }
 
     /* Quest progression */
     if(tIdx >= GOAL-1){
-      speakPopSuccess(b.letter, null, b.rainbow);
-      winTimer = (window.__hwFastWin || setTimeout)(function(){
-        winTimer = null;
-        if(!dead && state==="play") showWin();
-      }, 720);
+      speakPopSuccess(b.letter, null, b.rainbow, true);
+      var finTok = roundToken;
+      afterVoice(function(){
+        if(!dead && state==="play" && finTok===roundToken) showWin();
+      }, 650, 5000);
     } else {
       tIdx++;
       var nextTarget=targets[tIdx];
-      speakPopSuccess(b.letter, nextTarget, b.rainbow);
+      speakPopSuccess(b.letter, nextTarget, b.rainbow, false);
       presentQuestWave(false);
     }
   }
 
   function showWin(){
     if(state==="won") return;
+    hwClearHand();
     state="won";
     if(winTimer){ clearTimeout(winTimer); winTimer=null; }
     clearIdle();
@@ -1180,11 +1499,16 @@ window.__HOOT_SELF_COACH__=true;
       s.textContent=L;
       winChips.appendChild(s);
     });
-    var st=winStars.children;
-    for(var i=0;i<st.length;i++){
-      st[i].classList.remove("lit");
-      (function(el,ms){ setTimeout(function(){ el.classList.add("lit"); }, ms); })(st[i], 180+i*150);
+    winStars.innerHTML="";
+    var earnedStars = Math.max(1, stars || popped.length || 3);
+    for(var i=0;i<earnedStars;i++){
+      var star=document.createElement("span");
+      star.className="lit";
+      star.textContent="★";
+      winStars.appendChild(star);
     }
+    var winTitle=document.getElementById("winTitle");
+    if(winTitle) winTitle.textContent = mode==="free" ? "What a balloon party!" : "You popped them all!";
     winOverlay.hidden=false;
     starSfx();
     clearVoice(true);
@@ -1268,16 +1592,25 @@ window.__HOOT_SELF_COACH__=true;
   document.addEventListener("visibilitychange",function(){ if(document.hidden) clearVoice(false); });
 
   /* ================= BOOT ================= */
-  startRound(true);
+  function applyBalloonStage(){
+    isRiley = hwStage === 1;
+    document.body.classList.toggle("kid-riley", isRiley);
+    GOAL = hwStage === 1 ? 3 : hwStage === 2 ? 4 : hwStage === 3 ? 5 : 6;
+    WAVE_COUNT = hwStage === 1 ? 3 : hwStage === 2 ? 3 : hwStage === 3 ? 4 : 5;
+    progressDotsEl.innerHTML = "";
+    for(var i=0;i<GOAL;i++) progressDotsEl.appendChild(document.createElement("i"));
+    dots = progressDotsEl.children;
+  }
+  hwBindGate(function(){ applyBalloonStage(); unlockAudioOnce(); startRound(true); });
 
   window.__balloonGame={
     snapshot:function(){
       return {
         state:state, mode:mode, target:targetLetter, stars:stars,
-        isRiley:isRiley, goal:GOAL,
+        isRiley:isRiley, stage:hwStage, goal:GOAL,
         popped:popped.slice(), balloonCount:balloons.length,
         presented:balloons.map(function(b){ return b.letter; }),
-        winShown:!winOverlay.hidden
+        winShown:!winOverlay.hidden, voicePlaying:!!(vPlaying || vQueue.length)
       };
     }
   };

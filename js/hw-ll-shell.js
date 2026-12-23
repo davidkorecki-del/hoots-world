@@ -4,8 +4,8 @@ var HW_THUMBS = {
   shapes: "assets/thumbs_v2/thumb_shapes.jpg?v=llprev3e159",
   real: "assets/thumbs_v2/thumb_real.jpg?v=llprev3e159",
   rocket: "assets/rocket3d/thumb_rocket.jpg?v=llprev3e105",
-  pizza: "assets/pizza_cartoon/thumb_pizza.jpg?v=llprev3e118",
   kitchen: "assets/pizza_cartoon/thumb_pizza.jpg?v=llprev3e118",
+  pizza: "assets/pizza_cartoon/thumb_pizza.jpg?v=llprev3e118",
   twinkle: "assets/twinkle3d/thumb_twinkle.jpg?v=llprev3e116",
   feed: "assets/thumbs_v2/thumb_feed.jpg?v=llprev3e136",
   animals: "assets/thumbs_v2/thumb_animals.jpg?v=llprev3e136",
@@ -63,14 +63,12 @@ var HW_THUMBS = {
     { key: "magic", title: "Magic Hat Surprises", cat: "Surprise", emo: "🎩", color: "#3A56D4" },
     { key: "paint", title: "Finger Paint Studio", cat: "Art", emo: "🎨", color: "#0B8A5F" },
     { key: "dance", title: "Dance Party", cat: "Music", emo: "💃", color: "#F5A623" },
-    { key: "animals", title: "Animal Homes", cat: "Nature", emo: "🏠", color: "#E0457B" },
+    { key: "animals", title: "Animal Friends", cat: "Nature", emo: "🏠", color: "#E0457B" },
     { key: "piano", title: "Rainbow Piano", cat: "Music", emo: "🎹", color: "#3A56D4" },
     { key: "splash", title: "Thunder Weather Machine", cat: "Weather", emo: "⛈️", color: "#0096C7" },
     { key: "shapes", title: "Fireworks Night", cat: "Fireworks", emo: "🎆", color: "#7209B7" },
     { key: "feed", title: "Feed Hoot", cat: "Play", emo: "😋", color: "#E0457B" },
-    { key: "peek", title: "Peekaboo Forest", cat: "Play", emo: "🌳", color: "#3A56D4" },
     { key: "find", title: "Find It!", cat: "Looking", emo: "🔎", color: "#0B8A5F" },
-    { key: "friends", title: "Animal Friends", cat: "Animals", emo: "🐾", color: "#F5A623" },
     { key: "memory", title: "Memory Match Meadow", cat: "Memory", emo: "🌸", color: "#E0457B" },
     { key: "bubblepop", title: "Bubble Number Pop", cat: "Numbers", emo: "🫧", color: "#3A56D4" },
     { key: "fishing", title: "Letter Fishing", cat: "Letters", emo: "🎣", color: "#0B8A5F" },
@@ -1513,7 +1511,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     { id:"worlds",  emo:"🌟", label:"Big Worlds",        keys:["construction","carwash","safari","treehouse","sub","kitchen","dino","train","rocket","twinkle","real","splash","shapes"] },
     { id:"learn",   emo:"🔤", label:"ABC, 123 & Puzzles",keys:["balloon","fishing","bubblepop","memory","find"] },
     { id:"create",  emo:"🎨", label:"Music, Art & Magic",keys:["paint","piano","band","dance","dress","magic"] },
-    { id:"animals", emo:"🐾", label:"Animals & Friends", keys:["feed","animals","peek","friends"] }
+    { id:"animals", emo:"🐾", label:"Animals & Friends", keys:["feed","animals"] }
   ];
   var gameLibCat = "all";
   var gameLibView = "flick"; /* "flick" | "grid" */
@@ -2953,6 +2951,8 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
   }
 
   function openGame(key) {
+    if (key === "friends") key = "animals";
+    if (key === "peek") key = "find";
     var lookup = (key === "pizza" || key === "icecream") ? "kitchen" : key;
     var g = GAMES.filter(function (x) { return x.key === lookup; })[0];
     state.gameOpen = { title: g ? g.title : key, t0: Date.now() };

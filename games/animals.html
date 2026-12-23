@@ -7,7 +7,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<title>Animal Homes</title>
+<link rel="icon" href="data:," />
+<title>Animal Friends</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -58,7 +59,7 @@
   #sunBtn.zing .rays{ animation:sunSpin .9s cubic-bezier(.34,1.5,.5,1) 1; }
   @keyframes sunSpin{ to{ transform:rotate(360deg); } }
 
-  .cloud{ z-index:1; width:124px; height:64px; opacity:.9; animation:cloudDrift linear infinite; display:grid; place-items:center; }
+  .cloud{ z-index:1; width:124px; height:64px; opacity:.9; pointer-events:none; cursor:default; animation:cloudDrift linear infinite; display:grid; place-items:center; }
   .cloud svg{ width:120px; height:54px; display:block; filter:drop-shadow(0 6px 10px rgba(23,50,79,.12)); transition:transform .25s cubic-bezier(.34,1.8,.5,1); }
   .cloud.puff svg{ transform:scale(1.24, 1.34); }
   @keyframes cloudDrift{ from{ transform:translateX(-150px); } to{ transform:translateX(112vw); } }
@@ -95,6 +96,36 @@
     transition:transform .16s cubic-bezier(.34,1.6,.5,1), background .15s, box-shadow .15s;
   }
   .mode-pill:active{ transform:translateY(3px) scale(.95); }
+  .quiz-card{
+    min-width:108px; min-height:108px; width:clamp(112px, 27vw, 154px); height:clamp(112px, 27vw, 154px);
+    border-radius:34px; border:5px solid #17324f;
+    background:linear-gradient(180deg,#fff7d6,#ffe08a); box-shadow:0 8px 0 #17324f;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    cursor:pointer; padding:8px; touch-action:manipulation;
+  }
+  .quiz-card .quiz-pic{ font-size:clamp(48px, 12vw, 72px); line-height:1; }
+  .quiz-card.hw-glow, .quiz-card.hint{ outline:4px solid #ffe066; }
+  .quiz-prompt-pic{ font-size:42px; line-height:1; }
+  @media (max-width:460px){
+    #hud{ flex-wrap:wrap; row-gap:6px; }
+    #hud .hud-group:first-child{ width:100%; justify-content:space-between; }
+    #hud .hud-group:last-child{ margin-left:auto; }
+    .mode-pill{ min-width:64px; min-height:64px; height:64px; padding:4px; }
+    .mode-pill .mode-word{ display:none; }
+    .quiz-card{ width:clamp(120px, 40vw, 156px); height:clamp(120px, 40vw, 156px); }
+  }
+  .quiz-card .quiz-pic{ width:92%; height:92%; display:grid; place-items:center; }
+  .quiz-card svg, .quiz-prompt-pic svg, .win-mini svg{ width:100%; height:100%; display:block; }
+  .win-mini{ display:grid; place-items:center; }
+  .quiz-prompt-pic{ width:56px; height:56px; display:inline-flex; align-items:center; justify-content:center; }
+  .quiz-sound-btn{ width:64px; height:64px; border:0; border-radius:50%; background:#ffc93c; font-size:32px; }
+  @media (orientation:landscape) and (max-height:430px){
+    .quiz-card{ width:108px !important; height:108px !important; min-width:108px; min-height:108px; }
+  }
+  #winStars span{ font-size:40px; display:inline-block; width:44px; }
+  #winStars span.lit{ animation:none; }
+  .mode-pill svg{ width:42px; height:42px; display:block; }
+  .mode-pill .mode-word{ display:none; }
   .mode-pill.on{
     background:linear-gradient(180deg, #ffe885 0%, #ffc93c 100%);
     border-color:#17324f;
@@ -102,14 +133,15 @@
     transform:translateY(-2px) scale(1.04);
   }
 
-  #soundBtn{
+  #soundBtn, #playHomeBtn{
     min-width:64px; min-height:64px; width:64px; height:64px; border-radius:50%;
     border:4px solid #fff; background:rgba(255,253,247,.96);
     box-shadow:0 5px 0 rgba(23,50,79,.26), 0 8px 18px rgba(23,50,79,.18);
     display:grid; place-items:center; cursor:pointer;
   }
-  #soundBtn:active{ transform:translateY(3px) scale(.94); }
+  #soundBtn:active, #playHomeBtn:active{ transform:translateY(3px) scale(.94); }
   #soundBtn svg{ width:28px; height:28px; }
+  #playHomeBtn svg{ width:36px; height:36px; display:block; }
 
   #starPill{
     min-height:64px; height:64px; padding:0 16px 0 12px; border-radius:999px;
@@ -373,7 +405,7 @@
     padding:22px 20px 20px; text-align:center;
   }
   #winStars{ font-size:40px; letter-spacing:6px; color:#dbe7f3; line-height:1; }
-  #winStars span.lit{ color:#ffc93c; text-shadow:0 0 18px rgba(255,201,60,.95); display:inline-block; animation:slotFed .45s cubic-bezier(.34,1.8,.5,1); }
+  #winStars span.lit{ color:#ffc93c; text-shadow:0 0 18px rgba(255,201,60,.95); display:inline-block; width:44px; font-size:40px; animation:none; }
   #winTitle{ font-size:clamp(26px, 6.5vw, 34px); margin:10px 0 8px; color:#17324f; }
   #winFriends{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:10px 0 18px; }
   .win-mini{ width:56px; height:56px; border-radius:50%; background:#e6faec; border:3px solid #17324f; padding:6px; }
@@ -382,13 +414,14 @@
   #againBtn, .win-btn{
     min-width:168px; min-height:72px; padding:12px 24px; border-radius:999px;
     border:5px solid #17324f;
-    background:linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    background:linear-gradient(180deg, #259442 0%, #176c2d 100%);
     color:#fff; font-family:inherit; font-size:26px; font-weight:800; cursor:pointer;
-    box-shadow:0 7px 0 #14532d; text-shadow:0 2px 0 rgba(0,0,0,.3);
+    box-shadow:0 7px 0 #0f4c1f; text-shadow:0 2px 0 rgba(0,0,0,.3);
   }
-  #againBtn:active, .win-btn:active{ transform:translateY(4px); box-shadow:0 3px 0 #14532d; }
+  #againBtn:active, .win-btn:active{ transform:translateY(4px); box-shadow:0 3px 0 #0f4c1f; }
 
   @media (max-width:460px){
+    #sunBtn{ top:max(150px, calc(env(safe-area-inset-top) + 144px)); right:12px; width:64px; height:64px; }
     #hud{ padding:max(8px, env(safe-area-inset-top)) 6px 0; gap:4px; }
     .hud-group{ gap:4px; }
     .mode-pill{ min-width:64px; height:64px; padding:0 6px; font-size:21px; border-radius:18px; gap:1px; }
@@ -417,21 +450,121 @@
   @media (prefers-reduced-motion:reduce){
     .cloud, #bflyBtn, #sunBtn .rays, #heroAnimalBtn{ animation:none !important; }
   }
+
+  /* ===== 10/10 shared play pieces ===== */
+  #tapGate{
+    position:fixed; inset:0; z-index:90;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; padding:20px;
+    background:rgba(8,36,64,.38);
+  }
+  #tapGate[hidden]{ display:none !important; }
+  #stagePick[hidden], #stagePickNote[hidden]{ display:none !important; }
+  #grownBtn{ min-height:48px; border:3px solid #fff; border-radius:999px; padding:8px 16px; font-weight:800; background:#fffdf7; color:#17324f; }
+  #tapPlayBtn{
+    min-width:min(88vw, 360px); min-height:132px;
+    border:6px solid #fff; border-radius:40px;
+    background:linear-gradient(180deg,#ffe578,#ffb703);
+    box-shadow:0 10px 0 #c98600, 0 18px 28px rgba(0,0,0,.22);
+    font-family:inherit; font-weight:800; font-size:clamp(28px,6.4vw,42px);
+    color:#17324f; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  }
+  #tapPlayBtn:active{ transform:translateY(4px); box-shadow:0 6px 0 #c98600; }
+  #tapPlayBtn .tap-hoot{ width:78px; height:78px; }
+  #stagePick{
+    display:flex; gap:10px; flex-wrap:wrap; justify-content:center; max-width:420px;
+  }
+  #stagePick button{
+    min-width:68px; min-height:68px; border-radius:18px; border:3px solid #fff;
+    font-weight:800; font-size:22px; background:#fffdf7; color:#17324f; cursor:pointer;
+  }
+  #stagePick button.on{ background:#ffe066; box-shadow:0 0 0 4px #fff; }
+  #stagePickNote{ color:#fff; font-weight:800; text-shadow:0 2px 0 rgba(0,0,0,.35); font-size:16px; }
+  .win-btns{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; }
+  #againBtn, #homeBtn, .win-btn{
+    min-width:148px !important; min-height:72px !important;
+    display:inline-flex !important; align-items:center; justify-content:center; gap:8px;
+    font-size:22px !important; font-weight:800; padding:10px 16px;
+  }
+  #homeBtn{
+    border:5px solid #fff; border-radius:999px; cursor:pointer;
+    background:linear-gradient(180deg,#1c7ed6,#13599a); color:#fff;
+    box-shadow:0 7px 0 #0d3e6d;
+  }
+  .hw-hand{
+    position:absolute; pointer-events:none; font-size:42px; z-index:50;
+    animation:hwHandBob .9s ease-in-out infinite;
+  }
+  @keyframes hwHandBob{ 50%{ transform:translateY(8px);} }
+  .hw-glow{
+    filter:drop-shadow(0 0 14px #ffe066) drop-shadow(0 0 8px #fff) !important;
+    outline:4px solid #ffe066;
+  }
+  .mode-btn .mode-word, .hud-pill .mode-word, .mode-pill .mode-word{
+    font-size:13px; font-weight:800; line-height:1;
+  }
+  @media (max-height:430px){
+    #tapPlayBtn{ min-height:96px; font-size:28px; }
+    #tapPlayBtn .tap-hoot{ width:56px; height:56px; }
+  }
+
+
+  @media (orientation:landscape) and (max-height:430px){
+    html, body, #stage{ width:100vw !important; height:100dvh !important; min-height:0 !important; overflow:hidden !important; position:fixed !important; left:0 !important; top:0 !important; right:0 !important; }
+    #hud{ padding-top:4px; }
+    #hootBtn{ width:72px; }
+    #heroAnimalBtn{ width:68px; height:68px; }
+    #stumpSvg{ width:72px; margin-top:-12px; }
+    .home-btn{ width:72px !important; height:72px !important; }
+    #orderCloud{ padding:4px 10px; gap:8px; border-width:3px; border-radius:24px; }
+    #orderCloud::after{ display:none; }
+    .cloud-animal-badge{ width:48px; height:48px; border-radius:14px; border-width:2.5px; }
+    .cloud-q{ width:46px; height:46px; border-radius:14px; font-size:24px; border-width:2.5px; }
+    .cloud-arrow{ font-size:20px; }
+    #repeatBtn{ min-width:64px; min-height:64px; width:64px; height:64px; }
+    #centerStage{ margin-top:-4px; }
+    #meadowDeck{ padding:2px 8px 4px; }
+    #villageStrip{ display:none; }
+    #winOverlay{ padding:4px; }
+    #winCard{ padding:8px 14px 10px; width:min(94vw, 520px); border-radius:24px; }
+    #winStars{ font-size:24px; letter-spacing:2px; }
+    #winStars span{ font-size:24px; width:26px; }
+    #winTitle{ font-size:20px; margin:2px 0; }
+    #winFriends{ margin:4px 0 8px; gap:5px; }
+    .win-mini{ width:36px; height:36px; padding:3px; }
+    #againBtn, #homeBtn, .win-btn{ min-height:64px !important; font-size:19px !important; padding:5px 16px; }
+  }
 </style>
 </head>
 <body>
 <div id="stage">
+  <div id="tapGate">
+    <button id="tapPlayBtn" type="button" aria-label="Tap to Play">
+      <svg class="tap-hoot" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="72" rx="34" ry="32" fill="#a06a3b"/><ellipse cx="60" cy="80" rx="22" ry="20" fill="#fdeed3"/><path d="M28 28 Q22 8 40 16 Q46 20 44 34 Z" fill="#8a5a33"/><path d="M92 28 Q98 8 80 16 Q74 20 76 34 Z" fill="#8a5a33"/><circle cx="60" cy="48" r="30" fill="#a06a3b"/><ellipse cx="48" cy="48" rx="13" ry="14" fill="#fdeed3"/><ellipse cx="72" cy="48" rx="13" ry="14" fill="#fdeed3"/><circle cx="48" cy="48" r="6" fill="#17324f"/><circle cx="72" cy="48" r="6" fill="#17324f"/><circle cx="50" cy="46" r="2" fill="#fff"/><circle cx="74" cy="46" r="2" fill="#fff"/><path d="M54 58 Q60 55 66 58 Q63 66 60 67 Q57 66 54 58 Z" fill="#ff9f1c"/></svg>
+      <span>Tap to Play</span>
+    </button>
+    <button id="grownBtn" type="button" aria-label="Grown-ups stage">⚙️ Grown-ups</button>
+    <div id="stagePickNote" hidden>Grown-ups: pick a stage</div>
+    <div id="stagePick" role="group" aria-label="Growth stage" hidden>
+      <button type="button" data-stage="1" aria-label="Stage 1, ages 2 to 3">1</button>
+      <button type="button" data-stage="2" aria-label="Stage 2, ages 3 to 4">2</button>
+      <button type="button" data-stage="3" aria-label="Stage 3, ages 4 to 6">3</button>
+      <button type="button" data-stage="4" aria-label="Stage 4, ages 6 to 8">4</button>
+    </div>
+  </div>
+
   <!-- Pixar 3D Sunny Woodland Backdrop (with gradient fallback underneath) -->
   <div id="pixarBg" class="pixar-backdrop" aria-hidden="true"></div>
 
   <!-- Interactive Sky Toys -->
   <div id="scenery" aria-hidden="true">
-    <button class="decor cloud" type="button" style="top:10%;animation-duration:84s;animation-delay:-30s" tabindex="-1">
+    <div class="decor cloud" aria-hidden="true" style="top:10%;animation-duration:84s;animation-delay:-30s">
       <svg viewBox="0 0 124 56"><ellipse cx="40" cy="39" rx="31" ry="14" fill="#fff"/><ellipse cx="68" cy="28" rx="27" ry="19" fill="#fff"/><ellipse cx="92" cy="39" rx="24" ry="13" fill="#fff"/></svg>
-    </button>
-    <button class="decor cloud" type="button" style="top:18%;animation-duration:108s;animation-delay:-72s;transform:scale(.86)" tabindex="-1">
+    </div>
+    <div class="decor cloud" aria-hidden="true" style="top:18%;animation-duration:108s;animation-delay:-72s;transform:scale(.86)">
       <svg viewBox="0 0 124 56"><ellipse cx="40" cy="39" rx="31" ry="14" fill="#fff"/><ellipse cx="68" cy="28" rx="27" ry="19" fill="#fff"/><ellipse cx="92" cy="39" rx="24" ry="13" fill="#fff"/></svg>
-    </button>
+    </div>
 
     <button class="decor" id="sunBtn" type="button" aria-label="Tap Mr. Sun">
       <svg viewBox="0 0 100 100">
@@ -458,19 +591,25 @@
   <div id="hud">
     <div class="hud-group" role="group" aria-label="Game modes">
       <button type="button" class="mode-pill on" data-mode="takehome" aria-label="Take animals home" aria-pressed="true">
-        <span aria-hidden="true">🐾</span><span aria-hidden="true">🏠</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 30 L32 10 L56 30 V54 H8 Z" fill="#ffb703" stroke="#17324f" stroke-width="3"/><rect x="26" y="36" width="12" height="18" fill="#17324f"/><circle cx="46" cy="44" r="8" fill="#f4a261" stroke="#17324f" stroke-width="2"/></svg>
       </button>
       <button type="button" class="mode-pill" data-mode="knock" aria-label="Knock knock surprise" aria-pressed="false">
-        <span aria-hidden="true">🚪</span><span aria-hidden="true">❓</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="8" width="32" height="48" rx="4" fill="#c9844a" stroke="#17324f" stroke-width="3"/><circle cx="40" cy="34" r="3" fill="#ffe08a"/><path d="M8 40 q8-10 14 0" fill="none" stroke="#17324f" stroke-width="3"/><circle cx="12" cy="28" r="7" fill="#f6bd60" stroke="#17324f" stroke-width="2"/></svg>
       </button>
-      <button type="button" class="mode-pill" data-mode="explore" aria-label="Explore animal village" aria-pressed="false">
-        <span aria-hidden="true">🌿</span><span aria-hidden="true">🔍</span>
+      <button type="button" class="mode-pill" data-mode="explore" aria-label="Visit the animals" aria-pressed="false">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="28" cy="28" r="14" fill="#dbeafe" stroke="#17324f" stroke-width="3"/><path d="M38 38 L52 54" stroke="#17324f" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="26" r="3" fill="#17324f"/><circle cx="33" cy="26" r="3" fill="#17324f"/></svg>
+      </button>
+      <button type="button" class="mode-pill" data-mode="quiz" aria-label="Who says that" aria-pressed="false">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 28 a14 14 0 0 1 28 0 v8 a8 8 0 0 1-8 8 h-4" fill="none" stroke="#17324f" stroke-width="4"/><path d="M40 22 v20 l12 6 V16 Z" fill="#ffc93c" stroke="#17324f" stroke-width="3"/><circle cx="22" cy="46" r="6" fill="#f4a261" stroke="#17324f" stroke-width="2"/></svg>
       </button>
     </div>
     <div class="hud-group">
       <button type="button" id="soundBtn" aria-label="Sound on or off">
         <svg id="sndOnSvg" viewBox="0 0 24 24" fill="none" stroke="#17324f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="#ffc93c"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.8a9 9 0 0 1 0 12.4"/></svg>
         <svg id="sndOffSvg" viewBox="0 0 24 24" fill="none" stroke="#17324f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5 6 9H3v6h3l5 4z" fill="#cbd5e1"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+      </button>
+      <button type="button" id="playHomeBtn" aria-label="Home">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 30 L32 12 L54 30 V52 H10 Z" fill="#ffb703" stroke="#17324f" stroke-width="3"/><rect x="27" y="36" width="10" height="16" fill="#17324f"/></svg>
       </button>
       <div id="starPill" aria-label="Stars earned">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l3 6 6.6 1-4.8 4.6 1.1 6.6L12 17.5 6.1 20.6l1.1-6.6L2.4 9.4l6.6-1z" fill="#ffc93c" stroke="#d98a00" stroke-width="1.5" stroke-linejoin="round"/></svg>
@@ -550,7 +689,8 @@
       <h2 id="winTitle">Everybody&rsquo;s Home!</h2>
       <div id="winFriends"></div>
       <div class="win-btns">
-        <button type="button" id="againBtn" aria-label="Play again">▶ 🐾</button>
+        <button class="win-btn" id="againBtn" type="button" aria-label="Play Again">↻ Play Again</button>
+        <button class="win-btn" id="homeBtn" type="button" aria-label="Home">🏠 Home</button>
       </div>
     </div>
   </div>
@@ -623,11 +763,99 @@
       winOverlay = $("winOverlay"), winFriends = $("winFriends"), winStars = $("winStars");
 
   /* ================= AGE-ADAPTIVE DEFAULTS (RILEY AGE 2 vs ZANE AGE 3) ================= */
+
+  function hwReadStage(){
+    var q;
+    try{ q = new URLSearchParams(location.search || ""); }catch(e){ q = null; }
+    var s = q ? parseInt(q.get("stage") || "", 10) : NaN;
+    if(s >= 1 && s <= 4) return s;
+    try{
+      var stored = parseInt(localStorage.getItem("hw-stage") || "", 10);
+      if(stored >= 1 && stored <= 4) return stored;
+    }catch(e){}
+    var kid = q ? q.get("kid") : "";
+    if(kid === "kidb") return 1;
+    if(kid === "kida") return 2;
+    try{
+      if(window.parent && window.parent.__llIsRiley && window.parent.__llIsRiley()) return 1;
+    }catch(e){}
+    return 2;
+  }
+  var hwStage = hwReadStage();
+  function hwSetStage(n){
+    n = Math.max(1, Math.min(4, n|0));
+    hwStage = n;
+    try{ localStorage.setItem("hw-stage", String(n)); }catch(e){}
+    var picks = document.querySelectorAll("#stagePick button");
+    for(var i=0;i<picks.length;i++){
+      picks[i].classList.toggle("on", picks[i].getAttribute("data-stage") === String(n));
+    }
+    document.body.setAttribute("data-stage", String(n));
+  }
+  function hwGoHome(){
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({hootGameNav:"homeschooling-app-mockup"}, "*");
+        return;
+      }
+    }catch(e){}
+    location.href = "../index.html";
+  }
+  function hwBindGate(onStart){
+    hwSetStage(hwStage);
+    var gate = document.getElementById("tapGate");
+    var btn = document.getElementById("tapPlayBtn");
+    var started = false;
+    function start(){
+      if(started) return;
+      started = true;
+      if(gate) gate.hidden = true;
+      onStart();
+    }
+    if(btn) btn.addEventListener("click", start);
+    var grown=document.getElementById("grownBtn");
+    if(grown) grown.addEventListener("click", function(e){
+      e.stopPropagation();
+      var note=document.getElementById("stagePickNote");
+      var pick=document.getElementById("stagePick");
+      if(note) note.hidden=false;
+      if(pick) pick.hidden=false;
+    });
+    var picks = document.querySelectorAll("#stagePick button");
+    for(var i=0;i<picks.length;i++){
+      picks[i].addEventListener("click", function(e){
+        e.stopPropagation();
+        hwSetStage(parseInt(this.getAttribute("data-stage"), 10));
+      });
+    }
+    var home = document.getElementById("homeBtn");
+    if(home) home.addEventListener("click", hwGoHome);
+    var playHome = document.getElementById("playHomeBtn");
+    if(playHome) playHome.addEventListener("click", hwGoHome);
+  }
+  function hwPlaceHand(el){
+    var old = document.querySelectorAll(".hw-hand");
+    for(var i=0;i<old.length;i++) old[i].remove();
+    if(!el) return;
+    var r = el.getBoundingClientRect();
+    var hand = document.createElement("div");
+    hand.className = "hw-hand";
+    hand.textContent = "👆";
+    hand.style.left = (r.left + r.width/2 - 16) + "px";
+    hand.style.top = (r.top - 8) + "px";
+    document.body.appendChild(hand);
+  }
+  function hwClearHand(){
+    var old = document.querySelectorAll(".hw-hand");
+    for(var i=0;i<old.length;i++) old[i].remove();
+  }
+
   var IS_RILEY = false;
-  try{ IS_RILEY = new URLSearchParams(window.location.search || "").get("kid") === "kidb"; }catch(e){}
-  var GOAL = IS_RILEY ? 3 : 4;
-  var CHOICE_COUNT = IS_RILEY ? 2 : 3;
-  var EXPLORE_COUNT = IS_RILEY ? 4 : 6;
+  hwSetStage(hwStage);
+  IS_RILEY = hwStage === 1;
+  var GOAL = hwStage === 1 ? 3 : hwStage === 2 ? 4 : hwStage === 3 ? 6 : 8;
+  var CHOICE_COUNT = hwStage === 1 ? 2 : hwStage === 4 ? 4 : 3;
+  var EXPLORE_COUNT = hwStage === 1 ? 3 : hwStage === 2 ? 4 : hwStage === 3 ? 6 : 8;
   var DROP_SNAP_PX = IS_RILEY ? 140 : 115;
 
   /* ================= STATE ================= */
@@ -675,11 +903,25 @@
     else if(kind === "splash"){ tone(420, 180, 0.14, "sine", 0.11, 0); tone(580, 960, 0.16, "sine", 0.10, 0.12); }
     else if(kind === "slide"){ tone(880, 320, 0.28, "triangle", 0.11, 0); tone(320, 660, 0.14, "sine", 0.10, 0.28); }
     else if(kind === "hum"){ tone(140, 175, 0.26, "triangle", 0.12, 0); tone(175, 135, 0.24, "triangle", 0.10, 0.26); }
+    else if(kind === "ribbit"){
+      tone(190, 420, 0.12, "sawtooth", 0.08, 0);
+      tone(160, 340, 0.11, "triangle", 0.10, 0.04);
+      tone(210, 460, 0.14, "sawtooth", 0.08, 0.22);
+      tone(175, 360, 0.12, "triangle", 0.10, 0.26);
+    }
+    else if(kind === "hop"){
+      tone(320, 620, 0.09, "sine", 0.12, 0);
+      tone(380, 740, 0.09, "sine", 0.12, 0.16);
+      tone(520, 880, 0.08, "triangle", 0.09, 0.31);
+    }
     else { tone(360, 740, 0.16, "sine", 0.11, 0); tone(460, 920, 0.16, "sine", 0.10, 0.16); }
   }
 
   /* ================= STUDIO HOOT VOICE QUEUE (HOOT_HAVE-GATED + iOS UNLOCK) ================= */
   var VBASE = "assets/voice/";
+  if(!window.HOOT_HAVE){
+    window.HOOT_HAVE={"hoot-ani-intro":1,"hoot-ani-idle":1,"hoot-ani-win":1,"hoot-home-explore":1,"hoot-home-knock-prompt":1,"hoot-home-ant":1,"hoot-home-bear":1,"hoot-home-bee":1,"hoot-home-bird":1,"hoot-home-fish":1,"hoot-home-fox":1,"hoot-home-frog":1,"hoot-home-penguin":1,"hoot-home-rabbit":1,"hoot-home-spider":1,"hoot-home-squirrel":1,"hoot-home-turtle":1,"hoot-great-job":1,"hoot-amazing":1,"hoot-star":1,"hoot-super":1,"hoot-yay-2":1,"hoot-try-again":1,"hoot-win-yay":1,"hoot-ready-go":1};
+  }
   var voiceEl = new Audio();
   voiceEl.preload = "auto";
   var vQueue = [], vPlaying = false, vDrainCbs = [];
@@ -932,13 +1174,27 @@
     if(state !== "playing" || dead || mode === "explore") return;
     var visualMs = IS_RILEY ? 3800 : 5200;
     idleVisualTimer = setTimeout(function(){
-      if(state !== "playing" || dead || inputLock || !current) return;
+      if(state !== "playing" || dead || inputLock) return;
+      if(mode === "quiz" && quizTarget){
+        playQuizPrompt(quizTarget, false);
+        return;
+      }
+      if(!current) return;
       var match = homesGrid.querySelector('.home-btn[data-id="' + current.id + '"]');
       if(match){ match.classList.add("nudge-glow"); addHandTo(match); }
     }, visualMs);
     if(!idleVoiceReminded){
       idleVoiceTimer = setTimeout(function(){
-        if(state !== "playing" || dead || inputLock || !current) return;
+        if(state !== "playing" || dead || inputLock) return;
+        if(mode === "quiz" && quizTarget){
+          idleVoiceReminded = true;
+          cloudInner.innerHTML = '<span class="quiz-prompt-pic" aria-hidden="true">' + quizTarget.pic + '</span>';
+          var right = homesGrid.querySelector('.quiz-card[data-id="' + quizTarget.id + '"]');
+          if(right){ right.classList.add("hint", "hw-glow"); hwPlaceHand(right); }
+          if(!vPlaying) playQuizPrompt(quizTarget, true);
+          return;
+        }
+        if(!current) return;
         idleVoiceReminded = true;
         if(!vPlaying){
           if(hasHootClip("hoot-ani-idle")){
@@ -975,7 +1231,7 @@
   }
 
   function renderVillageStrip(){
-    if(mode === "explore"){
+    if(mode === "explore" || mode === "quiz"){
       villageStrip.hidden = true;
       return;
     }
@@ -1131,6 +1387,15 @@
         if(hasHootClip(ck)) sayClips([ck + ".mp3"], true);
         else sayClips(["word-" + pickedPair.id + ".mp3", "word-home-" + pickedPair.homeSlug + ".mp3"], true);
         setTimeout(function(){ homeBtn.classList.remove("celebrating"); }, 1400);
+        if(!homeBtn.dataset.visited){
+          homeBtn.dataset.visited = "1";
+          if(homed.indexOf(pickedPair) < 0) homed.push(pickedPair);
+          awardStar();
+        }
+        var left = homesGrid.querySelectorAll('.home-btn:not([data-visited])').length;
+        if(left === 0){
+          setTimeout(function(){ if(!dead) showWinCelebration(); }, 900);
+        }
       }, 280);
       return;
     }
@@ -1254,6 +1519,11 @@
       return;
     }
 
+    if(mode === "quiz"){
+      startSoundQuiz(!!isBoot);
+      return;
+    }
+
     var remaining = queue.filter(function(p){ return homed.indexOf(p) < 0; });
     current = remaining[0] || PAIRS[0];
 
@@ -1276,22 +1546,38 @@
 
   function showWinCelebration(){
     state = "won";
+    hwClearHand();
     inputLock = false;
     clearIdle();
     showerConfetti();
     winFriends.innerHTML = "";
-    homed.forEach(function(p){
-      var d = document.createElement("div");
-      d.className = "win-mini";
-      d.innerHTML = p.animal;
-      winFriends.appendChild(d);
-    });
-    var stEls = winStars.children;
-    for(var i = 0; i < stEls.length; i++){
-      stEls[i].classList.remove("lit");
-      (function(el, ms){ setTimeout(function(){ el.classList.add("lit"); }, ms); })(stEls[i], 140 + i * 140);
+    if(mode === "quiz"){
+      var shown = quizSolved.length ? quizSolved.slice() : quizPool().slice(0, Math.min(4, quizPool().length));
+      shown.forEach(function(f){
+        var d = document.createElement("div");
+        d.className = "win-mini";
+        d.innerHTML = f.pic;
+        winFriends.appendChild(d);
+      });
+    } else {
+      homed.forEach(function(p){
+        var d = document.createElement("div");
+        d.className = "win-mini";
+        d.innerHTML = p.animal;
+        winFriends.appendChild(d);
+      });
+    }
+    var earned = mode === "quiz" ? Math.max(quizSolved.length, quizRound, 1) : Math.max(homed.length, 1);
+    winStars.innerHTML = "";
+    for(var i = 0; i < earned; i++){
+      var star = document.createElement("span");
+      star.className = "lit";
+      star.textContent = "★";
+      winStars.appendChild(star);
     }
     winOverlay.hidden = false;
+    var title = document.getElementById("winTitle");
+    if(title) title.textContent = mode === "quiz" ? "You heard them all!" : "Everybody's Home!";
     sayClips([resolveClip("hoot-ani-win", "hoot-win-yay")], true);
   }
 
@@ -1305,8 +1591,13 @@
   }
   function beginSession(selectedMode, isBoot, withIntro){
     roundTok++;
+    hwClearHand();
     clearIdle();
     homed = [];
+    quizSolved = [];
+    quizDeck = [];
+    stars = 0;
+    if(starCountEl) starCountEl.textContent = "0";
     queue = shuffle(PAIRS).slice(0, GOAL);
     hootBtn.classList.remove("happy-jump");
     winOverlay.hidden = true;
@@ -1318,7 +1609,8 @@
   $("againBtn").addEventListener("click", function(){
     unlockAudioOnce();
     audio(); sfxPop();
-    beginSession(mode === "explore" ? "takehome" : mode, false, false);
+    quizRound = 0;
+    beginSession(mode, false, false);
   });
   Array.prototype.forEach.call(document.querySelectorAll(".mode-pill"), function(b){
     b.addEventListener("click", function(){
@@ -1326,6 +1618,7 @@
       audio(); sfxPop();
       winOverlay.hidden = true;
       var nextMode = b.getAttribute("data-mode");
+      quizRound = 0;
       beginSession(nextMode, false, nextMode === "takehome");
     });
   });
@@ -1333,7 +1626,8 @@
   $("repeatBtn").addEventListener("click", function(){
     unlockAudioOnce();
     audio();
-    if(state === "playing") speakPrompt(false, false);
+    if(state === "playing" && mode === "quiz" && quizTarget) playQuizPrompt(quizTarget, true);
+    else if(state === "playing") speakPrompt(false, false);
   });
   hootBtn.addEventListener("click", function(){
     unlockAudioOnce();
@@ -1343,9 +1637,8 @@
     hootBtn.classList.remove("happy-jump"); void hootBtn.offsetWidth; hootBtn.classList.add("happy-jump");
     setTimeout(function(){ hootBtn.classList.remove("happy-jump"); }, 900);
     sfxPop();
-    if(state === "playing"){
-      speakPrompt(false, false);
-    }
+    if(state === "playing" && mode === "quiz" && quizTarget) playQuizPrompt(quizTarget, true);
+    else if(state === "playing") speakPrompt(false, false);
   });
 
   $("soundBtn").addEventListener("click", function(){
@@ -1353,7 +1646,7 @@
     $("sndOnSvg").style.display = soundOn ? "block" : "none";
     $("sndOffSvg").style.display = soundOn ? "none" : "block";
     if(!soundOn) clearVoice();
-    else { unlockAudioOnce(); audio(); sfxPop(); if(state === "playing") speakPrompt(false, false); }
+    else { unlockAudioOnce(); audio(); sfxPop(); if(state === "playing" && mode === "quiz" && quizTarget) playQuizPrompt(quizTarget, true); else if(state === "playing") speakPrompt(false, false); }
   });
 
   $("sunBtn").addEventListener("click", function(){
@@ -1377,17 +1670,128 @@
   window.addEventListener("pagehide", function(){ dead = true; clearIdle(); clearVoice(); });
   document.addEventListener("visibilitychange", function(){ if(document.hidden) clearVoice(); });
 
-  /* Boot directly into lush Pixar woodland play (zero blocking start veil!) */
-  beginSession("takehome", true, true);
+  function applyAnimalsStage(){
+    IS_RILEY = hwStage === 1;
+    GOAL = hwStage === 1 ? 3 : hwStage === 2 ? 4 : hwStage === 3 ? 6 : 8;
+    CHOICE_COUNT = hwStage === 1 ? 2 : hwStage === 4 ? 4 : 3;
+    EXPLORE_COUNT = hwStage === 1 ? 3 : hwStage === 2 ? 4 : hwStage === 3 ? 6 : 8;
+    DROP_SNAP_PX = hwStage === 1 ? 150 : 115;
+  }
+  function quizSvg(inner){ return '<svg viewBox="0 0 120 120" aria-hidden="true">' + inner + "</svg>"; }
+  var QUIZ_FRIENDS = [
+    { id:"cow", name:"Cow", sound:"sound-moo.mp3", ask:"ask-who-says-moo.mp3", pic: quizSvg('<ellipse cx="28" cy="38" rx="12" ry="16" fill="#f8fafc" stroke="#17324f" stroke-width="3"/><ellipse cx="92" cy="38" rx="12" ry="16" fill="#f8fafc" stroke="#17324f" stroke-width="3"/><circle cx="60" cy="68" r="36" fill="#fff7ed" stroke="#17324f" stroke-width="4"/><ellipse cx="42" cy="58" rx="10" ry="12" fill="#17324f" opacity=".18"/><ellipse cx="78" cy="78" rx="12" ry="10" fill="#17324f" opacity=".18"/><circle cx="48" cy="62" r="4.5" fill="#17324f"/><circle cx="72" cy="62" r="4.5" fill="#17324f"/><ellipse cx="60" cy="82" rx="16" ry="12" fill="#fecdd3" stroke="#17324f" stroke-width="3"/><circle cx="54" cy="82" r="2.4" fill="#17324f"/><circle cx="66" cy="82" r="2.4" fill="#17324f"/>') },
+    { id:"dog", name:"Dog", sound:"sound-woof.mp3", ask:"ask-who-says-woof.mp3", pic: quizSvg('<ellipse cx="28" cy="48" rx="14" ry="22" fill="#d6a15c" stroke="#17324f" stroke-width="3.5"/><ellipse cx="92" cy="48" rx="14" ry="22" fill="#d6a15c" stroke="#17324f" stroke-width="3.5"/><circle cx="60" cy="66" r="34" fill="#f0c27a" stroke="#17324f" stroke-width="4"/><circle cx="48" cy="60" r="4.5" fill="#17324f"/><circle cx="72" cy="60" r="4.5" fill="#17324f"/><ellipse cx="60" cy="76" rx="10" ry="8" fill="#7c4a1e"/><path d="M60 82 q0 8 -8 8 M60 82 q0 8 8 8" stroke="#17324f" stroke-width="3" fill="none" stroke-linecap="round"/>') },
+    { id:"cat", name:"Cat", sound:"sound-meow.mp3", ask:"ask-who-says-meow.mp3", pic: quizSvg('<path d="M28 48 L34 16 L54 40 Z" fill="#f4a261" stroke="#17324f" stroke-width="3.5" stroke-linejoin="round"/><path d="M92 48 L86 16 L66 40 Z" fill="#f4a261" stroke="#17324f" stroke-width="3.5" stroke-linejoin="round"/><circle cx="60" cy="68" r="34" fill="#f6bd60" stroke="#17324f" stroke-width="4"/><circle cx="48" cy="64" r="4.5" fill="#17324f"/><circle cx="72" cy="64" r="4.5" fill="#17324f"/><path d="M54 78 L60 84 L66 78" stroke="#17324f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 74 h16 M28 82 h16 M76 74 h16 M76 82 h16" stroke="#17324f" stroke-width="2.4" stroke-linecap="round"/>') },
+    { id:"duck", name:"Duck", sound:"sound-quack.mp3", ask:"ask-who-says-quack.mp3", pic: quizSvg('<ellipse cx="58" cy="74" rx="34" ry="28" fill="#ffe066" stroke="#17324f" stroke-width="4"/><circle cx="70" cy="46" r="22" fill="#ffe066" stroke="#17324f" stroke-width="4"/><circle cx="76" cy="42" r="4" fill="#17324f"/><path d="M88 48 h22 l-8 10 h-16 Z" fill="#fb923c" stroke="#17324f" stroke-width="3" stroke-linejoin="round"/><ellipse cx="48" cy="78" rx="12" ry="8" fill="#fde68a"/>') },
+    { id:"pig", name:"Pig", sound:"sound-oink.mp3", ask:"ask-who-says-oink.mp3", pic: quizSvg('<ellipse cx="30" cy="42" rx="12" ry="14" fill="#f9a8d4" stroke="#17324f" stroke-width="3"/><ellipse cx="90" cy="42" rx="12" ry="14" fill="#f9a8d4" stroke="#17324f" stroke-width="3"/><circle cx="60" cy="68" r="34" fill="#fbcfe8" stroke="#17324f" stroke-width="4"/><circle cx="48" cy="62" r="4.5" fill="#17324f"/><circle cx="72" cy="62" r="4.5" fill="#17324f"/><ellipse cx="60" cy="80" rx="16" ry="12" fill="#f472b6" stroke="#17324f" stroke-width="3"/><circle cx="54" cy="80" r="2.5" fill="#17324f"/><circle cx="66" cy="80" r="2.5" fill="#17324f"/>') },
+    { id:"sheep", name:"Sheep", sound:"sound-baa.mp3", ask:"ask-who-says-baa.mp3", pic: quizSvg('<circle cx="36" cy="52" r="16" fill="#f8fafc" stroke="#17324f" stroke-width="3"/><circle cx="84" cy="52" r="16" fill="#f8fafc" stroke="#17324f" stroke-width="3"/><circle cx="60" cy="40" r="18" fill="#f8fafc" stroke="#17324f" stroke-width="3"/><circle cx="60" cy="72" r="28" fill="#fff" stroke="#17324f" stroke-width="4"/><circle cx="50" cy="70" r="4" fill="#17324f"/><circle cx="70" cy="70" r="4" fill="#17324f"/><ellipse cx="60" cy="84" rx="8" ry="6" fill="#e7c6a5" stroke="#17324f" stroke-width="2.5"/>') },
+    { id:"frog", name:"Frog", sound:"sound-ribbit.mp3", ask:"ask-who-says-ribbit.mp3", sfx:"ribbit", pic: quizSvg('<circle cx="38" cy="36" r="14" fill="#4cc95a" stroke="#17324f" stroke-width="3.5"/><circle cx="82" cy="36" r="14" fill="#4cc95a" stroke="#17324f" stroke-width="3.5"/><circle cx="38" cy="36" r="5" fill="#17324f"/><circle cx="82" cy="36" r="5" fill="#17324f"/><ellipse cx="60" cy="76" rx="36" ry="28" fill="#57cc62" stroke="#17324f" stroke-width="4"/><path d="M40 78 q20 14 40 0" stroke="#17324f" stroke-width="3.2" fill="none" stroke-linecap="round"/>') },
+    { id:"bunny", name:"Bunny", sound:null, ask:"find-friends-bunny.mp3", sfx:"hop", pic: quizSvg('<ellipse cx="42" cy="28" rx="10" ry="22" fill="#fffdf8" stroke="#17324f" stroke-width="3.5"/><ellipse cx="78" cy="28" rx="10" ry="22" fill="#fffdf8" stroke="#17324f" stroke-width="3.5"/><circle cx="60" cy="74" r="32" fill="#fffdf8" stroke="#17324f" stroke-width="4"/><circle cx="48" cy="70" r="4.5" fill="#17324f"/><circle cx="72" cy="70" r="4.5" fill="#17324f"/><ellipse cx="60" cy="82" rx="6" ry="4.5" fill="#ff5d8f"/>') }
+  ];
+  var quizRound = 0, quizTarget = null, quizLocked = false, quizSolved = [], quizDeck = [];
+  function playQuizPrompt(friend, includeAsk){
+    if(!friend) return;
+    if(friend.sfx) sfxHabitat(friend.sfx);
+    var clips = [];
+    if(friend.sound) clips.push(friend.sound);
+    if(includeAsk && friend.ask) clips.push(friend.ask);
+    else if(!friend.sound && friend.ask) clips.push(friend.ask);
+    if(clips.length) sayClips(clips, true);
+  }
+  function quizChoicesCount(){ return hwStage === 1 ? 2 : hwStage === 2 ? 3 : 4; }
+  function quizGoalCount(){ return hwStage === 1 ? 3 : hwStage === 2 ? 4 : hwStage === 3 ? 5 : 8; }
+  function quizPool(){
+    return hwStage === 1 ? QUIZ_FRIENDS.slice(0, 4) : hwStage === 2 ? QUIZ_FRIENDS.slice(0, 6) : QUIZ_FRIENDS;
+  }
+  function startSoundQuiz(isBoot){
+    hwClearHand();
+    state = "playing";
+    inputLock = false;
+    quizLocked = false;
+    heroAnimalWrap.hidden = true;
+    var basePool = quizPool().slice();
+    if(!quizDeck.length) quizDeck = shuffle(basePool);
+    quizTarget = quizDeck.shift();
+    var others = shuffle(basePool.filter(function(x){ return x.id !== quizTarget.id; })).slice(0, quizChoicesCount() - 1);
+    var choices = shuffle([quizTarget].concat(others));
+    homesGrid.innerHTML = "";
+    homesGrid.classList.remove("explore-mode");
+    choices.forEach(function(f){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "quiz-card";
+      b.setAttribute("data-id", f.id);
+      b.setAttribute("aria-label", f.name);
+      b.innerHTML = '<span class="quiz-pic" aria-hidden="true">' + f.pic + "</span>";
+      b.addEventListener("click", function(){ onQuizChoice(f, b); });
+      homesGrid.appendChild(b);
+    });
+    cloudInner.innerHTML = '<span class="cloud-q" aria-hidden="true">🎵</span>';
+    var strip = document.getElementById("villageStrip");
+    if(strip) strip.hidden = true;
+    playQuizPrompt(quizTarget, true);
+    armIdle();
+  }
+  function onQuizChoice(f, btn){
+    if(state !== "playing" || quizLocked || !quizTarget || dead) return;
+    unlockAudioOnce();
+    audio();
+    clearIdle();
+    if(f.id !== quizTarget.id){
+      sfxBoing();
+      btn.classList.remove("wiggle"); void btn.offsetWidth;
+      if(btn.animate){
+        btn.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}], {duration:360});
+      }
+      var clips = ["hoot-try-again.mp3"];
+      if(quizTarget.sound) clips.push(quizTarget.sound);
+      else if(quizTarget.ask) clips.push(quizTarget.ask);
+      if(quizTarget.sfx) sfxHabitat(quizTarget.sfx);
+      sayClips(clips, true);
+      var tok = roundTok, targetNow = quizTarget;
+      setTimeout(function(){
+        if(dead || state !== "playing" || tok !== roundTok || quizTarget !== targetNow || quizLocked) return;
+        cloudInner.innerHTML = '<span class="quiz-prompt-pic" aria-hidden="true">' + targetNow.pic + '</span>';
+        var right = homesGrid.querySelector('.quiz-card[data-id="' + targetNow.id + '"]');
+        if(right){ right.classList.add("hint", "hw-glow"); hwPlaceHand(right); }
+      }, 700);
+      armIdle();
+      return;
+    }
+    hwClearHand();
+    quizLocked = true;
+    quizSolved.push(f);
+    awardStar();
+    sfxHabitat(f.sfx || "chirp");
+    sayClips(f.sound ? [f.sound, "hoot-great-job.mp3"] : ["hoot-great-job.mp3"], true);
+    quizRound++;
+    var tok = ++roundTok;
+    afterVoice(function(){
+      if(dead || tok !== roundTok || mode !== "quiz") return;
+      if(quizRound >= quizGoalCount()) showWinCelebration();
+      else startSoundQuiz(false);
+    }, 1200, 3600);
+  }
+
+  var startMode = "takehome";
+  try{
+    var modeQ = new URLSearchParams(location.search || "").get("mode");
+    if(modeQ === "quiz" || modeQ === "sounds") startMode = "quiz";
+  }catch(e){}
+  mode = startMode;
+  syncModePills();
+  hwBindGate(function(){ applyAnimalsStage(); quizRound = 0; unlockAudioOnce(); beginSession(startMode, true, true); });
 
   window.__animalsGame = {
     snapshot: function(){
       return {
-        state: state, mode: mode, stars: stars, isRiley: IS_RILEY,
+        state: state, mode: mode, stars: stars, isRiley: IS_RILEY, stage: hwStage,
         current: current ? current.id : null,
-        homedCount: homed.length, goal: GOAL,
-        choiceCount: homesGrid.querySelectorAll(".home-btn").length,
-        winShown: !winOverlay.hidden, voicePlaying: vPlaying
+        homedCount: homed.length, goal: mode === "quiz" ? quizGoalCount() : GOAL,
+        quizRound: quizRound, quizTarget: quizTarget ? quizTarget.id : null,
+        inputLock: inputLock, quizLocked: quizLocked,
+        choiceCount: homesGrid.querySelectorAll(mode === "quiz" ? ".quiz-card" : ".home-btn").length,
+        winShown: !winOverlay.hidden, voicePlaying: !!(vPlaying || vQueue.length)
       };
     }
   };
@@ -1395,6 +1799,15 @@
 </script>
 
 <link rel="stylesheet" href="js/hoot-game-tail.css?v=llprev3e159">
+<style>
+  @media (orientation:landscape) and (max-height:540px){
+    html, body, #stage{
+      position:fixed !important; inset:0 !important;
+      width:100vw !important; height:100dvh !important;
+      min-height:0 !important; overflow:hidden !important;
+    }
+  }
+</style>
 <script src="js/hoot-game-tail.js?v=llprev3e159"></script>
 </body>
 </html>
