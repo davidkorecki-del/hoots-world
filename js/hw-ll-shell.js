@@ -897,6 +897,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
      and drops its mp3 at assets/voice/show-<date>.mp3. Little profiles
      only (this renders inside renderKidHome). --- */
   var MORNING_SHOWS = [
+    { d: "2026-12-26", letter: "V", note: "V is for Violin" },
     { d: "2026-12-25", letter: "U", note: "U is for Umbrella" },
     { d: "2026-12-24", letter: "T", note: "T is for Tree" },
     { d: "2026-12-23", letter: "S", note: "S is for Santa" },
@@ -925,8 +926,7 @@ var LESSON_ART = {"creator-budget-the-project":1,"creator-debug-change-one-thing
     { d: "2026-11-30", letter: "V", note: "V is for Violin" },
     { d: "2026-11-29", letter: "U", note: "U is for Umbrella" },
     { d: "2026-11-28", letter: "T", note: "T is for Toast" },
-    { d: "2026-11-27", letter: "S", note: "S is for Smile" },
-    { d: "2026-11-26", letter: "G", note: "G is for Gobble" }
+    { d: "2026-11-27", letter: "S", note: "S is for Smile" }
   ];
   var msEl = null, msKey = null;
   function msStop() {
